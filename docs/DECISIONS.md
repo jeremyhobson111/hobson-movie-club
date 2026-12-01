@@ -110,3 +110,11 @@
 - **Decision:** New Edge Function `invite` (verify_jwt on, admins only, checked as the caller). It sends the invite email, then marks the account confirmed with the service key (built-in secret, no new secrets). The admin page's Members & Plex tab has an "Invite a member" box. The invite email also says to just sign in at the site.
 - **Alternatives considered:** Keep dashboard invites and confirm by hand (rejected: easy to forget, needs the database); turn on public sign-ups (rejected: breaks invite-only).
 - **Consequences:** Anyone invited this way can sign in immediately. Invites sent from the Supabase dashboard still have the old problem, so use the admin box instead. Re-inviting an existing address returns "already a member".
+
+## DEC-015: Club rules as shared plain code, with a browser-only practice mode first
+- **Date:** 2026-12-01
+- **Status:** accepted for practice mode (the owner asked for a test version with fake data before going live). How the live club stores its data is NOT decided.
+- **Context:** The rules (draw, voting, points, raffle) may change after family feedback, even once the club is running. The owner wants to test every feature first. Ratings, review authors and the draw must stay secret, so the live rules can't run in each member's browser.
+- **Decision:** The rules are plain JavaScript in `js/club/` with no browser or database code. Practice mode runs them in the browser with made-up people, a clock the owner controls and a pretend Plex. The live club will run the same files on the server and send each person only their own view. Rule values are in `settings.js`. Voting always runs until Friday 6pm (replaces the earlier idea of revealing once everyone has voted).
+- **Alternatives considered:** A second Supabase project for testing (more setup, and it would be needed before any screen could be tried); writing the rules in SQL (harder to change and test).
+- **Consequences:** No new dependency or cost. Practice doesn't test sign-in, saving to the database, real push messages or Seerr, so each needs its own test before launch.

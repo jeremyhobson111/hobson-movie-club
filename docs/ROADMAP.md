@@ -7,6 +7,9 @@
 - [ ] Movie poster and info shown for each movie (outside lookup service, to be chosen)
 
 ## Next
+- [x] Practice version of the club: picking, rating, voting, points, raffle, messages (docs/areas/club.md)
+- [ ] Family feedback on the rules, and the owner tries practice mode
+- [ ] Live version: the steps in docs/areas/club.md
 - [ ] Suggest and vote on movies
 - [ ] Schedule movie nights (date, host, chosen movie)
 
