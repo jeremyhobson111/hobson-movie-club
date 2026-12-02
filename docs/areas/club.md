@@ -30,7 +30,7 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 
 ## To go live (each step needs the owner's OK)
 1. Publish practice so it can be tried on a phone: add `club.html` to `pages.yml` (CI change), then merge. Off this computer or home network, the page asks for an admin sign-in.
-2. Database and a `club` function running these rules, with an hourly or more frequent timer; the browser only gets `viewFor`. Storage design goes to the owner first. Real notifications reuse `send-push`.
+2. Database and a `club` function running these rules, with an hourly or more frequent timer; the browser only gets `viewFor`. Storage design: `docs/areas/club-storage.md` (waiting for the owner's OK). Real notifications reuse `send-push`.
 3. Real movie list (TMDB and MDBList, refreshed on a schedule, Best Picture list kept by hand), then tune "fame" and the category minimums.
 4. Seerr: allow requests (changes DEC-011), and check what the API key may do.
 5. GIFs: KLIPY search is built (DEC-016, `js/club/gifs.js`); paste the owner's key into `KLIPY_KEY`. "From my phone" uploads still need storage before going live (or drop the button).
