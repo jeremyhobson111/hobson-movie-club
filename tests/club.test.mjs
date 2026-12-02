@@ -202,7 +202,7 @@ test("the closest guess wins (ties share it), but only once at least three peopl
 test("bad input is refused", () => {
   const c = club();
   pickNow(c);
-  for (const bad of [{ stars: 0 }, { stars: 6 }, { stars: 2.5 }, { guess: 9 }, { guess: "4" }]) assert.throws(() => rate(c, "a", bad), ClubError);
+  for (const bad of [{ stars: 0 }, { stars: 6 }, { stars: 2.5 }, { guess: 9 }, { guess: "4" }, { gif: "https://evil.example/x.gif" }, { gif: "javascript:alert(1)" }]) assert.throws(() => rate(c, "a", bad), ClubError);
   assert.throws(() => act(c.state, c.ctx, "stranger", "rate", {}), /not a member/);
   assert.throws(() => act(c.state, c.ctx, "a", "constructor", {}), /Unknown action/);
 });

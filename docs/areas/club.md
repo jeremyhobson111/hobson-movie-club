@@ -15,6 +15,7 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 
 ## Files
 - Rules (no browser or database code, so the server can reuse them): `js/club/` `settings`, `categories`, `draw`, `time`, `scoring`, `engine` (actions, schedule, notifications), `view` (the only thing screens see; it keeps secrets secret, even from the admin).
+- GIF search: `gifs.js` (KLIPY, straight from the browser, DEC-016).
 - Practice: `practice.js` (pretend members, clock, Plex, saved in the browser), `sample-films.js` (real titles, details from memory), `movie-info.js`.
 - Screens: `club.html`, `css/club.css`, `js/club/app.js` (tabs and links such as `#/movie/<id>`), `js/club/ui/*`.
 - Tests: `tests/club*.test.mjs`, including what each person must NOT be able to see.
@@ -31,5 +32,5 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 2. Database and a `club` function running these rules, with an hourly or more frequent timer; the browser only gets `viewFor`. Storage design goes to the owner first. Real notifications reuse `send-push`.
 3. Real movie list (TMDB and MDBList, refreshed on a schedule, Best Picture list kept by hand), then tune "fame" and the category minimums.
 4. Seerr: allow requests (changes DEC-011), and check what the API key may do.
-5. GIFs: choose a search service (GIPHY or KLIPY; terms and cost not checked), plus upload storage. Keyboard GIFs aren't reliable; pasted ones work if the phone sends them as a file.
+5. GIFs: KLIPY search is built (DEC-016, `js/club/gifs.js`); paste the owner's key into `KLIPY_KEY`. "From my phone" uploads still need storage before going live (or drop the button).
 6. Members re-choose their top 3 by search (survey answers are free text). Make the app the home page, keep the survey reachable, and add Messages to the admin page or link to the app's Admin screen.

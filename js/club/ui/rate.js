@@ -3,6 +3,7 @@ import { h } from "../../dom.js";
 import { p, h2, h3, section, button, go, back, poster, when, plural, local } from "./parts.js";
 import { ticketStub } from "./fx.js";
 import { gifImage } from "./movie.js";
+import { gifSearchOn, findGifs, gifChosen } from "../gifs.js";
 
 const WORDS = ["", "Not for me", "It was okay", "Pretty good", "Really good", "Loved it!"];
 const MAX_GIF = 1_000_000;
@@ -73,11 +74,13 @@ export function rate(app, id) {
   function drawGif() {
     if (form.gif) return gifBox.replaceChildren(gifImage(form.gif), button("Remove GIF", () => setGif(null), "ghost"));
     const file = h("input", { type: "file", accept: "image/gif,image/webp,image/png,image/jpeg", hidden: true, onchange: () => { if (file.files[0]) useFile(file.files[0]); } });
-    const samples = h("div", { className: "gif-samples", hidden: true }, (app.client.sampleGifs ?? []).map((src, i) =>
-      h("button", { type: "button", ariaLabel: `Sample GIF ${i + 1}`, onclick: () => setGif(src) }, h("img", { src, alt: "" }))));
+    const picker = gifSearchOn() ? gifSearch(setGif) : h("div", { className: "gif-picker", hidden: true },
+      p("GIF search isn’t switched on yet, so here are a few stand-ins.", "hint"),
+      h("div", { className: "gif-grid" }, (app.client.sampleGifs ?? []).map((src, i) =>
+        h("button", { type: "button", ariaLabel: `Sample GIF ${i + 1}`, onclick: () => setGif(src) }, h("img", { src, alt: "" })))));
     gifBox.replaceChildren(
-      h("div", { className: "pair" }, button("Choose a GIF", () => { samples.hidden = !samples.hidden; }, "ghost"), button("From my phone", () => file.click(), "ghost")),
-      samples, file);
+      h("div", { className: "pair" }, button("Find a GIF", () => { picker.hidden = !picker.hidden; picker.open?.(); }, "ghost"), button("From my phone", () => file.click(), "ghost")),
+      picker, file);
   }
   drawGif();
 
@@ -109,4 +112,41 @@ export function rate(app, id) {
     error,
     h("div", { className: "stack sticky" }, save),
   ];
+}
+
+// The GIF search panel. Starts with what's trending; typing searches (after a short pause, so each
+// keystroke isn't its own search). KLIPY requires the "Search KLIPY" placeholder and its result order.
+function gifSearch(choose) {
+  const input = h("input", { type: "search", placeholder: "Search KLIPY", enterKeyHint: "search", ariaLabel: "Search for a GIF" });
+  const grid = h("div", { className: "gif-grid", ariaLive: "polite" });
+  const status = h("p", { className: "hint", role: "status" });
+  const more = button("More GIFs", () => load(false), "ghost");
+  more.hidden = true;
+  let page = 1, asked = "", timer = 0, started = false, busy = 0;
+
+  async function load(fresh) {
+    const q = input.value;
+    if (fresh) { page = 1; asked = q; }
+    const mine = ++busy;
+    status.textContent = "Looking…";
+    more.hidden = true;
+    try {
+      const { gifs, more: hasMore } = await findGifs(asked, page);
+      if (mine !== busy) return; // a newer search started while this one was loading
+      const tiles = gifs.map((g) => h("button", { type: "button", ariaLabel: g.title || "GIF", onclick: () => { gifChosen(g.slug, asked); choose(g.url); } },
+        h("img", { src: g.preview, alt: "", loading: "lazy" })));
+      if (fresh) grid.replaceChildren(...tiles); else grid.append(...tiles);
+      status.textContent = fresh && !gifs.length ? "No GIFs found. Try another word." : "";
+      page += 1;
+      more.hidden = !hasMore;
+    } catch (e) {
+      if (mine === busy) status.textContent = e.message;
+    }
+  }
+  input.oninput = () => { clearTimeout(timer); timer = setTimeout(() => load(true), 500); };
+  input.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); load(true); } };
+
+  const panel = h("div", { className: "gif-picker", hidden: true }, input, status, grid, more, p("Powered by KLIPY", "hint small"));
+  panel.open = () => { if (!started) { started = true; load(true); } if (!panel.hidden) input.focus(); };
+  return panel;
 }

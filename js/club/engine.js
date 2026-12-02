@@ -6,6 +6,7 @@
 import { drawPairs, drawOffers, drawOffer, pickOne, shuffle, usedFilms, filmsFor } from "./draw.js";
 import { roundTimes, mondayOf, addDays, moment, sayWhen, localParts, HOUR } from "./time.js";
 import { seasonTotals, voteResult, groupScore, contestEntries, canVote } from "./scoring.js";
+import { isKlipyUrl } from "./gifs.js";
 
 export class ClubError extends Error {}
 const need = (ok, message) => { if (!ok) throw new ClubError(message); };
@@ -245,6 +246,9 @@ export const ACTIONS = {
     need(r.filmId, "There’s no movie to rate yet.");
     need(Number.isInteger(stars) && stars >= 1 && stars <= 5, "Choose 1 to 5 stars.");
     need(guess === null || (typeof guess === "number" && guess >= 1 && guess <= 5), "Guess a score from 1 to 5.");
+    // A GIF is a KLIPY link, or (practice only for now) a picture from the phone. Nothing else, so a review
+    // can't load pictures from random websites.
+    need(!gif || isKlipyUrl(gif) || (typeof gif === "string" && /^data:image\//.test(gif)), "That GIF can’t be used. Pick one from the GIF search.");
     const late = Boolean(r.done.scores);
     const before = r.ratings[uid];
     need(!late || !before || before.late, "Ratings are locked once the score is out.");
