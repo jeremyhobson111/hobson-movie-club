@@ -12,6 +12,7 @@
 - Privacy cleanup (2026-12-01): repo stays public. Old planning branch deleted; real names and Plex IDs swapped for made-up ones (#46). Older history still has two first names and a Plex ID (no emails, surnames or answers).
 - Admin "Invite a member" box (Members & Plex tab) and `invite` function (DEC-014): sends the invite and confirms the account at once. Function deployed (v2), merged in #41.
 - CI runs every project test, including the invite checks (#42).
+- GIF search through KLIPY built on `feat/club-app` (DEC-016); waiting for the owner's key. One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
 - Branch `feat/club-app` (draft PR, not merged, nothing published).
@@ -19,14 +20,14 @@
 - The admin invite box has still not been tried against the real Supabase.
 
 ## Next steps
-1. Owner: try practice mode, share the one-pager, and collect changes.
-2. Owner decides: publish practice for phone testing (a one-line `pages.yml` change).
-3. Build the live version in the order listed in `docs/areas/club.md`, starting with the storage design.
-4. Owner: try one real invite, and paste the updated `invite.html` email into Supabase.
+1. Owner: create a KLIPY account and send the app key (I paste it into `js/club/gifs.js`).
+2. Owner: in Seerr, check a Radarr server is set as default, so requests made with the API key download on their own. Then I add requesting to the `seerr` function (changes DEC-011; deploy needs OK).
+3. I write the live storage design for the owner to approve, then the database tables (remote migration, needs OK) and the `club` function with an hourly timer.
+4. Owner: try practice mode and one real invite; decide whether to publish practice for phone testing.
+5. Later: real movie list (TMDB + MDBList), members re-pick their top 3, uploads from the phone (or drop that button).
 
 ## Open questions for the user
 - Should Family Favorites skip the 70% score floor? (They don't now, so some favorites may never be offered.)
-- Which GIF service? (Compare terms and cost first.)
 
 ## Deferred housekeeping
 - Don't send invites from the Supabase dashboard (they leave accounts unconfirmed); use the admin box.
