@@ -1,6 +1,6 @@
-# Club storage design (proposal, waiting for the owner's OK)
+# Club storage design (approved 2026-12-02, DEC-017)
 
-How the live club keeps its data. Nothing here is built yet. Once approved, it becomes DEC-017.
+How the live club keeps its data. Built: migration `20261202000000_club_storage.sql`, `supabase/functions/club/`, `js/club/live.js` (open `club.html?live`). One change from the proposal: the timer needs no password, because it can only make the club catch up to the real time.
 
 ## The idea in one line
 The whole club (members, rounds, ratings, votes, inbox, seasons) is saved as **one record** in the database. A new Edge Function, `club`, is the only thing that reads or changes it. It runs the same rule files as practice mode (`js/club/`) and sends each person only their own view (`viewFor`).
@@ -24,7 +24,7 @@ Existing tables stay as they are: `members` (names and emails), `admins`, `push_
 - **Look** (any signed-in member): load the state, run the schedule if anything is due, return `viewFor(me)`.
 - **Act** (any signed-in member): e.g. `rate`, `vote`, `pick`. Load the state, run the action as that person, and save it only if the version hasn't changed in between. If two people save at the same moment, the second one retries automatically, so nobody's rating is lost.
 - **Search movies** for the Golden Ticket and favorites, from `club_films`.
-- **Timer**: Supabase's built-in scheduler (`pg_cron`) calls the function every 5 minutes with a private timer password (a new Supabase secret). The function runs whatever is due: opening the week, the Tuesday auto-pick, reminders, Sunday's score, Friday's reveal, and season end. It also checks Plex hourly. Events land within 5 minutes of their time.
+- **Timer**: Supabase's built-in scheduler (`pg_cron`) calls the function every 5 minutes. The function runs whatever is due: opening the week, the Tuesday auto-pick, reminders, Sunday's score, Friday's reveal, and season end. It also checks Plex hourly. Events land within 5 minutes of their time.
 - **Seerr**: when a movie is picked (by a person, the Tuesday auto-pick or a Golden Ticket), the function asks Seerr for it right away using `_shared/seerr.ts`. Then it checks hourly. The admin is told at once if the request fails, or if the movie isn't on Plex after 3 hours (then daily, 9am to 9pm, until ratings close). Otherwise nobody has to do anything.
 - **Notifications**: new inbox items are also sent to phones with the existing push code (DEC-010), skipping people who turned that type off. The once-only rule in `notification_log` stops repeats if the timer runs twice.
 
@@ -47,6 +47,6 @@ All within the free plans: Supabase (a few thousand function calls a month, well
 
 ## What needs the owner's OK, in order
 1. This design.
-2. The database migration (three tables, the timer and the timer password).
+2. The database migration (three tables and the timer).
 3. Putting the `club` function online.
 4. Making the live club the home page (the survey stays reachable).

@@ -1,0 +1,252 @@
+// The live club's server (DEC-017). It runs the same rule files as practice mode (js/club/) on the one saved
+// club record, and sends each person only their own view. It imports nothing from Deno or npm, so
+// tests/club-server.check.mjs can run it under Node with a fake database, Seerr and push sender.
+//
+// POST { op, ... }:
+//   tick                      the 5-minute timer (no login needed: it can only catch the club up to now)
+//   view                      -> { view } for the signed-in member, or { member: false }
+//   act { name, args }        -> { view } after doing something (rate, vote, pick, ...)
+//   search { q }              -> { films } for the Golden Ticket and favorites
+//   setup { memberIds }       admins only, once: start the club with these members
+//   addMember { userId }      admins only: someone joins (they get the season's last turn)
+import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, wantsPush, ClubError } from "../../../js/club/engine.js";
+import { viewFor } from "../../../js/club/view.js";
+import { SETTINGS } from "../../../js/club/settings.js";
+import { localParts } from "../../../js/club/time.js";
+import { seerrFrom, requestMovie } from "../_shared/seerr.ts";
+
+const ALLOWED_ORIGINS = [
+  "https://hobsonmovieclub.com",
+  "https://www.hobsonmovieclub.com",
+  "https://jeremyhobson111.github.io",
+  "http://localhost:8000",
+];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string } };
+export type Deps = {
+  env: (name: string) => string | undefined;
+  fetch: typeof fetch;
+  send: (sub: Subscription, payload: string, opts: { TTL: number }) => Promise<unknown>;
+  now: () => number;
+  rng: () => number;
+};
+
+class Busy extends Error {}
+
+export function makeHandler(deps: Deps) {
+  // The movie list rarely changes, so a warm server keeps it for 10 minutes instead of reloading it per call.
+  let films: { at: number; byId: Record<string, any> } | null = null;
+
+  return async (req: Request): Promise<Response> => {
+    const origin = req.headers.get("origin") ?? "";
+    const headers = {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Vary": "Origin",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    };
+    const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (req.method !== "POST") return reply({ error: "Use POST." }, 405);
+
+    const url = deps.env("SUPABASE_URL");
+    const service = deps.env("SUPABASE_SERVICE_ROLE_KEY");
+    const anon = deps.env("SUPABASE_ANON_KEY");
+    if (!url || !service || !anon) return reply({ error: "The server is not set up." }, 500);
+
+    let input: any;
+    try { input = await req.json(); } catch { return reply({ error: "Bad request." }, 400); }
+    const op = String(input?.op ?? "");
+
+    const db = (path: string, init: RequestInit = {}) => deps.fetch(`${url}/rest/v1/${path}`, {
+      ...init,
+      headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+    });
+
+    // Who is calling. The function runs with verify_jwt off (so the timer can call it), so the login token is
+    // checked here by asking Supabase Auth, which verifies it properly.
+    async function caller(): Promise<string | null> {
+      const auth = req.headers.get("authorization") ?? "";
+      if (!/^Bearer \S+$/i.test(auth)) return null;
+      const res = await deps.fetch(`${url}/auth/v1/user`, { headers: { apikey: anon!, Authorization: auth } });
+      if (!res.ok) return null;
+      const user = await res.json().catch(() => null);
+      return typeof user?.id === "string" && UUID.test(user.id) ? user.id : null;
+    }
+
+    async function loadFilms() {
+      if (films && deps.now() - films.at < 10 * 60e3) return films.byId;
+      const byId: Record<string, any> = {};
+      for (let from = 0; ; from += 1000) {
+        const res = await db(`club_films?select=data&order=id&offset=${from}&limit=1000`);
+        if (!res.ok) throw new Error("Couldn't load the movie list.");
+        const rows = await res.json();
+        for (const { data } of rows) byId[data.id] = data;
+        if (rows.length < 1000) break;
+      }
+      films = { at: deps.now(), byId };
+      return byId;
+    }
+
+    async function load(): Promise<{ state: any; version: number } | null> {
+      const res = await db("club_state?select=data,version&id=eq.1");
+      if (!res.ok) throw new Error("Couldn't load the club.");
+      const [row] = await res.json();
+      return row ? { state: row.data, version: row.version } : null;
+    }
+
+    // Saves only if nobody else saved since we loaded; otherwise the whole step is redone on fresh data.
+    async function save(state: any, version: number) {
+      const res = await db(`club_state?id=eq.1&version=eq.${version}`, {
+        method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ data: state, version: version + 1, updated_at: new Date(deps.now()).toISOString() }),
+      });
+      if (!res.ok) throw new Error("Couldn't save the club.");
+      if (!(await res.json()).length) throw new Busy();
+    }
+
+    const ctxFor = (byId: Record<string, any>) => {
+      const now = deps.now();
+      return { s: SETTINGS, films: byId, now, rng: deps.rng, year: Number(localParts(now, SETTINGS.timeZone).day.slice(0, 4)) };
+    };
+
+    // Movies that need looking up: ask Seerr for each (requesting it if nobody has), then record the answer.
+    async function checkPlex(state: any, ctx: any) {
+      const seerr = seerrFrom(deps.env, deps.fetch);
+      for (const r of plexDue(state, ctx)) {
+        const tmdbId = Number(ctx.films[r.filmId]?.tmdbId);
+        let status = "failed";
+        if (seerr && tmdbId) {
+          try {
+            const got = await requestMovie(seerr, tmdbId);
+            status = got.status === "available" ? "available" : got.status === "processing" ? "processing" : "requested";
+          } catch { /* stays "failed": the admin hears about it */ }
+        }
+        applyPlex(state, ctx, r.id, status);
+      }
+    }
+
+    // New notifications go to phones too. notification_log's once-only rule means a repeat attempt sends nothing.
+    async function push(before: any, after: any) {
+      const seen = new Set(Object.values(before?.inbox ?? {}).flat().map((n: any) => n.id));
+      for (const [uid, list] of Object.entries(after.inbox ?? {}) as [string, any[]][]) {
+        for (const n of list.filter((x) => !seen.has(x.id))) {
+          if (!wantsPush(after.members[uid], n.kind)) continue;
+          const claim = await db("notification_log", {
+            method: "POST", headers: { Prefer: "return=representation" },
+            body: JSON.stringify({ user_id: uid, kind: n.kind.slice(0, 40), dedupe_key: n.id.slice(uid.length + 1, uid.length + 101), title: n.title.slice(0, 120), body: n.body.slice(0, 300) }),
+          });
+          if (!claim.ok) continue; // 409: already sent
+          const [row] = await claim.json();
+          const subs = await (await db(`push_subscriptions?select=id,endpoint,p256dh,auth&user_id=eq.${uid}`)).json().catch(() => []);
+          const payload = JSON.stringify({ title: n.title, body: n.body, url: `club.html?live#/${n.route ?? "home"}`, tag: n.kind });
+          let sent = 0, failed = 0;
+          for (const s of subs) {
+            try { await deps.send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600 }); sent += 1; } catch (e) {
+              failed += 1;
+              const code = (e as { statusCode?: number })?.statusCode;
+              if (code === 404 || code === 410) await db(`push_subscriptions?id=eq.${s.id}`, { method: "DELETE" });
+            }
+          }
+          if (row) await db(`notification_log?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ devices_sent: sent, devices_failed: failed }) });
+        }
+      }
+    }
+
+    // Load, change, save, push. Redone (up to 3 times) if someone else saved in between.
+    async function change(fn: (state: any, ctx: any) => Promise<unknown> | unknown) {
+      for (let attempt = 0; ; attempt++) {
+        const found = await load();
+        if (!found) return { state: null, ctx: null };
+        const ctx = ctxFor(await loadFilms());
+        const before = structuredClone(found.state);
+        const state = found.state;
+        await fn(state, ctx);
+        tick(state, ctx);
+        await checkPlex(state, ctx);
+        if (JSON.stringify(state) === JSON.stringify(before)) return { state, ctx };
+        try {
+          await save(state, found.version);
+        } catch (e) {
+          if (e instanceof Busy && attempt < 2) continue;
+          throw e instanceof Busy ? new Error("The club is busy. Try again in a moment.") : e;
+        }
+        await push(before, state).catch(() => {}); // a push failure never undoes a saved change
+        return { state, ctx };
+      }
+    }
+
+    async function isAdmin(uid: string) {
+      const res = await db(`admins?select=user_id&user_id=eq.${uid}`);
+      return res.ok && (await res.json()).length > 0;
+    }
+
+    try {
+      if (op === "tick") {
+        await change(() => {});
+        return reply({ ok: true });
+      }
+
+      const uid = await caller();
+      if (!uid) return reply({ error: "Please sign in." }, 401);
+
+      if (op === "view" || op === "act") {
+        const { state, ctx } = await change((state, ctx) => {
+          if (op === "act" && state.members[uid]?.active) act(state, ctx, uid, String(input?.name ?? ""), input?.args ?? {});
+        });
+        if (!state) return reply({ started: false, admin: await isAdmin(uid) });
+        if (!state.members[uid]?.active) return reply({ started: true, member: false });
+        return reply({ view: viewFor(state, uid, ctx) });
+      }
+
+      if (op === "search") {
+        const typed = String(input?.q ?? "").trim().toLowerCase();
+        if (typed.length < 2) return reply({ films: [] });
+        const list = Object.values(await loadFilms()).filter((f: any) => f.title.toLowerCase().includes(typed))
+          .sort((a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame).slice(0, 8);
+        return reply({ films: list });
+      }
+
+      if (op === "setup" || op === "addMember") {
+        if (!(await isAdmin(uid))) return reply({ error: "Admins only." }, 403);
+        const ids: string[] = op === "setup" ? input?.memberIds : [input?.userId];
+        if (!Array.isArray(ids) || !ids.length || ids.length > 50 || !ids.every((i) => typeof i === "string" && UUID.test(i))) return reply({ error: "Choose the members." }, 400);
+        const mres = await db(`members?select=user_id,display_name,email&user_id=in.(${ids.join(",")})`);
+        const ares = await db("admins?select=user_id");
+        if (!mres.ok || !ares.ok) throw new Error("Couldn't read the member list.");
+        const people = await mres.json();
+        const admins = new Set((await ares.json()).map((a: any) => a.user_id));
+        if (people.length !== ids.length) return reply({ error: "Some of those people aren't members yet." }, 400);
+        const nameOf = (p: any) => (p.display_name || p.email.split("@")[0] || "Member").slice(0, 40);
+
+        if (op === "setup") {
+          if (await load()) return reply({ error: "The club has already started." }, 409);
+          const ctx = ctxFor(await loadFilms());
+          if (Object.keys(ctx.films).length < 50) return reply({ error: "The movie list isn't ready yet." }, 409);
+          const state = newClub();
+          for (const p of people) addMember(state, { id: p.user_id, name: nameOf(p), isAdmin: admins.has(p.user_id) });
+          startClub(state, ctx);
+          const res = await db("club_state", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: 1, version: 1, data: state }) });
+          if (!res.ok) return reply({ error: "The club has already started." }, 409);
+          await push(newClub(), state).catch(() => {});
+          return reply({ view: viewFor(state, uid, ctx) });
+        }
+        const { state } = await change((state) => {
+          const p = people[0];
+          if (state.members[p.user_id]) state.members[p.user_id].active = true; // welcome back
+          else addMember(state, { id: p.user_id, name: nameOf(p), isAdmin: admins.has(p.user_id) });
+        });
+        return state ? reply({ ok: true }) : reply({ error: "The club hasn't started yet." }, 409);
+      }
+
+      return reply({ error: "Unknown request." }, 400);
+    } catch (e) {
+      if (e instanceof ClubError) return reply({ error: e.message }, 400);
+      console.log(JSON.stringify({ op, error: String((e as Error)?.message ?? e).slice(0, 300) }));
+      return reply({ error: (e as Error)?.message?.startsWith("Couldn't") || (e as Error)?.message?.startsWith("The club") ? (e as Error).message : "Something went wrong." }, 500);
+    }
+  };
+}

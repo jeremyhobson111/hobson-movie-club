@@ -87,6 +87,7 @@ export function rate(app, id) {
   };
   // Some phone keyboards paste a GIF as a file. Not all do, which is why there are buttons too.
   text.onpaste = (e) => {
+    if (!app.client.practice) return;
     const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
     if (file) { e.preventDefault(); useFile(file); }
   };
@@ -98,7 +99,8 @@ export function rate(app, id) {
       h("div", { className: "gif-grid" }, (app.client.sampleGifs ?? []).map((src, i) =>
         h("button", { type: "button", ariaLabel: `Sample GIF ${i + 1}`, onclick: () => setGif(src) }, h("img", { src, alt: "" })))));
     gifBox.replaceChildren(
-      h("div", { className: "pair" }, button("Find a GIF", () => { picker.hidden = !picker.hidden; picker.open?.(); }, "ghost"), button("From my phone", () => file.click(), "ghost")),
+      // Uploads only exist in practice: the live club has no file storage (DEC-017), and GIF search covers it.
+      h("div", { className: "pair" }, button("Find a GIF", () => { picker.hidden = !picker.hidden; picker.open?.(); }, "ghost"), app.client.practice ? button("From my phone", () => file.click(), "ghost") : null),
       picker, file);
   }
   drawGif();
