@@ -8,7 +8,7 @@ test("cleanPlexId: blank means no id, whole numbers are kept, anything else is N
   assert.equal(cleanPlexId(""), null);
   assert.equal(cleanPlexId("   "), null);
   assert.equal(cleanPlexId(undefined), null);
-  assert.equal(cleanPlexId(" 21722565 "), 21722565);
+  assert.equal(cleanPlexId(" 10000002 "), 10000002);
   for (const bad of ["abc", "12.5", "-4", "0", "1e6", "1234567890123", "21 722"]) assert.ok(Number.isNaN(cleanPlexId(bad)), bad);
 });
 
@@ -88,24 +88,24 @@ test("activityRows shows which members an event belongs to, ignoring case; unlin
 test("links with a Plex id match events by id only, even if the display name changed or repeats", () => {
   const members = [
     { user_id: "a", display_name: "Alex", email: "" },
-    { user_id: "j", display_name: "Jacob's parent", email: "" },
+    { user_id: "j", display_name: "Robin's parent", email: "" },
     { user_id: "z", display_name: "Zed", email: "" },
   ];
   const plex = [
-    { id: 1, member_id: "j", plex_name: "Jacob", plex_user_id: 21722565 },
-    { id: 2, member_id: "a", plex_name: "jacob" }, // name only: matches by name
-    { id: 3, member_id: "z", plex_name: "Jacob", plex_user_id: 999 }, // same name, different account
+    { id: 1, member_id: "j", plex_name: "Robin", plex_user_id: 10000002 },
+    { id: 2, member_id: "a", plex_name: "robin" }, // name only: matches by name
+    { id: 3, member_id: "z", plex_name: "Robin", plex_user_id: 999 }, // same name, different account
   ];
   const rows = memberRows(members, [], plex);
   const events = [
-    { id: 1, plex_account_id: 21722565, plex_account_title: "Jacob" },
-    { id: 2, plex_account_id: 21722565, plex_account_title: "Renamed Jacob" }, // renamed in Plex
-    { id: 3, plex_account_id: 999, plex_account_title: "Jacob" },
-    { id: 4, plex_account_id: 55, plex_account_title: "Jacob" }, // another Jacob nobody linked by id
+    { id: 1, plex_account_id: 10000002, plex_account_title: "Robin" },
+    { id: 2, plex_account_id: 10000002, plex_account_title: "Renamed Robin" }, // renamed in Plex
+    { id: 3, plex_account_id: 999, plex_account_title: "Robin" },
+    { id: 4, plex_account_id: 55, plex_account_title: "Robin" }, // another Robin nobody linked by id
   ];
   assert.deepEqual(activityRows(events, rows).map((e) => e.members), [
-    ["Alex", "Jacob's parent"], // by id, plus the name-only link
-    ["Jacob's parent"], // the id still matches after a rename; the name-only link no longer does
+    ["Alex", "Robin's parent"], // by id, plus the name-only link
+    ["Robin's parent"], // the id still matches after a rename; the name-only link no longer does
     ["Alex", "Zed"],
     ["Alex"], // only the name-only link matches
   ]);
