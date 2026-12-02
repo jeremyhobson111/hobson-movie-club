@@ -23,6 +23,24 @@ async function plexStatus(id) {
   return r.data;
 }
 
+// Admins only: ask Seerr for the movie (DEC-011). Regular quality, not 4K.
+async function requestOnSeerr(id) {
+  if (mock) return { status: "requested", plexUrl: null, asked: true };
+  const r = await api.callFunction(session, "seerr", { method: "POST", body: { id: String(id) } });
+  session = r.session;
+  return r.data;
+}
+
+// Whether the signed-in person is an admin (the admins table only shows people their own row).
+let admin = null;
+async function amAdmin() {
+  if (mock) return true;
+  if (admin === null) {
+    try { const r = await api.rest(session, "admins?select=user_id"); session = r.session; admin = r.data.length > 0; } catch { admin = false; }
+  }
+  return admin;
+}
+
 // IMDb and Rotten Tomatoes scores (asks MDBList through our function; read-only).
 async function otherRatings(id) {
   if (mock) return mockCall({ action: "ratings", id: String(id) });
@@ -36,6 +54,7 @@ const PLEX_TEXT = {
   partial: "Only partly on Plex so far.",
   processing: "Requested and downloading now.",
   requested: "Requested, waiting for approval or download.",
+  pending_approval: "Requested, waiting for approval in Seerr.",
   not_requested: "Not on Plex yet, and nobody has requested it.",
 };
 
@@ -141,8 +160,25 @@ function renderMovie(m, backQuery) {
   // Filled in after the card is shown; a failure here must never break the card itself.
   const plexBox = h("div", {}, h("h3", { textContent: "On our Plex?" }), h("p", { className: "muted", textContent: "Checking…" }));
   const plexLine = (node) => plexBox.lastChild.replaceWith(node);
-  plexStatus(m.id).then(({ status, plexUrl }) => {
-    plexLine(h("p", {}, PLEX_TEXT[status] ?? "Unknown.", plexUrl ? [" ", ext(plexUrl, "Open in Plex")] : null));
+  plexStatus(m.id).then(async ({ status, plexUrl }) => {
+    const line = h("p", {}, PLEX_TEXT[status] ?? "Unknown.", plexUrl ? [" ", ext(plexUrl, "Open in Plex")] : null);
+    plexLine(line);
+    if (status !== "not_requested" || !(await amAdmin())) return;
+    const ask = h("button", { type: "button", className: "ghost", textContent: "Request it on Seerr" });
+    ask.onclick = async () => {
+      ask.disabled = true;
+      ask.textContent = "Requesting…";
+      try {
+        const done = await requestOnSeerr(m.id);
+        ask.remove();
+        line.textContent = done.asked && done.status === "requested" ? "Requested! Radarr will start looking for it." : PLEX_TEXT[done.status] ?? "Unknown.";
+      } catch (e) {
+        ask.disabled = false;
+        ask.textContent = "Try the request again";
+        line.textContent = `The request didn't work: ${e.message}`;
+      }
+    };
+    line.after(ask);
   }).catch((e) => plexLine(h("p", { className: "muted", textContent: `Couldn't check Plex: ${e.message}` })));
 
   // Four score tiles. TMDB is known now; the other three fill in later, and a failure only
