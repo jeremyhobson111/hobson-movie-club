@@ -31,7 +31,7 @@ test("only KLIPY's own picture links are accepted", () => {
   assert.ok(!isKlipyUrl("javascript:alert(1)"));
 });
 
-test("an empty search asks for trending; a word asks for search, with the family filter", async () => {
+test("an empty search asks for trending; a word asks for search, with no content filter", async () => {
   const urls = [];
   const fetcher = async (u) => { urls.push(new URL(u)); return { ok: true, status: 200, json: async () => SAMPLE }; };
   await findGifs("", 1, { key: "K", fetcher });
@@ -40,7 +40,7 @@ test("an empty search asks for trending; a word asks for search, with the family
   assert.equal(urls[1].pathname, "/api/v1/K/gifs/search");
   assert.equal(urls[1].searchParams.get("q"), "mind blown");
   assert.equal(urls[1].searchParams.get("page"), "2");
-  assert.equal(urls[1].searchParams.get("content_filter"), "medium");
+  assert.equal(urls[1].searchParams.get("content_filter"), "off");
 });
 
 test("a busy hour gets a friendly message", async () => {

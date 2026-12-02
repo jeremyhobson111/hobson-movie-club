@@ -2,11 +2,11 @@
 // browser, not through our server, so the app key is public by design (like the Supabase publishable key).
 // Its rules also say: show results in the order given, load the pictures from KLIPY's own links (we save
 // only the link, never a copy), and the search box must say "Search KLIPY".
-export const KLIPY_KEY = ""; // Paste the key from partner.klipy.com here. Empty = GIF search is off.
+export const KLIPY_KEY = "vrV155kMP9Ydo0u3jP0RFK0unwLOB5jTKynkBtJuFkA0oyvFosSLZPvXvX1Qoev1"; // Paste the key from partner.klipy.com here. Empty = GIF search is off.
 export const GIF_HOSTS = ["static.klipy.com", "static.klipy.co"];
 const BASE = "https://api.klipy.com/api/v1";
-// "medium" keeps out the strongest language, violence and adult content. Partner Panel blocks still apply.
-const FILTER = "medium";
+// No content filter (the owner's choice). "low", "medium" or "high" would hide more; Partner Panel blocks still apply.
+const FILTER = "off";
 
 // Turn one page of KLIPY results into what the picker needs. Pure, so it can be tested without the network.
 export function readGifs(json) {
