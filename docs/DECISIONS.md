@@ -86,7 +86,11 @@
 - **Decision:** New Edge Function `seerr` (verify_jwt on, signed-in members only) calls `GET /api/v1/movie/<tmdb id>` on the owner's Seerr and returns only `{ status, plexUrl }`. `SEERR_URL` and `SEERR_API_KEY` are Supabase secrets, never in the browser. It never requests anything. The movie card on the lab page shows the result.
 - **Alternatives considered:** Calling Seerr from the browser (rejected: would expose the API key); asking TMDB (it does not know about Plex).
 - **Consequences:** If the owner's server is off, the card says it couldn't check, and nothing else breaks. Requesting a movie (owner only) is a later, separate step.
+<<<<<<< HEAD
 - **Update 2026-12-01 (requesting):** The function also takes `POST { id }` from admins only (checked against the `admins` table as the caller). It asks Seerr for the regular (not 4K) copy, unless the movie is already on Plex, downloading or requested. Requests made with the API key count as the Seerr admin's, so Seerr approves them and the default Radarr starts at once. The Seerr code lives in `supabase/functions/_shared/seerr.ts` so the club's server code can reuse it for automatic requests. The lab movie card has an admin-only "Request it on Seerr" button. Deployed 2026-12-01 (version 3) with the owner's OK; not yet tried against the real Seerr.
+=======
+- **Update 2026-12-01 (requesting):** The function also takes `POST { id }` from admins only (checked against the `admins` table as the caller). It asks Seerr for the regular (not 4K) copy, unless the movie is already on Plex, downloading or requested. Requests made with the API key count as the Seerr admin's, so Seerr approves them and the default Radarr starts at once. The Seerr code lives in `supabase/functions/_shared/seerr.ts` so the club's server code can reuse it for automatic requests. The lab movie card has an admin-only "Request it on Seerr" button. Deployed 2026-12-01 (version 3) with the owner's OK; the owner tried a real request from the lab page on 2026-12-02 and it worked.
+>>>>>>> origin/main
 
 ## DEC-012: Site look is "midnight blue and gold" (design F-2b)
 - **Date:** 2026-11-05
