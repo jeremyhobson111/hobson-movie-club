@@ -13,8 +13,7 @@ export const SETTINGS = {
     reveal: [11, "18:00"], // Friday of the next week: names, votes and winner
   },
   points: { rate: 1, guess: 1, vote: 1, win: 3 },
-  guessWithin: 0.3, // "close" to the group average, in stars
-  guessMinRaters: 3, // with fewer ratings, your own rating decides the average
+  guessMinRaters: 3, // the closest guess wins, but only when at least this many rated (otherwise your own rating decides it)
   minEntries: 2, // reviews needed before there is anything to vote on
   raffleShare: 0.6, // share of the season's movies to rate on time (13 movies -> 8)
   draw: {

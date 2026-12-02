@@ -177,22 +177,26 @@ test("ratings lock on Sunday night; late ones are welcome but earn nothing and d
   rate(c, "d", { stars: 1, guess: 4.3, text: "Late but here" });
   rate(c, "d", { stars: 2, text: "Edited" });
   assert.equal(groupScore(c.r).count, 3);
-  assert.equal(guessHit(c.r, "a", S), false); // average 4.33, guess 4: 0.33 away
-  assert.deepEqual([roundPoints(c.r, "a", S).total, roundPoints(c.r, "c", S).total, roundPoints(c.r, "d", S).total], [1, 1, 0]);
+  assert.equal(guessHit(c.r, "a", S), true); // average 4.33: a guessed 4, b guessed 3, so a is closest
+  assert.equal(guessHit(c.r, "b", S), false);
+  assert.deepEqual([roundPoints(c.r, "a", S).total, roundPoints(c.r, "c", S).total, roundPoints(c.r, "d", S).total], [2, 1, 0]);
   assert.equal(seasonTotals(c.state, 1, S).find((t) => t.id === "d").rated, 0);
 });
 
-test("a guess within 0.3 counts, but only when at least three people rated", () => {
-  const c = club();
+test("the closest guess wins (ties share it), but only once at least three people rated", () => {
+  const c = club(5);
   pickNow(c);
-  rate(c, "a", { stars: 4, guess: 4.3 });
-  rate(c, "b", { stars: 4 });
+  rate(c, "a", { stars: 4, guess: 2 });
+  rate(c, "b", { stars: 4, guess: 4.5 });
   assert.equal(guessHit(c.r, "a", S), null);
-  rate(c, "c", { stars: 4 });
-  assert.equal(guessHit(c.r, "a", S), true);
-  assert.equal(roundPoints(c.r, "a", S).guess, 0); // not public until Sunday night
+  rate(c, "c", { stars: 4, guess: 3.5 });
+  rate(c, "d", { stars: 4 });
+  assert.deepEqual(["a", "b", "c", "d"].map((id) => guessHit(c.r, id, S)), [false, true, true, null]); // b and c are both 0.5 away
+  assert.equal(roundPoints(c.r, "b", S).guess, 0); // not public until Sunday night
   go(c, c.r.times.scores);
-  assert.equal(roundPoints(c.r, "a", S).guess, 1);
+  assert.deepEqual(["a", "b", "c"].map((id) => roundPoints(c.r, id, S).guess), [0, 1, 1]);
+  rate(c, "e", { stars: 1, guess: 4.3 }); // late: neither counts nor changes the winner
+  assert.equal(guessHit(c.r, "b", S), true);
 });
 
 test("bad input is refused", () => {
@@ -243,24 +247,32 @@ test("with fewer than two reviews there is no vote and no winner", () => {
   assert.equal(voteResult(c.r).winners.length, 0);
 });
 
-test("replies and reactions open at the reveal, and replies notify the author and others in the thread", () => {
+test("replies and reactions open on Sunday night for the mystery reviews, and for everything after Friday", () => {
   const c = club();
   pickNow(c);
   rate(c, "a", { text: "Great" });
   rate(c, "b", { text: "Awful" });
-  go(c, c.r.times.scores);
+  rate(c, "c");
   const at = { roundId: c.r.id, entry: entryOf(c.r, "a") };
-  assert.throws(() => act(c.state, c.ctx, "b", "reply", { ...at, text: "No" }), /Friday/);
-  go(c, c.r.times.reveal);
+  assert.throws(() => act(c.state, c.ctx, "b", "reply", { ...at, text: "Too soon" }), /Sunday night/);
+  go(c, c.r.times.scores);
   act(c.state, c.ctx, "b", "react", { ...at, emoji: "😂" });
   act(c.state, c.ctx, "b", "react", { ...at, emoji: "😂" }); // tapping again removes it
   assert.deepEqual(c.r.reactions[at.entry], {});
   assert.throws(() => act(c.state, c.ctx, "b", "react", { ...at, emoji: "<b>" }), ClubError);
+  // Stars-only ratings aren't shown until Friday, so they can't be replied to yet.
+  assert.throws(() => act(c.state, c.ctx, "b", "reply", { roundId: c.r.id, entry: entryOf(c.r, "c"), text: "Hi" }), /couldn’t find/);
   act(c.state, c.ctx, "b", "reply", { ...at, text: "Really?" });
+  act(c.state, c.ctx, "a", "reply", { ...at, text: "Yes really" }); // the author, still anonymous
+  const toB = c.state.inbox.b.filter((n) => n.kind === "reply");
+  assert.equal(toB.length, 1);
+  assert.match(toB[0].title, /^The mystery reviewer replied/);
   act(c.state, c.ctx, "c", "reply", { ...at, text: "Agreed" });
   assert.equal(kinds(c, "a").filter((k) => k === "reply").length, 2);
-  assert.equal(kinds(c, "b").filter((k) => k === "reply").length, 1);
-  assert.equal(kinds(c, "c").filter((k) => k === "reply").length, 0);
+  go(c, c.r.times.reveal);
+  act(c.state, c.ctx, "b", "reply", { roundId: c.r.id, entry: entryOf(c.r, "c"), text: "Now I can" });
+  act(c.state, c.ctx, "a", "reply", { ...at, text: "It was me!" });
+  assert.match(c.state.inbox.b.filter((n) => n.kind === "reply").at(-1).title, /^A replied/);
 });
 
 // ---------- schedule and season ----------

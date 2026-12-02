@@ -4,7 +4,7 @@ import { p, h2, h3, section, button, go, back, when, happened, avatar, nameOf, d
 
 // ---------- help ----------
 export function help({ v }) {
-  const { points, guessWithin, guessMinRaters } = v.rules;
+  const { points, guessMinRaters } = v.rules;
   const r = v.rounds[0];
   const topic = (title, ...body) => h("details", { className: "topic" }, h("summary", { textContent: title }), ...body);
   return [
@@ -16,20 +16,20 @@ export function help({ v }) {
       topic("How does a week work?", h("ol", { className: "steps" },
         h("li", {}, `Monday: someone picks the movie. If they haven’t by ${when(v, r.times.autoPick)}, the app picks.`),
         h("li", {}, `By ${when(v, r.times.scores)}: watch it and rate it. Ratings stay secret until then.`),
-        h("li", {}, "Sunday night: the group score comes out. Read the mystery reviews and vote for your favorite."),
+        h("li", {}, "Sunday night: the group score comes out. Read the mystery reviews, reply and react, and vote for your favorite."),
         h("li", {}, `${when(v, r.times.reveal)}: find out who wrote what, and who won.`),
         h("li", {}, "A new movie starts each Monday, so you can watch it while you vote on the last one."))),
       topic("How do I rate a movie?", p("Open This Week and tap “I’ve watched it: rate it”. Choose your stars, then tap Save. The guess and the review are optional. You can change your rating until Sunday night."), p("For older movies, open the Movies tab and tap the movie.")),
       topic("I watched it late. Can I still review it?", p("Yes, any time! Open the Movies tab and tap the movie. Late ratings don’t earn points, change the group score or count toward the raffle.")),
       topic("How do I earn points?", h("ul", { className: "steps" },
         h("li", {}, `${plural(points.rate, "point")} for rating the movie by Sunday night`),
-        h("li", {}, `${plural(points.guess, "point")} for guessing the group score within ${guessWithin} (at least ${guessMinRaters} people have to rate it)`),
+        h("li", {}, `${plural(points.guess, "point")} for the closest guess of the group score. Ties all get it, and at least ${guessMinRaters} people have to rate the movie.`),
         h("li", {}, `${plural(points.vote, "point")} for voting for your favorite review`),
         h("li", {}, `${plural(points.win, "point")} if your review gets the most votes. If it’s a tie, everyone tied gets them.`))),
       topic("How does the raffle work?", p(`A season is one turn for everyone. Each point is one raffle ticket, and you need to rate at least ${v.season.minRatings} movies on time to be in the drawing. The winner gets the Golden Ticket. Whoever has the most points gets the crown.`)),
       topic("What’s a Golden Ticket?", p("On one of your turns, you can skip the choices and pick any movie, as long as the club hasn’t had it before. It doesn’t expire.")),
       topic("How do I pick the movie on my turn?", p("You choose between A and B five times, seeing only the type of movie. Then you see one movie for each type you kept, and you pick one. You can swap one of the five movies."), p("Your choices are saved as you go, so you can stop and come back.")),
-      topic("Why can’t I see who wrote a review?", p("Names stay hidden while people vote, so the best review wins. Names, replies and reactions open on Friday.")),
+      topic("Why can’t I see who wrote a review?", p("Names stay hidden while people vote, so the best review wins. You can still reply and react. Replies from the review’s writer are signed “The reviewer” until Friday’s reveal.")),
       topic("How do I get notifications on my phone?", p("Open Profile and scroll down to “Notifications on this device”."), p("On an iPhone, first tap Share, then “Add to Home Screen”. Open the club from your home screen before turning them on."))),
     section(h3("Still stuck?"), p("Send a message and you’ll get a reply right here."), h("div", { className: "stack" }, go("Message the admin", v.admin ? "admin" : "messages"))),
   ];

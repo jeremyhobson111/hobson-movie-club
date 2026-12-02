@@ -117,7 +117,9 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
   function botsChat(now, r, skip) {
     const { state } = club;
     const bots = Object.keys(state.members).filter((id) => !skip.has(id));
-    for (const { entry } of Object.values(r.ratings)) {
+    // Before Friday only the mystery reviews are open; after it, everything.
+    const open = r.done.reveal ? Object.keys(r.ratings) : contestEntries(r);
+    for (const { entry } of open.map((id) => r.ratings[id])) {
       for (const id of bots) if (chance(0.25)) act(state, ctxAt(now), id, "react", { roundId: r.id, entry, emoji: pickOne(REACTIONS, rng) });
       if (chance(0.3)) act(state, ctxAt(now), pickOne(bots, rng), "reply", { roundId: r.id, entry, text: pickOne(REPLIES, rng) });
     }
@@ -132,7 +134,7 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
     checkPlex(before);
     club.now = event.at;
     tick(club.state, ctx());
-    if (event.name === "reveal") botsChat(club.now, event.round, skip);
+    if (event.name === "reveal" || (event.name === "scores" && event.round.voting)) botsChat(club.now, event.round, skip);
     return event;
   }
 

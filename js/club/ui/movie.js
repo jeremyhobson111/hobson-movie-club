@@ -43,8 +43,10 @@ function spoilerGuard(app, r) {
 
 const guessText = (r) => {
   if (!r.mine?.guess || r.mine.late) return null;
-  if (r.guessHit === null) return "Too few people rated this one for guesses to count.";
-  return r.guessHit ? `🎯 You guessed ${r.mine.guess.toFixed(1)}. Close enough for a point!` : `You guessed ${r.mine.guess.toFixed(1)}. Not close enough this time.`;
+  if (!r.closest) return "Too few people rated this one for guesses to count.";
+  const tie = r.closest.count > 1 ? ` (tied with ${r.closest.count - 1} ${r.closest.count === 2 ? "other" : "others"})` : "";
+  return r.guessHit ? `🎯 Closest guess${tie}! You said ${r.mine.guess.toFixed(1)}. That’s a point.`
+    : `You guessed ${r.mine.guess.toFixed(1)}. The closest guess was ${r.closest.guess.toFixed(1)}.`;
 };
 
 function scoreCard(v, r) {
@@ -63,6 +65,8 @@ function scoreCard(v, r) {
 
 export const gifImage = (src) => h("img", { className: "gif", src, alt: "GIF in this review", loading: "lazy" });
 
+const drafts = {}; // replies being typed, so a refresh doesn't lose them
+
 // ---------- voting (Sunday night to Friday) ----------
 function votingPart(app, r) {
   const { v } = app;
@@ -75,7 +79,7 @@ function votingPart(app, r) {
       : "Voting is open.";
   return [section(
     h3("Mystery reviews"), p(intro),
-    p(`${r.votesIn} of ${r.votersTotal} votes in. ${left(v, r.times.reveal).replace(/^./, (c) => c.toUpperCase())}. Names, winner, replies and reactions all come ${closes}.`, "hint"),
+    p(`${r.votesIn} of ${r.votersTotal} votes in. ${left(v, r.times.reveal).replace(/^./, (c) => c.toUpperCase())}. Names and the winner are revealed ${closes}. Until then, a reviewer’s own replies are signed “The reviewer”.`, "hint"),
     h("div", { className: "posts" }, [...others, ...r.entries.filter((e) => e.mine)].map((e) => {
       const mineVote = r.myVote === e.entry;
       return h("article", { className: `post mystery-post ${mineVote ? "voted" : ""}` },
@@ -85,12 +89,12 @@ function votingPart(app, r) {
           : r.canVote && !e.mine ? button(r.myVote ? "Change my vote to this" : "Vote for this one", async () => {
             const first = !r.myVote;
             if (await app.act("vote", { roundId: r.id, entry: e.entry })) app.toast(first ? "Your vote is in! 🗳️" : "Vote changed", first ? `That’s ${plural(v.rules.points.vote, "raffle ticket")}.` : "");
-          }, r.myVote ? "ghost" : "") : null);
+          }, r.myVote ? "ghost" : "") : null,
+        talk(app, r, e, "the mystery reviewer"));
     })))];
 }
 
 // ---------- after Friday's reveal ----------
-const drafts = {}; // replies being typed, so a refresh doesn't lose them
 
 function revealedPart(app, r) {
   const { v } = app;
@@ -104,11 +108,12 @@ function revealedPart(app, r) {
   ];
 }
 
-function post(app, r, x) {
+// Reactions, replies and a reply box under a review. Before Friday the author's own replies show as "The reviewer".
+function talk(app, r, x, authorName) {
   const { v } = app;
   const at = { roundId: r.id, entry: x.entry };
   const key = `${v.me.id}-${x.entry}`;
-  const reply = h("textarea", { rows: 1, maxLength: 500, placeholder: "Write a reply…", ariaLabel: `Reply to ${nameOf(v, x.author)}`, value: drafts[key] ?? "" });
+  const reply = h("textarea", { rows: 1, maxLength: 500, placeholder: "Write a reply…", ariaLabel: `Reply to ${authorName}`, value: drafts[key] ?? "" });
   reply.oninput = () => { drafts[key] = reply.value; };
   const send = async () => {
     const text = reply.value;
@@ -116,19 +121,30 @@ function post(app, r, x) {
     delete drafts[key];
     if (!(await app.act("reply", { ...at, text }))) drafts[key] = text;
   };
+  const who = (y) => (y.by ? [avatar(v, y.by), nameOf(v, y.by)] : [h("span", { className: "avatar mask", ariaHidden: "true", textContent: "🎭" }), "The reviewer"]);
+  return [
+    h("div", { className: "reactions" }, x.reactions.map((e) => h("button", {
+      type: "button", className: e.mine ? "mine" : "", ariaPressed: String(e.mine), ariaLabel: `${e.emoji} ${e.count}`,
+      title: e.who ? e.who.map((id) => nameOf(v, id)).join(", ") : "", textContent: e.count ? `${e.emoji} ${e.count}` : e.emoji,
+      onclick: () => app.act("react", { ...at, emoji: e.emoji }),
+    }))),
+    x.replies.length ? h("div", { className: "replies" }, x.replies.map((y) => {
+      const [face, name] = who(y);
+      return h("div", { className: "reply" }, face, h("div", {}, h("b", { textContent: name }), p(y.text)));
+    })) : null,
+    h("div", { className: "reply-box" }, reply, button("Reply", send, "ghost")),
+  ];
+}
+
+function post(app, r, x) {
+  const { v } = app;
   return h("article", { className: `post ${x.won ? "won" : ""}` },
     x.won ? h("div", { className: "ribbon", textContent: "🏆 Favorite review" }) : null,
     h("div", { className: "post-head" }, avatar(v, x.author), h("span", { className: "grow" }, h("b", { textContent: withCrown(v, x.author) }),
       x.late ? h("small", { className: "muted", textContent: " watched it late" }) : null), starText(x.stars)),
     x.text ? p(x.text) : null, x.gif ? gifImage(x.gif) : null,
     r.voting && !x.late ? p(plural(x.votes, "vote"), "hint") : null,
-    h("div", { className: "reactions" }, x.reactions.map((e) => h("button", {
-      type: "button", className: e.mine ? "mine" : "", ariaPressed: String(e.mine), ariaLabel: `${e.emoji} ${e.who.length}`,
-      title: e.who.map((id) => nameOf(v, id)).join(", "), textContent: e.who.length ? `${e.emoji} ${e.who.length}` : e.emoji,
-      onclick: () => app.act("react", { ...at, emoji: e.emoji }),
-    }))),
-    x.replies.length ? h("div", { className: "replies" }, x.replies.map((y) => h("div", { className: "reply" }, avatar(v, y.by), h("div", {}, h("b", { textContent: nameOf(v, y.by) }), p(y.text))))) : null,
-    h("div", { className: "reply-box" }, reply, button("Reply", send, "ghost")));
+    talk(app, r, x, nameOf(v, x.author)));
 }
 
 function passedOver(v, r) {

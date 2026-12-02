@@ -7,9 +7,9 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 `python -m http.server 8000`, then open http://localhost:8000/club.html. The purple bar opens the controls: skip ahead, switch people, Plex behaviour, jump to a turn or the raffle, Golden Ticket, start over. Local notifications: Profile > Notifications on this device (localhost or https only). Signing in at localhost:8000 first should add real posters, cast and trailers (not tried yet).
 
 ## Rules (the numbers are all in `js/club/settings.js`)
-- Pick Monday 9am; the app picks Tuesday 8pm. Ratings lock and the score shows Sunday 9pm. Voting runs to Friday 6pm, when names, votes, winner, replies and reactions open, even if everyone voted early.
+- Pick Monday 9am; the app picks Tuesday 8pm. Ratings lock and the score shows Sunday 9pm. Replies and reactions open then too, on the mystery reviews; the author's own replies show as "The reviewer". Voting runs to Friday 6pm, when names, votes and the winner are revealed, even if everyone voted early.
 - Draw: 10 weighted categories as 5 A/B pairs, then 5 movies (saved, one swap), pick one. Chosen categories rest 4 rounds (for people, only the name rests). Score floor 70% critics or audience, except Critics vs Audience; this includes Family Favorite. No sequels except Family Favorite. No age limit. A movie never repeats.
-- Points: rate 1, guess within 0.3 stars 1 (3+ ratings), vote 1, win 3 (ties each get 3; needs 2+ reviews with words or a GIF). On-time raters vote, never for themselves. Late ratings: no points, vote or raffle credit, and no effect on the score.
+- Points: rate 1, closest guess 1 (ties share it; 3+ ratings), vote 1, win 3 (ties each get 3; needs 2+ reviews with words or a GIF). On-time raters vote, never for themselves. Late ratings: no points, vote or raffle credit, and no effect on the score.
 - Season: one turn each, random order. Points are raffle tickets; rate 60% of the movies on time (8 of 13) to enter. Raffle winner: Golden Ticket (no expiry, no score floor, no repeats). Top points (ties share): crown. New members get the season's last turn.
 - Plex: missing movies are requested and checked hourly. The admin is told after 3 hours (at once if the request fails), then daily, 9am to 9pm, until ratings close. An admin button marks a movie as there.
 

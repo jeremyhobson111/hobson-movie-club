@@ -81,7 +81,7 @@ export function rate(app, id) {
   }
   drawGif();
 
-  const { points, guessWithin } = v.rules;
+  const { points } = v.rules;
   const save = button(r.mine ? "Save my changes" : "Save my rating", async () => {
     if (!form.stars) { error.textContent = "Choose your stars first."; row.scrollIntoView({ block: "center" }); return; }
     save.disabled = true;
@@ -102,7 +102,7 @@ export function rate(app, id) {
     r.lateNow ? section(p("You’re adding this after the score came out, so it won’t earn points or change the group score. Your review still counts as part of the fun!")) : null,
     section(h3("How was it?"), row, word),
     r.lateNow ? null : section(h3("Guess the group’s score"),
-      p(`What will everyone’s ratings average out to? Get within ${guessWithin} and earn ${plural(points.guess, "point")}. You can skip this.`), guessBox),
+      p(`What will everyone’s ratings average out to? The closest guess earns ${plural(points.guess, "point")}, and ties all get it. You can skip this.`), guessBox),
     section(h3("Write a review"),
       p(r.lateNow ? "Words, a GIF, or both. You can skip this." : `Words, a GIF, or both. It’s optional, but you need one to win favorite review (${plural(points.win, "point")}).`),
       h("label", {}, h("span", { className: "sr-only", textContent: "Your review" }), text), gifBox),

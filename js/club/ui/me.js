@@ -40,7 +40,7 @@ export function stats({ v }) {
   const raffle = s.qualified ? "🎉 You’re in the raffle!"
     : s.canStillQualify ? `Rate ${plural(s.needed, "more movie")} on time to get into the raffle. There ${s.roundsLeft === 1 ? "is 1 chance" : `are ${s.roundsLeft} chances`} left.`
       : "There aren’t enough movies left to reach the raffle this season. Your points still count for the crown, and a new season starts soon!";
-  const chips = (x) => [["Rated", x.rate], ["Close guess", x.guess], ["Voted", x.vote], ["Favorite review", x.win]].filter(([, n]) => n)
+  const chips = (x) => [["Rated", x.rate], ["Closest guess", x.guess], ["Voted", x.vote], ["Favorite review", x.win]].filter(([, n]) => n)
     .map(([label, n]) => h("span", { className: "chip", textContent: `${label} +${n}` }));
   return [
     h2("My Stats"),

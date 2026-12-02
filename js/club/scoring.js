@@ -15,13 +15,25 @@ export function groupScore(r) {
   return { count: stars.length, average: stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : null, breakdown };
 }
 
-// null = didn't guess, or too few ratings for guesses to count.
-export function guessHit(r, id, s) {
+// The closest guess (or guesses, if tied) to the group score. null if too few people rated for guesses to count.
+export function closestGuess(r, s) {
   const { count, average } = groupScore(r);
+  if (count < s.guessMinRaters) return null;
+  // Rounded first, so two guesses the same distance away really do tie despite decimal math.
+  const off = (id) => Math.round(Math.abs(r.ratings[id].guess - average) * 100);
+  const guessers = onTime(r).filter((id) => r.ratings[id].guess !== null);
+  if (!guessers.length) return null;
+  const best = Math.min(...guessers.map(off));
+  const ids = guessers.filter((id) => off(id) === best);
+  return { ids, guess: r.ratings[ids[0]].guess, off: best / 100 };
+}
+
+// true/false = did this person have the closest guess; null = didn't guess, or guesses don't count this time.
+export function guessHit(r, id, s) {
   const mine = r.ratings[id];
-  if (!mine || mine.late || mine.guess === null || count < s.guessMinRaters) return null;
-  // Rounded first, so 0.3 away means 0.3 away despite decimal math.
-  return Math.round(Math.abs(mine.guess - average) * 100) / 100 <= s.guessWithin;
+  const closest = closestGuess(r, s);
+  if (!mine || mine.late || mine.guess === null || !closest) return null;
+  return closest.ids.includes(id);
 }
 
 export function voteResult(r) {

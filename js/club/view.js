@@ -1,7 +1,7 @@
 // What one person is allowed to see right now. The screens only ever get this, never the whole club, so
 // hidden ratings, anonymous authors and a picker's private draw can't leak. tests/club-view.test.mjs checks that.
 import { byId, labelOf } from "./categories.js";
-import { groupScore, guessHit, voteResult, contestEntries, canVote, seasonTotals, roundPoints, onTime } from "./scoring.js";
+import { groupScore, guessHit, closestGuess, voteResult, contestEntries, canVote, seasonTotals, roundPoints, onTime } from "./scoring.js";
 import { keptChoices, nextOpenAt, REACTIONS } from "./engine.js";
 import { usedFilms } from "./draw.js";
 import { HOUR } from "./time.js";
@@ -11,6 +11,14 @@ const showChoice = (c) => {
   const cat = byId[c.cat];
   return { label: labelOf(c), icon: cat.icon, hint: cat.hint, kind: c.person ? cat.label : null };
 };
+
+function reactionsOf(r, entry, uid) {
+  const all = r.reactions[entry] ?? {};
+  return REACTIONS.map((emoji) => {
+    const who = Object.keys(all).filter((m) => all[m] === emoji);
+    return { emoji, who, mine: who.includes(uid) };
+  });
+}
 
 const stageOf = (r) => (!r.filmId ? "picking" : !r.done.scores ? "watching" : !r.done.reveal ? "voting" : "done");
 
@@ -50,6 +58,8 @@ function roundView(state, r, uid, ctx) {
 
   v.score = groupScore(r);
   v.guessHit = guessHit(r, uid, ctx.s);
+  const closest = closestGuess(r, ctx.s);
+  v.closest = closest && { guess: closest.guess, off: closest.off, count: closest.ids.length };
   v.voting = r.voting;
 
   if (stage === "voting") {
@@ -58,7 +68,12 @@ function roundView(state, r, uid, ctx) {
     v.votesIn = Object.keys(r.votes).length;
     v.votersTotal = r.voting ? onTime(r).length : 0;
     // Ordered by the random id, so the order says nothing about who wrote what. No stars either: those wait for Friday.
-    v.entries = contestEntries(r).map((id) => ({ entry: r.ratings[id].entry, text: r.ratings[id].text, gif: r.ratings[id].gif, mine: id === uid }))
+    // Reactions show counts only, and the author's own replies are unsigned, so neither gives the author away.
+    v.entries = contestEntries(r).map((id) => ({
+      entry: r.ratings[id].entry, text: r.ratings[id].text, gif: r.ratings[id].gif, mine: id === uid,
+      reactions: reactionsOf(r, r.ratings[id].entry, uid).map(({ emoji, who, mine }) => ({ emoji, count: who.length, mine })),
+      replies: (r.replies[r.ratings[id].entry] ?? []).map((y) => ({ id: y.id, text: y.text, at: y.at, by: y.by === id ? null : y.by })),
+    }))
       .sort((a, b) => (a.entry < b.entry ? -1 : 1));
     return v;
   }
@@ -68,10 +83,7 @@ function roundView(state, r, uid, ctx) {
   v.posts = Object.entries(r.ratings).map(([id, x]) => ({
     entry: x.entry, author: id, stars: x.stars, guess: x.guess, guessHit: guessHit(r, id, ctx.s), text: x.text, gif: x.gif, late: x.late,
     votes: counts[id] ?? 0, won: winners.includes(id),
-    reactions: REACTIONS.map((emoji) => {
-      const who = Object.keys(r.reactions[x.entry] ?? {}).filter((m) => r.reactions[x.entry][m] === emoji);
-      return { emoji, who, mine: who.includes(uid) };
-    }),
+    reactions: reactionsOf(r, x.entry, uid).map(({ emoji, who, mine }) => ({ emoji, who, count: who.length, mine })),
     replies: (r.replies[x.entry] ?? []).map((y) => ({ ...y })),
   })).sort((a, b) => b.votes - a.votes || a.late - b.late || b.stars - a.stars);
   return v;
@@ -112,7 +124,7 @@ export function viewFor(state, uid, ctx) {
   const nextOpen = nextOpenAt(state, ctx);
 
   const v = {
-    now: ctx.now, timeZone: ctx.s.timeZone, rules: { points: ctx.s.points, guessWithin: ctx.s.guessWithin, guessMinRaters: ctx.s.guessMinRaters },
+    now: ctx.now, timeZone: ctx.s.timeZone, rules: { points: ctx.s.points, guessMinRaters: ctx.s.guessMinRaters },
     me: { id: uid, name: me.name, isAdmin: me.isAdmin, alerts: me.alerts, favorites: me.favorites.map((id) => ctx.films[id]).filter(Boolean), tickets: state.tickets[uid] ?? 0 },
     members: Object.fromEntries(Object.values(state.members).map((m) => [m.id, { id: m.id, name: m.name, crown: finished.at(-1)?.result.crowned.includes(m.id) ?? false, active: m.active }])),
     season: { number: season.number, total: season.order.length, played: inSeason.length, minRatings: season.minRatings },

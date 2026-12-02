@@ -64,7 +64,16 @@ test("while voting, reviews are visible but nothing connects them to their autho
   const round = viewFor(c.state, "ann", c.ctx).rounds[0];
   assert.equal(round.stage, "voting");
   assert.equal(round.entries.length, 3);
-  for (const e of round.entries) assert.deepEqual(Object.keys(e).sort(), ["entry", "gif", "mine", "text"]);
+  for (const e of round.entries) assert.deepEqual(Object.keys(e).sort(), ["entry", "gif", "mine", "reactions", "replies", "text"]);
+  // Even when the author reacts to and replies on their own review, nothing points back to them.
+  const catEntry = c.r.ratings.cat.entry;
+  act(c.state, c.ctx, "cat", "react", { roundId: c.r.id, entry: catEntry, emoji: "❤️" });
+  act(c.state, c.ctx, "cat", "reply", { roundId: c.r.id, entry: catEntry, text: "Thanks!" });
+  act(c.state, c.ctx, "bob", "reply", { roundId: c.r.id, entry: catEntry, text: "Who is this?" });
+  const seen = viewFor(c.state, "ann", c.ctx).rounds[0].entries.find((e) => e.entry === catEntry);
+  assert.ok(!JSON.stringify(seen).includes("cat"));
+  assert.deepEqual(seen.replies.map((y) => y.by), [null, "bob"]);
+  assert.equal(seen.reactions.find((e) => e.emoji === "❤️").count, 1);
   assert.deepEqual(round.entries.map((e) => e.entry), round.entries.map((e) => e.entry).sort());
   assert.equal(round.posts, undefined);
   assert.equal(round.winners, undefined);

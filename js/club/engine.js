@@ -118,7 +118,7 @@ const EVENTS = {
     const voting = contestEntries(r).length >= ctx.s.minEntries;
     r.voting = voting;
     const body = score.count === 0 ? "Nobody rated this one in time."
-      : voting ? "Read the mystery reviews and vote for your favorite. Names are revealed Friday." : "There weren’t enough reviews for a vote this week.";
+      : voting ? "Read the mystery reviews, chat about them, and vote for your favorite. Names are revealed Friday." : "There weren’t enough reviews for a vote this week.";
     notify(state, ctx, activeIds(state), "scores", r.id, `The score for ${title(ctx, r)} is in!`, body, `movie/${r.id}`);
   },
   voteNudge(state, ctx, r) {
@@ -263,7 +263,7 @@ export const ACTIONS = {
     need(author !== uid, "You can’t vote for your own review.");
     r.votes[uid] = author;
   },
-  // Reactions and replies open at the reveal, because an author replying would give away who they are.
+  // Reactions and replies open with the score on Sunday night. Until Friday the review's author shows as "the reviewer".
   react(state, ctx, uid, { roundId, entry, emoji }) {
     const r = findRound(state, roundId);
     entryAuthor(r, entry);
@@ -281,9 +281,10 @@ export const ACTIONS = {
     const others = new Set([author, ...thread.map((x) => x.by)]);
     others.delete(uid);
     thread.push({ id, by: uid, text: clean, at: ctx.now });
+    const who = uid === author && !r.done.reveal ? "The mystery reviewer" : state.members[uid].name;
     for (const other of others) {
       const whose = other === author ? "your review" : "a review you replied to";
-      notify(state, ctx, [other], "reply", id, `${state.members[uid].name} replied to ${whose}`, clean.slice(0, 120), `movie/${r.id}`);
+      notify(state, ctx, [other], "reply", id, `${who} replied to ${whose}`, clean.slice(0, 120), `movie/${r.id}`);
     }
   },
 
@@ -323,9 +324,10 @@ export const ACTIONS = {
 
 export const REACTIONS = ["❤️", "😂", "👏", "😮", "👎"];
 
+// Before Friday, only the mystery reviews everyone can see are open for replies.
 function entryAuthor(r, entry) {
-  need(r.done.reveal, "Replies and reactions open after Friday’s reveal.");
-  const author = Object.keys(r.ratings).find((id) => r.ratings[id].entry === entry);
+  need(r.done.scores, "Replies and reactions open when the score comes out on Sunday night.");
+  const author = (r.done.reveal ? Object.keys(r.ratings) : contestEntries(r)).find((id) => r.ratings[id].entry === entry);
   need(author, "We couldn’t find that review.");
   return author;
 }
