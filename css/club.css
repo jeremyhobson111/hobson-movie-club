@@ -152,7 +152,11 @@ button.row-link { background: none; border-radius: 0; text-align: left; text-tra
 .rate-head h2::after { margin-left: 0; }
 .star-row { display: flex; justify-content: center; }
 .club .star { flex: 1; max-width: 76px; min-height: 68px; padding: 0; background: none; color: #62749f; font-size: 3rem; line-height: 1; }
-.club .star.on { color: var(--gold); }
+.club .star.full { color: var(--gold); }
+/* A half star: the same glyph, gold on the left half only. */
+.club .star.half .glyph, .stars .s-half { background: linear-gradient(90deg, var(--gold) 50%, #62749f 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.star .glyph { display: inline-block; }
+.star-row:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
 .star.pop { animation: pop .4s calc(var(--i) * 60ms) ease both; }
 .star-word { min-height: 1.6em; text-align: center; color: var(--gold); font-size: 1.2rem; font-style: italic; }
 .guess { display: flex; align-items: center; justify-content: center; gap: 24px; }

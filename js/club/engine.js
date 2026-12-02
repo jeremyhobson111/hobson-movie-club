@@ -244,7 +244,7 @@ export const ACTIONS = {
   rate(state, ctx, uid, { roundId, stars, guess = null, text = "", gif = null }) {
     const r = findRound(state, roundId);
     need(r.filmId, "There’s no movie to rate yet.");
-    need(Number.isInteger(stars) && stars >= 1 && stars <= 5, "Choose 1 to 5 stars.");
+    need(typeof stars === "number" && Number.isInteger(stars * 2) && stars >= 0.5 && stars <= 5, "Choose ½ to 5 stars."); // half stars allowed
     need(guess === null || (typeof guess === "number" && guess >= 1 && guess <= 5), "Guess a score from 1 to 5.");
     // A GIF is a KLIPY link, or (practice only for now) a picture from the phone. Nothing else, so a review
     // can't load pictures from random websites.

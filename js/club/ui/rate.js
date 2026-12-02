@@ -1,11 +1,12 @@
 // Rating a movie: stars, then a guess at the group score, then an optional review with words and/or a GIF.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, when, plural, local } from "./parts.js";
+import { p, h2, h3, section, button, go, back, poster, when, plural, local, sayStars, starKind } from "./parts.js";
 import { ticketStub } from "./fx.js";
 import { gifImage } from "./movie.js";
 import { gifSearchOn, findGifs, gifChosen } from "../gifs.js";
 
-const WORDS = ["", "Not for me", "It was okay", "Pretty good", "Really good", "Loved it!"];
+// One word per half star: WORDS[stars * 2].
+const WORDS = ["", "Awful", "Not for me", "Meh", "It was okay", "Decent", "Pretty good", "Very good", "Really good", "Fantastic", "Loved it!"];
 const MAX_GIF = 1_000_000;
 
 export function rate(app, id) {
@@ -21,20 +22,38 @@ export function rate(app, id) {
   const error = h("p", { className: "error", role: "alert" });
 
   // Stars
-  const word = h("p", { className: "star-word", role: "status", textContent: WORDS[form.stars] || "Tap a star" });
-  const row = h("div", { className: "star-row", role: "radiogroup", ariaLabel: "Your rating out of 5" });
-  const paint = (pop) => [...row.children].forEach((b, i) => {
-    b.textContent = i < form.stars ? "★" : "☆";
-    b.className = `star ${i < form.stars ? "on" : ""} ${pop && i < form.stars ? "pop" : ""}`;
-    b.style = `--i:${i}`;
-    b.ariaChecked = String(i + 1 === form.stars);
-  });
+  // Stars: tap the right side of a star for a whole star, the left side for a half. Tapping the star you
+  // already chose flips it between whole and half, for anyone who misses the side they meant.
+  const wordFor = (n) => (n ? `${sayStars(n)}: ${WORDS[n * 2]}` : "Tap a star");
+  const word = h("p", { className: "star-word", role: "status", textContent: wordFor(form.stars) });
+  const row = h("div", { className: "star-row", role: "slider", tabIndex: 0, ariaLabel: "Your rating out of 5", ariaValueMin: "0.5", ariaValueMax: "5" });
+  const paint = (pop) => {
+    [...row.children].forEach((b, i) => {
+      const kind = starKind(form.stars, i);
+      b.firstChild.textContent = kind === "empty" ? "☆" : "★";
+      b.className = `star ${kind} ${pop && kind !== "empty" ? "pop" : ""}`;
+      b.style = `--i:${i}`;
+    });
+    row.ariaValueNow = String(form.stars || 0);
+    row.ariaValueText = wordFor(form.stars);
+  };
+  const setStars = (n) => {
+    form.stars = Math.min(5, Math.max(0.5, n)); word.textContent = wordFor(form.stars); error.textContent = ""; keep(); paint(false);
+    requestAnimationFrame(() => paint(true));
+  };
   for (let n = 1; n <= 5; n++) {
-    row.append(h("button", { type: "button", role: "radio", ariaLabel: `${plural(n, "star")}: ${WORDS[n]}`, onclick: () => {
-      form.stars = n; word.textContent = WORDS[n]; error.textContent = ""; keep(); paint(false);
-      requestAnimationFrame(() => paint(true));
-    } }));
+    row.append(h("button", { type: "button", tabIndex: -1, ariaHidden: "true", onclick: (e) => {
+      const box = e.currentTarget.getBoundingClientRect();
+      const left = e.detail > 0 && e.clientX < box.left + box.width / 2;
+      let value = left ? n - 0.5 : n;
+      if (Math.ceil(form.stars) === n) value = form.stars === n ? n - 0.5 : n; // same star again: flip
+      setStars(value);
+    } }, h("span", { className: "glyph" })));
   }
+  row.onkeydown = (e) => {
+    const by = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[e.key];
+    if (by) { e.preventDefault(); setStars((form.stars || 0) + by); }
+  };
   paint(false);
 
   // Guess (no guess after Sunday night, because the score is already out)
@@ -103,7 +122,7 @@ export function rate(app, id) {
     back(r.film.title, `movie/${r.id}`),
     h("div", { className: "rate-head" }, poster(r.film, "small"), h2(`Rate ${r.film.title}`)),
     r.lateNow ? section(p("You’re adding this after the score came out, so it won’t earn points or change the group score. Your review still counts as part of the fun!")) : null,
-    section(h3("How was it?"), row, word),
+    section(h3("How was it?"), row, word, p("Tip: tap the left side of a star for a half star.", "hint center")),
     r.lateNow ? null : section(h3("Guess the group’s score"),
       p(`What will everyone’s ratings average out to? The closest guess earns ${plural(points.guess, "point")}, and ties all get it. You can skip this.`), guessBox),
     section(h3("Write a review"),

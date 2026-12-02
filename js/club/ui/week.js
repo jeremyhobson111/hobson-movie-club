@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, outside } from "./parts.js";
+import { p, h2, h3, section, go, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside } from "./parts.js";
 
 export const PLEX_APP = "https://app.plex.tv/";
 
@@ -99,7 +99,7 @@ export function movies({ v }) {
   const note = (r) => {
     if (r.stage === "watching") return r.mine ? "This week · You’ve rated it ✓" : `This week · Rate it by ${when(v, r.times.scores)}`;
     if (!r.mine) return "Not rated yet. It’s never too late to add a review";
-    return `You gave it ${plural(r.mine.stars, "star")}${r.mine.late ? " (late)" : ""}${r.stage === "voting" ? " · Voting is open" : ""}`;
+    return `You gave it ${sayStars(r.mine.stars)}${r.mine.late ? " (late)" : ""}${r.stage === "voting" ? " · Voting is open" : ""}`;
   };
   const row = (r) => h("a", { className: "row-link", href: `#/movie/${r.id}` },
     poster(r.film, "small"),

@@ -11,7 +11,8 @@ export const canVote = (r, id) => Boolean(r.voting && r.ratings[id] && !r.rating
 // The group's score. Late ratings never change it.
 export function groupScore(r) {
   const stars = onTime(r).map((id) => r.ratings[id].stars);
-  const breakdown = [1, 2, 3, 4, 5].map((n) => stars.filter((s) => s === n).length);
+  // Half stars count with the star they fill (3½ is in the 4 column).
+  const breakdown = [1, 2, 3, 4, 5].map((n) => stars.filter((s) => Math.ceil(s) === n).length);
   return { count: stars.length, average: stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : null, breakdown };
 }
 

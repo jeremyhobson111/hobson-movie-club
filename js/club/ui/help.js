@@ -19,7 +19,7 @@ export function help({ v }) {
         h("li", {}, "Sunday night: the group score comes out. Read the mystery reviews, reply and react, and vote for your favorite."),
         h("li", {}, `${when(v, r.times.reveal)}: find out who wrote what, and who won.`),
         h("li", {}, "A new movie starts each Monday, so you can watch it while you vote on the last one."))),
-      topic("How do I rate a movie?", p("Open This Week and tap “I’ve watched it: rate it”. Choose your stars, then tap Save. The guess and the review are optional. You can change your rating until Sunday night."), p("For older movies, open the Movies tab and tap the movie.")),
+      topic("How do I rate a movie?", p("Open This Week and tap “I’ve watched it: rate it”. Choose your stars (tap the left side of a star for a half star), then tap Save. The guess and the review are optional. You can change your rating until Sunday night."), p("For older movies, open the Movies tab and tap the movie.")),
       topic("I watched it late. Can I still review it?", p("Yes, any time! Open the Movies tab and tap the movie. Late ratings don’t earn points, change the group score or count toward the raffle.")),
       topic("How do I earn points?", h("ul", { className: "steps" },
         h("li", {}, `${plural(points.rate, "point")} for rating the movie by Sunday night`),

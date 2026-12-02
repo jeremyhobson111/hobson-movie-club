@@ -97,7 +97,7 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
       const mood = 2 + Math.floor(rng() * 3); // a movie people broadly agree on, give or take
       for (const id of bots) {
         if (current.ratings[id] || !chance(event.name === "scores" ? 0.8 : 0.4)) continue;
-        const stars = Math.min(5, Math.max(1, mood + pickOne([-1, 0, 0, 1, 1], rng)));
+        const stars = Math.min(5, Math.max(1, mood + pickOne([-1, -0.5, 0, 0, 0.5, 1], rng)));
         const guess = chance(0.8) ? Math.min(5, Math.max(1, Math.round((mood + rng()) * 10) / 10)) : null;
         const used = new Set(Object.values(current.ratings).map((x) => x.text));
         const fresh = REVIEWS.filter((t) => !used.has(t));

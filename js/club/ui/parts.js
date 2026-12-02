@@ -77,7 +77,12 @@ export function scores(film) {
 }
 
 export const catChip = (c) => (c ? h("span", { className: "chip", textContent: `${c.icon} ${c.label}` }) : null);
-export const starText = (n) => h("span", { className: "stars", role: "img", ariaLabel: plural(n, "star"), textContent: "★".repeat(n) + "☆".repeat(5 - n) });
+// Whole numbers read "3 stars", halves "3½ stars".
+export const sayStars = (n) => `${Math.floor(n) || ""}${n % 1 ? "½" : ""} ${n <= 1 ? "star" : "stars"}`;
+// A star is full, half (gold on its left side only) or empty.
+export const starKind = (value, i) => (value >= i + 1 ? "full" : value >= i + 0.5 ? "half" : "empty");
+export const starText = (n) => h("span", { className: "stars", role: "img", ariaLabel: sayStars(n) },
+  [0, 1, 2, 3, 4].map((i) => h("span", { className: `s-${starKind(n, i)}`, textContent: starKind(n, i) === "empty" ? "☆" : "★" })));
 
 export const PLEX = {
   checking: ["⏳", "Checking Plex…"],
