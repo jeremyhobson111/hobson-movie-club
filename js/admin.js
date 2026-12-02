@@ -163,7 +163,7 @@ function memberCard(row, store, data, redraw) {
       p.sharedWith.length ? h("span", { className: "shared", textContent: ` · shared with ${p.sharedWith.join(", ")}` }) : null), rm);
   });
 
-  const idInput = h("input", { type: "text", inputMode: "numeric", placeholder: "Plex ID, e.g. 21722565", maxLength: 12, ariaLabel: "Plex ID" });
+  const idInput = h("input", { type: "text", inputMode: "numeric", placeholder: "Plex ID, e.g. 10000002", maxLength: 12, ariaLabel: "Plex ID" });
   const user = h("input", { type: "text", placeholder: "Plex username or display name", maxLength: 100, ariaLabel: "Plex username or display name" });
   const label = h("input", { type: "text", placeholder: "Note, e.g. spouse's account (optional)", maxLength: 60, ariaLabel: "Note" });
   const add = h("button", { type: "submit", textContent: "Link account" });

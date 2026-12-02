@@ -50,7 +50,7 @@ function writeReview(id, review) {
 
 // Made-up reviews, only to preview what the end-of-week reveal could look like.
 const SAMPLE = [
-  { name: "Dave", stars: 4, text: "Great pacing. Didn't see the second half coming." },
+  { name: "Nora", stars: 4, text: "Great pacing. Didn't see the second half coming." },
   { name: "Sam", stars: 5, text: "Instant favorite. Already want to rewatch." },
   { name: "Alex", stars: 3, text: "Good, but I thought it dragged in the middle." },
 ];
