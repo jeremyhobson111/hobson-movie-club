@@ -1,5 +1,5 @@
 # Current state
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 **Current focus:** The owner tries the practice version of the club (`docs/areas/club.md`) and gets family feedback. Then build the live version.
 
 ## Done (recent sessions)
@@ -17,9 +17,8 @@
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
-- Branch `feat/club-app` (draft PR, not merged, nothing published).
-- Not tried: practice notifications on a device, real posters when signed in, a real phone. The live server side doesn't exist yet.
-- The admin invite box has still not been tried against the real Supabase.
+- Club work published (#45): practice at `club.html` (admin-only off the home network), admin page Club tab. The live club isn't started.
+- Not tried: real push on a phone, starting the real club, the admin invite box against the real Supabase.
 
 ## Next steps
 1. Movie list job is live and filling in hourly (DEC-018); full in about 3 days (started 2026-12-03). Check it, then tune fame and category minimums.
