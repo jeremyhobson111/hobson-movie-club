@@ -14,10 +14,6 @@ function board(v, rows, minRatings) {
     h("span", { className: "points" }, h("b", { textContent: t.points }), h("small", { textContent: t.points === 1 ? "point" : "points" })))));
 }
 
-// A movie award line: tap it to open the movie.
-const award = (v, label, f) => (f ? h("a", { className: "row-link", href: `#/movie/${f.id}` },
-  h("span", { className: "grow" }, h("b", { textContent: label }), h("span", { className: "muted", textContent: `${f.title} · picked by ${nameOf(v, f.pickerId)}` })),
-  h("span", { className: "mini-score", textContent: f.average.toFixed(1) })) : null);
 const person = (v, label, ids, line) => h("div", { className: "person-row" }, avatar(v, ids[0]),
   h("span", { className: "grow" }, h("b", { textContent: label }), h("span", { className: "muted", textContent: `${names(v, ids)}, ${line}` })));
 
@@ -36,16 +32,6 @@ function badgeSection(v) {
     h("span", { textContent: b.got ? "Earned ✓" : b.need > 1 ? `${b.hint} (${b.have} of ${b.need})` : b.hint })))));
 }
 
-function recapSection(v, r) {
-  if (!r) return null;
-  const rater = (label, x) => (x ? person(v, label, [x.id], `average ${x.average.toFixed(1)} stars`) : null);
-  return section(h3("🎞️ Season recap"),
-    award(v, "🥇 Best movie", r.best), award(v, "🍅 Lowest score", r.worst), award(v, "⚔️ Most divisive", r.divisive),
-    rater("😊 Most generous", r.generous), rater("🧐 Toughest critic", r.harshest),
-    r.guesser ? person(v, "🎯 Best guesser", r.guesser.ids, `${plural(r.guesser.n, "closest guess", "closest guesses")}`) : null,
-    r.reviewer ? person(v, "🏆 Most review wins", r.reviewer.ids, plural(r.reviewer.n, "win")) : null);
-}
-
 export function standings({ v }) {
   const { season, closing } = v;
   return [
@@ -57,9 +43,9 @@ export function standings({ v }) {
     section(h3("What are we playing for?"),
       p("🎫 Every point is a raffle ticket. One winner gets the Golden Ticket and can pick any movie on a future turn."),
       p("👑 The most points wins the crown for the next season."), go("How points work", "help", "btn ghost")),
-    v.awards.map((a) => section(h3(a.final ? `🏆 ${a.year} awards` : `🏆 ${a.year} awards so far`),
-      award(v, "🥇 Best pick", a.best), award(v, "🍅 Razzie (lowest score)", a.razzie), award(v, "⚔️ Most divisive", a.divisive),
-      a.picker ? h("div", { className: "person-row" }, avatar(v, a.picker.id), h("span", { className: "grow" }, h("b", { textContent: "🎩 Best picker" }), h("span", { className: "muted", textContent: `${nameOf(v, a.picker.id)}, picks average ${a.picker.average.toFixed(1)}` }))) : null)),
+    v.wraps.length ? section(h3("✨ Wrapped"), v.wraps.map((w) => h("a", { className: "row-link", href: `#/wrapped/${w.key}` },
+      h("span", { className: "grow" }, h("b", { textContent: `${w.title} Wrapped` }), h("span", { className: "muted", textContent: `${plural(w.movies, "movie")} · replay any time` })),
+      h("span", { ariaHidden: "true", textContent: "▶" })))) : null,
     section(h3("Hall of Fame"), v.hallOfFame.length
       ? v.hallOfFame.map((s) => h("a", { className: "row-link", href: `#/season/${s.number}` }, h("span", { className: "grow" }, h("b", { textContent: `Season ${s.number}` }),
         h("span", { className: "muted", textContent: `👑 ${s.crowned.length ? names(v, s.crowned) : "No one"}   🎫 ${s.raffleWinner ? nameOf(v, s.raffleWinner) : "No one"}` }))))
@@ -103,6 +89,36 @@ export function stats({ v }) {
   ];
 }
 
+// Shrinks a chosen photo to a small square (middle crop) before it's saved, so it's quick to load.
+async function smallSquare(file, size = 192) {
+  const img = await createImageBitmap(file);
+  const side = Math.min(img.width, img.height);
+  const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
+  canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+// Saved as soon as it's chosen (separate from "Save my profile").
+function photoSection(app) {
+  const { v } = app;
+  const msg = h("p", { className: "error", role: "alert" });
+  const set = async (image, done) => {
+    msg.textContent = "";
+    try { await app.client.setAvatar(image); app.render(); app.toast(done); } catch (e) { msg.textContent = e.message; }
+  };
+  const file = h("input", { type: "file", accept: "image/*", hidden: true, onchange: async () => {
+    if (!file.files[0]) return;
+    try { await set(await smallSquare(file.files[0]), "Picture saved"); } catch { msg.textContent = "We couldn’t open that picture. Try a different one."; }
+  } });
+  const has = Boolean(v.avatars?.[v.me.id]);
+  return section(h3("Your picture"),
+    p("Optional. It shows next to your name for everyone in the club.", "hint"),
+    h("div", { className: "photo-row" }, avatar(v, v.me.id),
+      h("div", { className: "stack" }, button(has ? "Change picture" : "Add a picture", () => file.click(), "ghost"),
+        has ? button("Remove", () => set(null, "Picture removed"), "link") : null)),
+    file, msg);
+}
+
 let form = null; // the profile being edited: { id, name, favorites, alerts }
 
 export function profile(app) {
@@ -130,6 +146,7 @@ export function profile(app) {
     section(
       v.admin ? menu("Admin", "admin", unread, "stats") : menu("Message the admin", "messages", myUnread, "profile"),
       menu("Notifications", "alerts", v.unread, "alerts"), menu("Help", "help", 0, "help")),
+    photoSection(app),
     section(h3("Your name"), h("label", {}, h("span", { className: "sr-only", textContent: "Your name" }), name)),
     section(h3("Your top 3 favorites"),
       p("Other people may be offered these as a Family Favorite. You’ll never be offered your own."),
@@ -154,7 +171,7 @@ export function season({ v }, id) {
     p(`Finished ${dateOf(v, s.at)}`, "center muted"),
     section(h("div", { className: `golden ${s.raffleWinner ? "won" : "still"}` }, h("small", { textContent: "Golden Ticket" }), h("b", { textContent: s.raffleWinner ? nameOf(v, s.raffleWinner) : "Not won" })),
       p(s.raffleWinner ? "Can pick any movie the club hasn’t had, on one future turn." : "Nobody rated enough movies to be in the raffle.", "center")),
-    recapSection(v, s.recap),
+    v.wraps.some((w) => w.key === `season-${s.number}`) ? go(`✨ Play Season ${s.number} Wrapped`, `wrapped/season-${s.number}`) : null,
     section(h3("👑 Most points"), p(s.crowned.length ? `${names(v, s.crowned)}, with ${plural(s.topPoints, "point")}` : "Nobody scored this season.")),
     s.entries.length ? section(h3("Who was in the raffle"), s.entries.map((e) => h("div", { className: "person-row" }, avatar(v, e.id), h("span", { className: "grow", textContent: nameOf(v, e.id) }),
       h("span", { className: "muted", textContent: `${plural(e.points, "ticket")} (${Math.round((e.points / total) * 100)}%)` })))) : null,

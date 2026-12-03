@@ -178,7 +178,8 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
   return {
     practice: true,
     films,
-    view: () => viewFor(club.state, club.me, ctx()),
+    view: () => ({ ...viewFor(club.state, club.me, ctx()), avatars: club.avatars ?? {} }),
+    async setAvatar(image) { change(() => { club.avatars ??= {}; if (image) club.avatars[club.me] = image; else delete club.avatars[club.me]; }); },
     // Returns the notifications this person would have been sent.
     act: async (name, args) => change(() => act(club.state, ctx(), club.me, name, args)),
     async searchFilms(q) {
@@ -192,6 +193,10 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
       next: () => change(() => step(mySkips())),
       toMyTurn: () => change(() => stepUntil(() => { const r = club.state.rounds.at(-1); return r.pickerId === club.me && !r.filmId; })),
       toSeasonEnd: () => change(() => { const n = club.state.seasons.find((x) => !x.result).number; stepUntil(() => club.state.seasons[n - 1].result); }),
+      toNewYear: () => change(() => {
+        const year = String(ctx().year);
+        stepUntil(() => String(ctx().year) > year && club.state.rounds.filter((r) => r.id.startsWith(year)).every((r) => r.done.reveal));
+      }),
       giveTicket: () => change(() => { club.state.tickets[club.me] = (club.state.tickets[club.me] ?? 0) + 1; }),
       finishWatching: () => change(() => {
         const r = club.state.rounds.findLast((x) => x.filmId && !x.done.scores);

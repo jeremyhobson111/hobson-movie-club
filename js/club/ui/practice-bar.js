@@ -49,6 +49,7 @@ function openControls(app) {
     h("div", { className: "stack" },
       run("Jump to my next turn to pick", controls.toMyTurn),
       run("Jump to the end of the season (raffle)", controls.toSeasonEnd),
+      run("Jump past New Year (year Wrapped)", controls.toNewYear),
       run("Give me a Golden Ticket", controls.giveTicket),
       button("Start practice over", async () => {
         close();

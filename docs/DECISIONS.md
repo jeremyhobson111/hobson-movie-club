@@ -162,3 +162,9 @@
 - **Status:** accepted (owner's picks from the ideas list; the prompt was part of the original plan). Live in practice; the real club server and migration `20261203000200_club_reads_plex_accounts` need the owner's OK.
 - **Decision:** The `club` function's 5-minute check reads Plex "finished" events for the movie being watched, matches them to linked accounts, and asks that member once to rate it (only before the score is out, only if unrated). The fun numbers are pure code in `js/club/stats.js`, built only from public information (revealed weeks, or published scores). Awards are per calendar year, computed (no voting), "so far" until the year ends.
 - **Consequences:** The prompt arrives within about 5 minutes of Plex marking a movie finished (about 90% watched), and only for people with a linked account.
+
+## DEC-021: "Wrapped" specials and optional profile pictures
+- **Date:** 2026-12-03
+- **Status:** accepted (owner's request, replaces DEC-020's running year awards and season-page recap). Migrations `20261203000200` and `20261203000300` applied and `club` redeployed with the owner's OK.
+- **Decision:** Season and year highlights appear only once over (season: after its raffle; year: after it ends and its last week is revealed), as a tap-through "Wrapped" with a two-week banner on This Week and a replay list on Standings. Profile pictures are optional: the browser shrinks them to a 192px JPEG, stored in `club_avatars` (RLS on, no browser access, not inside the club record) and sent only to club members by the `club` function.
+- **Alternatives considered:** Supabase Storage (a public bucket would let anyone with the link see family photos; a private one needs signed links, more moving parts); keeping pictures in the club record (would bloat every view and the history).

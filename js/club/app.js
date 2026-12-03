@@ -13,13 +13,14 @@ import { movie, movieMoment } from "./ui/movie.js";
 import { rate } from "./ui/rate.js";
 import { standings, stats, profile, season, seasonMoment } from "./ui/me.js";
 import { help, alerts, messages, admin } from "./ui/help.js";
+import { wrapped } from "./ui/wrapped.js";
 import { practiceBar, showOnDevice, deviceAlerts } from "./ui/practice-bar.js";
 import { icon, p, h2, section, toast, dialog, local, go } from "./ui/parts.js";
 
 const TABS = [["home", "This Week", "week"], ["movies", "Movies", "movies"], ["standings", "Standings", "standings"], ["stats", "My Stats", "stats"], ["profile", "Profile", "profile"]];
 // screen: [draw, the tab it belongs to, an animation to play after it's shown]
 const SCREENS = {
-  home: [home, "home"], movies: [movies, "movies"], wall: [wall, "movies"], standings: [standings, "standings"], stats: [stats, "stats"], profile: [profile, "profile"],
+  home: [home, "home"], movies: [movies, "movies"], wall: [wall, "movies"], wrapped: [wrapped, "standings"], standings: [standings, "standings"], stats: [stats, "stats"], profile: [profile, "profile"],
   pick: [pick, "home"], ticket: [ticket, "home"], rate: [rate, "home"], movie: [movie, "movies", movieMoment], season: [season, "standings", seasonMoment],
   help: [help, null], alerts: [alerts, null], messages: [messages, "profile"], admin: [admin, "profile"],
 };
