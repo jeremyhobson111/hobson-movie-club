@@ -78,6 +78,23 @@ export function suggestLinks(rows, seerrUsers) {
   return { suggestions, others };
 }
 
+// Every Plex account that can be picked for one member: Seerr's users, plus accounts seen watching on the
+// server (managed users aren't in Seerr). Leaves out ones this member already has; `linkedTo` names anyone
+// else who has it (partners sharing one account). Sorted by name.
+export function accountChoices(rows, memberId, seerrUsers, events = []) {
+  const all = new Map(seerrUsers.map((u) => [u.plexId, { plexId: u.plexId, name: u.name }]));
+  for (const e of events) {
+    if (e.plex_account_id != null && !all.has(e.plex_account_id)) {
+      all.set(e.plex_account_id, { plexId: e.plex_account_id, name: e.plex_account_title || `Plex ID ${e.plex_account_id}` });
+    }
+  }
+  const has = (r, u) => r.plex.some((p) => (hasId(p) ? p.plex_user_id === u.plexId : nameKey(p) === u.name.toLowerCase()));
+  return [...all.values()]
+    .filter((u) => !rows.some((r) => r.member.user_id === memberId && has(r, u)))
+    .map((u) => ({ ...u, linkedTo: rows.filter((r) => r.member.user_id !== memberId && has(r, u)).map((r) => r.label) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 // Turn the database's "already linked" error into plain words.
 export function plexErrorMessage(err) {
   return err?.status === 409 ? "This member already has that Plex account linked (same ID or same name)." : `Couldn't save: ${err?.message ?? "unknown error"}`;

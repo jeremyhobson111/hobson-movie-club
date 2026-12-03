@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SURVEY_VERSION } from "../js/logic.js";
-import { cleanPlexName, cleanPlexId, memberLabel, memberRows, activityRows, plexErrorMessage, suggestLinks } from "../js/members.js";
+import { cleanPlexName, cleanPlexId, memberLabel, memberRows, activityRows, plexErrorMessage, suggestLinks, accountChoices } from "../js/members.js";
 
 test("cleanPlexId: blank means no id, whole numbers are kept, anything else is NaN", () => {
   assert.equal(cleanPlexId(""), null);
@@ -147,4 +147,15 @@ test("suggestLinks: matches Seerr users by email, hides already linked ones, and
   assert.deepEqual([...suggestions.keys()], ["a"]);
   assert.equal(suggestions.get("a")[0].plexId, 1);
   assert.deepEqual(others.map((u) => u.name), ["kid"]);
+});
+
+test("accountChoices: Seerr and seen accounts, minus the member's own, naming who else has each", () => {
+  const rows = memberRows(
+    [{ user_id: "a", email: "a@x.co" }, { user_id: "b", email: "b@x.co" }],
+    [],
+    [{ id: 1, member_id: "a", plex_name: "mine", plex_user_id: 1 }, { id: 2, member_id: "b", plex_name: "ours", plex_user_id: 2 }],
+  );
+  const got = accountChoices(rows, "a", [{ plexId: 1, name: "mine" }, { plexId: 2, name: "ours" }],
+    [{ plex_account_id: 3, plex_account_title: "kid" }, { plex_account_id: 2, plex_account_title: "ours" }]);
+  assert.deepEqual(got.map((u) => [u.name, u.linkedTo]), [["kid", []], ["ours", ["b@x.co"]]]);
 });

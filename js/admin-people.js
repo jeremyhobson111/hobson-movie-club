@@ -1,7 +1,7 @@
 // Admin page: People tab. One card per person with everything about them: Plex accounts, club membership,
 // notifications and survey. Plex accounts are suggested from Seerr (matched by email), and can still be typed in.
 import { h } from "./dom.js";
-import { memberRows, suggestLinks, cleanPlexName, cleanPlexId, plexErrorMessage } from "./members.js";
+import { memberRows, suggestLinks, accountChoices, cleanPlexName, cleanPlexId, plexErrorMessage } from "./members.js";
 
 const card = (...kids) => h("section", { className: "card" }, ...kids);
 const small = (textContent, onclick, extra = {}) => h("button", { type: "button", className: "ghost small", textContent, onclick, ...extra });
@@ -37,6 +37,20 @@ function inviteCard(store, reload) {
   return card(h("h3", { textContent: "Invite someone" }), form, msg);
 }
 
+// The easy way to add an account: choose it from everything Seerr and the Plex server know about.
+function pickList(row, store, data, extra, run) {
+  const choices = accountChoices(memberRows(data.members, data.survey, data.plex), row.member.user_id, extra.seerr, extra.events);
+  if (!choices.length) return null;
+  const pick = h("select", { ariaLabel: `Add a Plex account to ${row.label}` },
+    h("option", { value: "", textContent: "Add a Plex account…" }),
+    choices.map((u) => h("option", { value: String(u.plexId), textContent: u.linkedTo.length ? `${u.name} (also ${u.linkedTo.join(", ")})` : u.name })));
+  pick.onchange = () => {
+    const u = choices.find((c) => String(c.plexId) === pick.value);
+    if (u) run(() => linkAccount(store, data, row.member.user_id, u));
+  };
+  return pick;
+}
+
 function addByHand(row, store, data, run, msg) {
   const id = h("input", { type: "text", inputMode: "numeric", placeholder: "Plex ID (numbers)", maxLength: 12, ariaLabel: "Plex ID" });
   const user = h("input", { type: "text", placeholder: "or Plex username", maxLength: 100, ariaLabel: "Plex username or display name" });
@@ -51,7 +65,7 @@ function addByHand(row, store, data, run, msg) {
     if (!name) { msg.textContent = "Enter a Plex ID or a Plex username."; return; }
     run(async () => data.plex.push(await store.addPlex(row.member.user_id, { plex_name: name, plex_user_id: n, label: note.value.trim() || null })));
   };
-  return h("details", {}, h("summary", { textContent: "Add a Plex account by hand" }), form);
+  return h("details", {}, h("summary", { textContent: "Not in the list? Type it in" }), form);
 }
 
 function personCard(row, store, data, extra, redraw) {
@@ -88,12 +102,12 @@ function personCard(row, store, data, extra, redraw) {
       tag(row.answered ? "✓ Survey answered" : "No survey yet", row.answered)),
     inClub === false ? small("Add to the club", () => run(async () => { await store.clubAdd(id); extra.club.members.push(id); })) : null,
     ...(accounts.length ? accounts : [h("p", { className: "muted", textContent: "No Plex account linked yet." })]),
-    ...suggested, addByHand(row, store, data, run, msg), msg);
+    ...suggested, pickList(row, store, data, extra, run), addByHand(row, store, data, run, msg), msg);
 }
 
 export function peopleView(store, data) {
   const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
-  const extra = { subs: undefined, club: null, seerr: [], seerrError: null, suggestions: new Map() };
+  const extra = { subs: undefined, club: null, seerr: [], events: [], seerrError: null, suggestions: new Map() };
 
   const redraw = () => {
     const rows = memberRows(data.members, data.survey, data.plex);
@@ -113,7 +127,7 @@ export function peopleView(store, data) {
       all.length > 1 ? linkAll : null, msg,
       ...rows.map((r) => personCard(r, store, data, extra, redraw)),
       others.length ? card(h("h3", { textContent: "Plex accounts matching nobody" }),
-        h("p", { className: "muted", textContent: "Seerr knows these, but no member has that email. Add them by hand to the right person (use the ID)." }),
+        h("p", { className: "muted", textContent: "Seerr knows these, but no member has that email. Choose them from “Add a Plex account…” on the right person’s card." }),
         ...others.map((u) => h("div", { className: "person-row" }, h("span", { className: "grow" }, h("strong", { textContent: u.name }), h("span", { className: "muted", textContent: `ID ${u.plexId}` }))))) : null,
     ].filter(Boolean));
   };
@@ -125,6 +139,7 @@ export function peopleView(store, data) {
   Promise.all([
     store.loadPush().then((r) => { extra.subs = r.subs; }).catch(() => {}),
     store.clubStatus().then((r) => { extra.club = r; }).catch(() => {}),
+    store.loadEvents().then((events) => { extra.events = events; }).catch(() => {}),
     store.plexUsers().then((users) => { extra.seerr = users; }).catch((e) => { extra.seerrError = e.message; }),
   ]).then(redraw);
   return box;
