@@ -355,14 +355,10 @@ export function plexDue(state, ctx) {
 // status: available | requested | processing | failed (couldn't ask, or the request didn't work)
 export function applyPlex(state, ctx, roundId, status) {
   const r = findRound(state, roundId);
-  const first = r.plex.checkedAt === null;
   r.plex.status = status;
   r.plex.checkedAt = ctx.now;
-  if (status === "available") {
-    // If it was there from the start, the "This week" message already covered it.
-    if (!first) notify(state, ctx, activeIds(state), "on_plex", r.id, `${title(ctx, r)} is ready on Plex`, "It’s there now. Enjoy the movie!", "home");
-    return;
-  }
+  // Members are never messaged about Plex (the owner's choice): downloads are usually quick.
+  if (status === "available") return;
   const p = ctx.s.plex;
   const { hour } = localParts(ctx.now, ctx.s.timeZone);
   const overdue = r.plex.alertedAt === null

@@ -12,7 +12,7 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 - Ratings: ½ to 5 stars in half steps (tap the left side of a star, or tap your star again, for a half).
 - Points: rate 1, closest guess 1 (ties share it; 3+ ratings), vote 1, win 3 (ties each get 3; needs 2+ reviews with words or a GIF). On-time raters vote, never for themselves. Late ratings: no points, vote or raffle credit, and no effect on the score.
 - Season: one turn each, random order. Points are raffle tickets; rate 60% of the movies on time (8 of 13) to enter. Raffle winner: Golden Ticket (no expiry, no score floor, no repeats). Top points (ties share): crown. New members get the season's last turn.
-- Plex: missing movies are requested and checked hourly. The admin is told after 3 hours (at once if the request fails), then daily, 9am to 9pm, until ratings close. An admin button marks a movie as there.
+- Plex: missing movies are requested and checked hourly. The admin is told after 3 hours (at once if the request fails), then daily, 9am to 9pm, until ratings close. An admin button marks a movie as there. Members get no message when it arrives (owner's choice, 2026-12-03).
 
 ## Files
 - Rules (no browser or database code, so the server can reuse them): `js/club/` `settings`, `categories`, `draw`, `time`, `scoring`, `engine` (actions, schedule, notifications), `view` (the only thing screens see; it keeps secrets secret, even from the admin).

@@ -344,7 +344,7 @@ test("messages reach the admin, replies come back, and members can't pose as the
   assert.throws(() => act(c.state, c.ctx, "c", "readMessages", { thread: "b" }), /Only an admin/);
 });
 
-test("Plex: checked hourly, admin told after 3 hours then daily in waking hours, everyone told on arrival", () => {
+test("Plex: checked hourly, admin told after 3 hours then daily in waking hours, members never told", () => {
   const c = club();
   pickNow(c);
   const alerts = () => kinds(c, "a").filter((k) => k === "plex_admin").length;
@@ -361,8 +361,9 @@ test("Plex: checked hourly, admin told after 3 hours then daily in waking hours,
   }
   assert.equal(alerts(), 3);
   assert.ok(!kinds(c, "b").includes("plex_admin"));
+  const before = kinds(c, "b");
   applyPlex(c.state, c.ctx, c.r.id, "available");
-  assert.ok(kinds(c, "b").includes("on_plex"));
+  assert.deepEqual(kinds(c, "b"), before);
   assert.equal(plexDue(c.state, c.ctx).length, 0);
 });
 

@@ -12,7 +12,7 @@ export function help({ v }) {
     section(p("Tap a question to see the answer.")),
     h("div", { className: "topics" },
       topic("What’s this week’s movie?", p(r.film ? `It’s ${r.film.title}. You can always find it on the This Week tab.` : `It hasn’t been picked yet. ${nameOf(v, r.pickerId)} will choose it by ${when(v, r.times.autoPick)}.`), go("Go to This Week", "home", "btn ghost")),
-      topic("How do I watch it?", p("Open the Plex app on your TV, phone or computer, and search for the movie’s name. If it isn’t there yet, it has already been requested, and you’ll get a message when it’s ready.")),
+      topic("How do I watch it?", p("Open the Plex app on your TV, phone or computer, and search for the movie’s name. If it isn’t there yet, it has already been requested and is usually there within a few hours.")),
       topic("How does a week work?", h("ol", { className: "steps" },
         h("li", {}, `Monday: someone picks the movie. If they haven’t by ${when(v, r.times.autoPick)}, the app picks.`),
         h("li", {}, `By ${when(v, r.times.scores)}: watch it and rate it. Ratings stay secret until then.`),
@@ -79,7 +79,7 @@ export function admin(app, id) {
   }
   const arrived = async (x) => {
     const yes = await dialog({
-      title: `Is ${x.title} on Plex?`, body: [p("This stops the hourly checks and tells everyone it’s ready.")],
+      title: `Is ${x.title} on Plex?`, body: [p("This stops the hourly checks and alerts.")],
       buttons: [["Yes, it’s there", true], ["Not yet", null, "ghost"]],
     });
     if (yes) await app.act("markOnPlex", { roundId: x.roundId });
