@@ -153,4 +153,4 @@
 - **Consequences:** Matching only works when someone's Plex email is the one they were invited with; the rest are listed or linked from activity. Managed Plex users aren't in Seerr, so they're linked from activity or by hand.
 - **Update 2026-12-03:** each person's card has an "Add a Plex account" list (Seerr's users plus accounts seen watching), so typing IDs is rarely needed. Partners sharing an account pick the same one; no separate pairing record.
 
-**DEC-018 update, 2026-12-03:** added a documentary candidate list (English, 100+ TMDB votes, 7.0+, up to 100), listed first, because the other two lists would find almost none. Needs a `club-films` redeploy.
+**DEC-018 update, 2026-12-03:** added a documentary candidate list (English, 100+ TMDB votes, 7.0+, up to 100), listed first, because the other two lists would find almost none. `club-films` version 2 deployed 2026-12-03 with the owner's OK; documentaries not yet seen arriving.
