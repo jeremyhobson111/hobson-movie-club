@@ -6,7 +6,7 @@ import { moment, mondayOf, roundTimes, localParts, addDays, HOUR } from "../js/c
 import { CATEGORIES, byId } from "../js/club/categories.js";
 import { drawPairs, filmsFor } from "../js/club/draw.js";
 import { newClub, addMember, retireMember, startClub, act, tick, plexDue, applyPlex, upcomingEvent, ClubError } from "../js/club/engine.js";
-import { roundPoints, seasonTotals, guessHit, voteResult, groupScore } from "../js/club/scoring.js";
+import { roundPoints, seasonTotals, guessHit, voteResult, groupScore, winShare } from "../js/club/scoring.js";
 import { FILMS } from "../js/club/sample-films.js";
 
 const TZ = "America/Los_Angeles";
@@ -213,7 +213,7 @@ test("bad input is refused", () => {
 });
 
 // ---------- voting ----------
-test("voting: on-time raters only, never yourself, changeable, 3 points for a win including ties", () => {
+test("voting: on-time raters only, never yourself, changeable, 3 points for a win, split between tied winners", () => {
   const c = club();
   pickNow(c);
   rate(c, "a", { text: "Funny" });
@@ -237,6 +237,8 @@ test("voting: on-time raters only, never yourself, changeable, 3 points for a wi
   assert.equal(roundPoints(c.r, "b", S).total, 1 + 1 + 3);
   c.r.votes.c = "a"; c.r.votes.d = "b";
   assert.deepEqual(voteResult(c.r).winners.sort(), ["a", "b"]);
+  assert.deepEqual(["a", "b"].map((id) => roundPoints(c.r, id, S).win), [2, 2]);
+  assert.deepEqual([0, 1, 2, 3, 4, 7].map((n) => winShare(S, n)), [3, 3, 2, 1, 1, 1]);
 });
 
 test("with fewer than two reviews there is no vote and no winner", () => {
