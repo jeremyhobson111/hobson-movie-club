@@ -2,8 +2,9 @@
 // SEERR_API_KEY) and never reach the browser.
 //   GET  ?id=<tmdb id>   -> { status, plexUrl }            any signed-in member: is it on Plex?
 //   POST { id }          -> { status, plexUrl, asked }     admins only: ask Seerr for the movie (DEC-011)
+//   GET  ?users=1        -> { users: [{ plexId, name, email }] }  admins only: for linking members to Plex (DEC-019)
 // status is one of: available | partial | processing | requested | pending_approval | not_requested
-import { seerrFrom, movieStatus, requestMovie, SeerrError } from "../_shared/seerr.ts";
+import { seerrFrom, movieStatus, requestMovie, plexUsers, SeerrError } from "../_shared/seerr.ts";
 
 const ALLOWED_ORIGINS = [
   "https://hobsonmovieclub.com",
@@ -61,6 +62,11 @@ Deno.serve(async (req) => {
   if (!seerr) return reply({ error: "Seerr has not been set up yet." }, 500);
 
   try {
+    if (req.method === "GET" && new URL(req.url).searchParams.has("users")) {
+      if (!(await isAdmin(req))) return reply({ error: "Admins only." }, 403);
+      headers["Cache-Control"] = "no-store"; // emails: never keep a copy
+      return reply({ users: await plexUsers(seerr) });
+    }
     if (req.method === "GET") {
       const id = goodId(new URL(req.url).searchParams.get("id"));
       if (id === null) return reply({ error: "Bad movie id." }, 400);

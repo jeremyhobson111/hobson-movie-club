@@ -107,6 +107,24 @@ check("a declined request is an error", (await post({ id: 1 })).status === 502);
 fake = world({ admin: true, answer: [500, {}] });
 check("Seerr failing to request is a 502", (await post({ id: 1 })).status === 502);
 
+// ---------- Seerr's Plex users, for matching members (admins only) ----------
+const userWorld = (admin) => ({ route: (url) => {
+  if (url.startsWith("https://db.example.com/rest/v1/admins")) return [200, admin ? [{ user_id: "me" }] : []];
+  return [200, { results: [
+    { plexId: 10000001, plexUsername: "samwatches", email: "Sam@Example.com", permissions: 2, avatar: "x" },
+    { plexId: null, username: "local-only", email: "no@example.com" },
+  ] }];
+} });
+calls.length = 0;
+fake = userWorld(false);
+r = await get("?users=1");
+check("only admins can list Plex users, Seerr never asked", r.status === 403 && !calls.some((c) => c.url.includes("/api/v1/user")));
+fake = userWorld(true);
+r = await get("?users=1");
+body = await r.json();
+check("admins get Plex id, name and lowercased email only, skipping non-Plex users", r.status === 200 && JSON.stringify(body.users) === JSON.stringify([{ plexId: 10000001, name: "samwatches", email: "sam@example.com" }]));
+check("the list is never cached", r.headers.get("cache-control") === "no-store");
+
 delete env.SEERR_API_KEY;
 check("missing secret is a clear 500", (await get("?id=1")).status === 500);
 
