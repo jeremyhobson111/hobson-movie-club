@@ -63,8 +63,13 @@ export function makeHandler(deps: Deps) {
         for (const r of rows) have.set(r.id, Date.parse(r.updated_at));
         if (rows.length < 1000) break;
       }
+      const filmsHad = new Set(have.keys());
       // Movies looked at and turned down (no scores, a short, a TV movie): left alone until they're stale too.
-      for (const r of await (await db("club_films_skipped?select=id,at&limit=10000")).json()) have.set(r.id, Date.parse(r.at));
+      for (let from = 0; ; from += 1000) {
+        const rows = await (await db(`club_films_skipped?select=id,at&order=id&offset=${from}&limit=1000`)).json();
+        for (const r of rows) have.set(r.id, Date.parse(r.at));
+        if (rows.length < 1000) break;
+      }
 
       // 1. Candidates, in list order (best known first), without repeats.
       const bestPicture = new Set<number>();
@@ -120,7 +125,7 @@ export function makeHandler(deps: Deps) {
         if (!res.ok) throw new Error(`Saving failed (${res.status})`);
       }
       const added = rows.filter((r) => !have.has(r.id)).length;
-      const total = (await (await db("club_films?select=id&limit=10000")).json()).length;
+      const total = filmsHad.size + added - touched.filter((id) => filmsHad.has(id)).length;
       return reply({ added, refreshed: rows.length - added, skipped: touched.length, total, waiting: Math.max(0, missing.length - added - touched.length) });
     } catch (e) {
       console.log(JSON.stringify({ error: String((e as Error)?.message ?? e).slice(0, 300) }));
