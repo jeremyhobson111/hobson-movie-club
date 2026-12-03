@@ -124,7 +124,7 @@ export function makeHandler(deps: Deps) {
         const res = await db("club_films?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
         if (!res.ok) throw new Error(`Saving failed (${res.status})`);
       }
-      const added = rows.filter((r) => !have.has(r.id)).length;
+      const added = rows.filter((r) => !filmsHad.has(r.id)).length;
       const total = filmsHad.size + added - touched.filter((id) => filmsHad.has(id)).length;
       return reply({ added, refreshed: rows.length - added, skipped: touched.length, total, waiting: Math.max(0, missing.length - added - touched.length) });
     } catch (e) {
