@@ -47,3 +47,5 @@ jobs:
         run: node --experimental-strip-types --no-warnings tests/invite.check.mjs
       - name: Live club server checks
         run: node --experimental-strip-types --no-warnings tests/club-server.check.mjs
+      - name: Movie list job checks
+        run: node --experimental-strip-types --no-warnings tests/club-films.check.mjs
