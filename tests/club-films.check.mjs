@@ -53,6 +53,7 @@ async function fakeFetch(url, opts = {}) {
     if (u.pathname === "/3/discover/movie") {
       calls.discover++;
       const page = Number(u.searchParams.get("page"));
+      if (u.searchParams.get("with_genres") === "99") return json({ results: page === 1 ? [{ id: 7001 }] : [] });
       const base = u.searchParams.get("sort_by") === "vote_count.desc" ? 0 : 100000;
       return json({ results: page <= 3 ? Array.from({ length: 20 }, (_, i) => ({ id: base + (page - 1) * 20 + i + 1 })) : [] });
     }
@@ -80,7 +81,7 @@ const run = async () => (await handler(new Request("https://x", { method: "POST"
 
 let r = await run();
 check(`one run fills in at most ${BATCH} movies`, r.added === BATCH && db.films.size === BATCH && calls.mdb === BATCH);
-check("the best-known list comes first", db.films.has("1") && !db.films.has("100001"));
+check("documentaries have their own list and arrive early, then the best-known", db.films.has("7001") && db.films.has("1") && !db.films.has("100001"));
 check("Best Picture nominees from Wikidata are marked", calls.wikidata === 1 && [...db.films.values()].every((x) => !x.data.tags.includes("bestpic")));
 const before = calls.mdb;
 r = await run();

@@ -16,6 +16,8 @@ const TMDB = "https://api.themoviedb.org/3";
 // fair score. Its bar is low on purpose (6.0 of 10) so crowd favorites the critics disliked are there for
 // "Critics vs Audience"; the club's own 70% floor still applies to every other category.
 const LISTS = [
+  // Documentaries get few votes, so neither list below would find them. First, so they arrive early.
+  { pages: 5, params: { sort_by: "vote_count.desc", with_genres: "99", "vote_count.gte": "100", "vote_average.gte": "7.0", with_original_language: "en", without_genres: "10770" } },
   { pages: 75, params: { sort_by: "vote_count.desc", "vote_count.gte": "1500", "vote_average.gte": "6.0", without_genres: "10770" } },
   { pages: 20, params: { sort_by: "vote_average.desc", "vote_count.gte": "250", "vote_count.lte": "1999", "vote_average.gte": "7.2", with_original_language: "en", without_genres: "10770,99" } },
 ];

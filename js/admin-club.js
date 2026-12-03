@@ -14,7 +14,7 @@ function filmsCard(status) {
     h("p", { className: "q-meta", textContent: `${status.films.toLocaleString()} movies so far. About 35 more are added every hour until the list is full (around 2,000).` }),
     h("ul", { className: "cat-list" }, status.categories.map((c) => h("li", { className: c.count >= c.needed ? "ok" : "short" },
       h("span", { textContent: `${c.icon} ${c.label}` }),
-      h("span", { className: "n", textContent: c.count >= c.needed ? `✓ ${c.count}` : `${c.count} of ${c.needed}` })))),
+      h("span", { className: "n", textContent: c.count >= c.needed ? `✓ ${c.count}` : `${c.count} so far, needs ${c.needed}` })))),
     hint(short.length ? `${short.length} ${short.length === 1 ? "category needs" : "categories need"} more movies. Until then they just won’t be offered in the draw.` : "Every category has enough movies."));
 }
 
