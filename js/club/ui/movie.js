@@ -168,6 +168,6 @@ export async function movieMoment(app, id) {
   if (r.stage === "done" && r.winners.length && once("winner")) {
     const names = r.winners.map((id2) => nameOf(v, id2)).join(" and ");
     const votes = r.posts.find((x) => x.won).votes;
-    await winnerReveal(r.winners.length > 1 ? "It’s a tie for favorite review" : "Favorite review goes to", names, `${plural(votes, "vote")}${r.winners.length > 1 ? " each" : ""}, worth ${v.rules.points.win} points.`);
+    await winnerReveal(r.winners.length > 1 ? "It’s a tie for favorite review" : "Favorite review goes to", names, `${plural(votes, "vote")}${r.winners.length > 1 ? " each" : ""}, worth ${plural(Math.ceil(v.rules.points.win / r.winners.length), "point")}${r.winners.length > 1 ? " each" : ""}.`);
   }
 }

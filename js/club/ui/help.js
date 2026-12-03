@@ -25,7 +25,7 @@ export function help({ v }) {
         h("li", {}, `${plural(points.rate, "point")} for rating the movie by Sunday night`),
         h("li", {}, `${plural(points.guess, "point")} for the closest guess of the group score. Ties all get it, and at least ${guessMinRaters} people have to rate the movie.`),
         h("li", {}, `${plural(points.vote, "point")} for voting for your favorite review`),
-        h("li", {}, `${plural(points.win, "point")} if your review gets the most votes. If it’s a tie, everyone tied gets them.`))),
+        h("li", {}, `${plural(points.win, "point")} if your review gets the most votes. In a tie the points are split and rounded up: two winners get ${Math.ceil(points.win / 2)} each, three or more get ${Math.ceil(points.win / 3)} each.`))),
       topic("How does the raffle work?", p(`A season is one turn for everyone. Each point is one raffle ticket, and you need to rate at least ${v.season.minRatings} movies on time to be in the drawing. The winner gets the Golden Ticket. Whoever has the most points gets the crown.`)),
       topic("What’s a Golden Ticket?", p("On one of your turns, you can skip the choices and pick any movie, as long as the club hasn’t had it before. It doesn’t expire.")),
       topic("How do I pick the movie on my turn?", p("You choose between A and B five times, seeing only the type of movie. Then you see one movie for each type you kept, and you pick one. You can swap one of the five movies."), p("Your choices are saved as you go, so you can stop and come back.")),

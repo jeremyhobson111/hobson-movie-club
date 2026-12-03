@@ -37,6 +37,10 @@ export function guessHit(r, id, s) {
   return closest.ids.includes(id);
 }
 
+// What each winner of the favorite review gets: the win points split between them, rounded up
+// (3 alone, 2 each for a two-way tie, 1 each for three or more).
+export const winShare = (s, winners) => (winners ? Math.ceil(s.points.win / winners) : s.points.win);
+
 export function voteResult(r) {
   const counts = {};
   for (const author of Object.values(r.votes)) counts[author] = (counts[author] ?? 0) + 1;
@@ -52,8 +56,10 @@ export function roundPoints(r, id, s) {
     rate: rated ? s.points.rate : 0,
     guess: r.done.scores && guessHit(r, id, s) ? s.points.guess : 0,
     vote: r.votes[id] ? s.points.vote : 0,
-    win: r.done.reveal && voteResult(r).winners.includes(id) ? s.points.win : 0,
+    win: 0,
   };
+  const winners = r.done.reveal ? voteResult(r).winners : [];
+  if (winners.includes(id)) p.win = winShare(s, winners.length);
   return { ...p, total: p.rate + p.guess + p.vote + p.win };
 }
 

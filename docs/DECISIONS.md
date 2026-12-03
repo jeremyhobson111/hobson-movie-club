@@ -154,3 +154,5 @@
 - **Update 2026-12-03:** each person's card has an "Add a Plex account" list (Seerr's users plus accounts seen watching), so typing IDs is rarely needed. Partners sharing an account pick the same one; no separate pairing record.
 
 **DEC-018 update, 2026-12-03:** added a documentary candidate list (English, 100+ TMDB votes, 7.0+, up to 100), listed first, because the other two lists would find almost none. `club-films` version 2 deployed 2026-12-03 with the owner's OK; documentaries not yet seen arriving.
+
+**DEC-015 update, 2026-12-03:** tied favorite reviews split the 3 win points, rounded up (2 each for two, 1 each for three or more). Members are no longer messaged when a movie arrives on Plex.
