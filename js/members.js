@@ -62,6 +62,22 @@ export function activityRows(events, rows) {
   }));
 }
 
+// Seerr's Plex users that look like a club member but aren't linked yet. A match is the same email, ignoring
+// case. `rows` comes from memberRows(). Returns { suggestions: Map(member id -> [seerr user]), others: [...] },
+// where `others` are Plex users matching nobody and linked to nobody.
+export function suggestLinks(rows, seerrUsers) {
+  const linked = (u) => (r) => r.plex.some((p) => (hasId(p) ? p.plex_user_id === u.plexId : nameKey(p) === u.name.toLowerCase()));
+  const suggestions = new Map();
+  const others = [];
+  for (const u of seerrUsers) {
+    const match = u.email && rows.find((r) => (r.member.email ?? "").toLowerCase() === u.email);
+    if (match) {
+      if (!linked(u)(match)) suggestions.set(match.member.user_id, [...(suggestions.get(match.member.user_id) ?? []), u]);
+    } else if (!rows.some(linked(u))) others.push(u);
+  }
+  return { suggestions, others };
+}
+
 // Turn the database's "already linked" error into plain words.
 export function plexErrorMessage(err) {
   return err?.status === 409 ? "This member already has that Plex account linked (same ID or same name)." : `Couldn't save: ${err?.message ?? "unknown error"}`;

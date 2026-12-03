@@ -1,4 +1,4 @@
-// Admin page: Club tab. Movie list progress, starting the club, adding people to it, and links to the club and
+// Admin page: Club tab. Movie list progress, starting the club, and links to the club and
 // to practice mode. Everything goes through the `club` function, which checks the caller is an admin.
 import { h } from "./dom.js";
 import { memberRows } from "./members.js";
@@ -39,20 +39,9 @@ function startCard(store, data, status, done) {
     ...boxes, go, msg);
 }
 
-function runningCard(store, data, status, done) {
-  const rows = memberRows(data.members, data.survey, data.plex).filter((r) => !status.members.includes(r.member.user_id));
-  const msg = h("p", { className: "hint" });
-  const adds = rows.map((r) => {
-    const b = h("button", { type: "button", className: "ghost small", textContent: "Add to the club" });
-    b.onclick = async () => {
-      b.disabled = true;
-      try { await store.clubAdd(r.member.user_id); done(); } catch (e) { msg.className = "error"; msg.textContent = e.message; b.disabled = false; }
-    };
-    return h("div", { className: "plex-row" }, h("span", { textContent: r.label }), b);
-  });
+function runningCard(status) {
   return card(title(`The club is running · Season ${status.season}`),
-    h("p", { className: "q-meta", textContent: `${status.members.length} ${status.members.length === 1 ? "member" : "members"}. Someone added mid-season gets that season’s last turn.` }),
-    ...(adds.length ? [hint("Not in the club yet:"), ...adds] : [hint("Every member is in the club.")]), msg,
+    hint(`${status.members.length} ${status.members.length === 1 ? "member" : "members"}. Add more from the People tab; someone added mid-season gets that season’s last turn.`),
     h("a", { className: "btn", href: "club.html?live", textContent: "Open the club" }));
 }
 
@@ -64,7 +53,7 @@ export function clubView(store, data) {
   const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
   const draw = () => store.clubStatus().then((status) => {
     box.replaceChildren(
-      status.started ? runningCard(store, data, status, draw) : startCard(store, data, status, draw),
+      status.started ? runningCard(status) : startCard(store, data, status, draw),
       filmsCard(status), practiceCard());
   }).catch((e) => box.replaceChildren(card(h("p", { className: "error", textContent: `Couldn’t load the club: ${e.message}` })), practiceCard()));
   draw();

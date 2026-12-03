@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SURVEY_VERSION } from "../js/logic.js";
-import { cleanPlexName, cleanPlexId, memberLabel, memberRows, activityRows, plexErrorMessage } from "../js/members.js";
+import { cleanPlexName, cleanPlexId, memberLabel, memberRows, activityRows, plexErrorMessage, suggestLinks } from "../js/members.js";
 
 test("cleanPlexId: blank means no id, whole numbers are kept, anything else is NaN", () => {
   assert.equal(cleanPlexId(""), null);
@@ -131,4 +131,20 @@ test("sharing is detected by id when both links have one, else by name", () => {
 test("plexErrorMessage explains a duplicate in plain words", () => {
   assert.match(plexErrorMessage({ status: 409 }), /already has that Plex account linked/);
   assert.match(plexErrorMessage({ status: 500, message: "boom" }), /boom/);
+});
+
+test("suggestLinks: matches Seerr users by email, hides already linked ones, and lists the unmatched", () => {
+  const rows = memberRows(
+    [{ user_id: "a", email: "A@x.co" }, { user_id: "b", email: "b@x.co" }],
+    [],
+    [{ id: 1, member_id: "b", plex_name: "bee", plex_user_id: 2 }],
+  );
+  const { suggestions, others } = suggestLinks(rows, [
+    { plexId: 1, name: "ay", email: "a@x.co" },
+    { plexId: 2, name: "bee", email: "b@x.co" }, // already linked
+    { plexId: 3, name: "kid", email: "" },
+  ]);
+  assert.deepEqual([...suggestions.keys()], ["a"]);
+  assert.equal(suggestions.get("a")[0].plexId, 1);
+  assert.deepEqual(others.map((u) => u.name), ["kid"]);
 });

@@ -4,7 +4,8 @@ import { h } from "./dom.js";
 import * as api from "./supabase.js";
 import { QUESTIONS } from "./questions.js";
 import { liveRows, summarize, describe } from "./results.js";
-import { cleanPlexName, cleanPlexId, memberRows, activityRows, plexErrorMessage } from "./members.js";
+import { memberRows, activityRows, plexErrorMessage } from "./members.js";
+import { peopleView, linkAccount } from "./admin-people.js";
 import { notificationsView } from "./admin-notify.js";
 import { clubView } from "./admin-club.js";
 import { MOCK_ROWS, MOCK_MEMBERS, MOCK_PLEX, MOCK_EVENTS, MOCK_SUBS } from "./admin-mock.js";
@@ -58,6 +59,12 @@ function realStore(session) {
       session = r.session;
       return r.data;
     },
+    // Seerr's Plex users, for suggesting links (the function checks we are an admin).
+    async plexUsers() {
+      const r = await api.callFunction(session, "seerr", { params: { users: "1" } });
+      session = r.session;
+      return r.data.users;
+    },
     // The live club (the function checks we are an admin).
     async club(body) {
       const r = await api.callFunction(session, "club", { method: "POST", body });
@@ -105,6 +112,11 @@ function mockStore() {
       return { ...row };
     },
     async invite(email) { return { ok: true, email: email.trim().toLowerCase() }; },
+    plexUsers: async () => [
+      { plexId: 40000001, name: "samwatches", email: "sam@example.com" },
+      { plexId: 40000002, name: "patplex", email: "pat@example.com" },
+      { plexId: 50000001, name: "cousin_vic", email: "vic@example.com" },
+    ],
     // Pretend club: not started, with a half-full movie list.
     clubStatus: async () => structuredClone(db.club),
     async clubSetup(ids) { Object.assign(db.club, { started: true, members: ids, season: 1 }); },
@@ -164,107 +176,42 @@ function resultsView(allRows) {
     tabs, content);
 }
 
-// ---------- members & Plex accounts ----------
-function memberCard(row, store, data, redraw) {
-  const msg = h("p", { className: "error" });
-  const run = async (fn) => { msg.textContent = ""; try { await fn(); redraw(); } catch (e) { msg.textContent = plexErrorMessage(e); } };
-
-  const accounts = row.plex.map((p) => {
-    const rm = h("button", { type: "button", className: "ghost small", textContent: "Remove", ariaLabel: `Remove ${p.plex_name}` });
-    rm.onclick = () => run(async () => { await store.removePlex(p.id); data.plex = data.plex.filter((x) => x.id !== p.id); });
-    return h("div", { className: "plex-row" }, h("span", {},
-      h("strong", { textContent: p.plex_name }),
-      // When the name was left blank it is already "Plex ID <n>", so don't repeat the id.
-      p.plex_user_id != null && p.plex_name !== `Plex ID ${p.plex_user_id}` ? h("span", { className: "muted", textContent: ` · ID ${p.plex_user_id}` }) : null,
-      p.label ? h("span", { className: "muted", textContent: ` · ${p.label}` }) : null,
-      p.sharedWith.length ? h("span", { className: "shared", textContent: ` · shared with ${p.sharedWith.join(", ")}` }) : null), rm);
-  });
-
-  const idInput = h("input", { type: "text", inputMode: "numeric", placeholder: "Plex ID, e.g. 10000002", maxLength: 12, ariaLabel: "Plex ID" });
-  const user = h("input", { type: "text", placeholder: "Plex username or display name", maxLength: 100, ariaLabel: "Plex username or display name" });
-  const label = h("input", { type: "text", placeholder: "Note, e.g. spouse's account (optional)", maxLength: 60, ariaLabel: "Note" });
-  const add = h("button", { type: "submit", textContent: "Link account" });
-  const form = h("form", { className: "plex-add" }, idInput, user, label, add);
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const id = cleanPlexId(idInput.value);
-    if (Number.isNaN(id)) { msg.textContent = "The Plex ID must be a whole number (digits only)."; return; }
-    // With an ID the name is just a label, so a blank name is fine; without one the name is how alerts are matched.
-    const name = cleanPlexName(user.value) ?? (id != null ? `Plex ID ${id}` : null);
-    if (!name) { msg.textContent = "Enter a Plex ID, or a Plex username or display name."; return; }
-    run(() => store.addPlex(row.member.user_id, { plex_name: name, plex_user_id: id, label: label.value.trim() || null }).then((r) => data.plex.push(r)));
-  };
-
-  const rename = h("button", { type: "button", className: "ghost small", textContent: "Rename" });
-  rename.onclick = () => {
-    const name = prompt("Display name for this member (leave empty to use their survey name or email):", row.member.display_name ?? "");
-    if (name === null) return;
-    run(async () => { const v = name.trim().slice(0, 60) || null; await store.renameMember(row.member.user_id, v); row.member.display_name = v; });
-  };
-
-  return card(
-    h("div", { className: "member-head" }, h("p", { className: "q-title", textContent: row.label }), rename),
-    h("p", { className: "q-meta", textContent: `${row.member.email} · Survey: ${row.answered ? "answered" : "not yet"}` }),
-    ...(accounts.length ? accounts : [h("p", { className: "who", textContent: "No Plex accounts linked yet." })]),
-    form, msg);
-}
-
-// New members: type an email, they get the invite and can sign in right away at the site.
-function inviteCard(store) {
-  const email = h("input", { type: "email", placeholder: "their email address", maxLength: 254, required: true, ariaLabel: "Email to invite" });
-  const send = h("button", { type: "submit", textContent: "Send invite" });
-  const msg = h("p", { className: "hint" });
-  const form = h("form", { className: "plex-add" }, email, send);
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    msg.className = "hint";
-    msg.textContent = "Sending…";
-    send.disabled = true;
-    try {
-      const r = await store.invite(email.value);
-      msg.textContent = `Invited ${r.email}. They can also go straight to the site and sign in with that email.`;
-      email.value = "";
-    } catch (err) {
-      msg.className = "error";
-      msg.textContent = err.message || "Couldn't send the invite.";
-    }
-    send.disabled = false;
-  };
-  return card(h("p", { className: "q-title", textContent: "Invite a member" }), form, msg);
-}
-
-function membersView(store, data) {
-  const box = h("div");
-  const invite = inviteCard(store);
-  const redraw = () => {
-    const rows = memberRows(data.members, data.survey, data.plex);
-    box.replaceChildren(
-      invite,
-      h("p", { className: "hint", textContent: `${rows.length} ${rows.length === 1 ? "member" : "members"}. Link every Plex account a member watches on. Best is the Plex ID (the number shown on the Plex activity tab); without one, alerts are matched by the Plex name, ignoring upper/lower case. Two people who share one account each get it linked, and a finished movie there alerts both.` }),
-      ...rows.map((r) => memberCard(r, store, data, redraw)));
-  };
-  redraw();
-  return box;
-}
-
 // ---------- Plex activity ----------
 // Plex also reports stops, but we only keep "started playing" and "finished" (watched past about 90%).
 const EVENT_LABEL = { "media.play": "started playing", "media.scrobble": "finished watching" };
 
+// "Link to…" for an account nobody has linked: choose the person, done.
+function linkPicker(store, data, event, redraw) {
+  const pick = h("select", { ariaLabel: `Link ${event.plex_account_title ?? "this account"} to` },
+    h("option", { value: "", textContent: "Link to…" }),
+    memberRows(data.members, data.survey, data.plex).map((r) => h("option", { value: r.member.user_id, textContent: r.label })));
+  const msg = h("p", { className: "error", role: "alert" });
+  pick.onchange = async () => {
+    if (!pick.value) return;
+    const name = event.plex_account_title || `Plex ID ${event.plex_account_id}`;
+    try { await linkAccount(store, data, pick.value, { plexId: event.plex_account_id, name }); redraw(); } catch (e) { msg.textContent = plexErrorMessage(e); }
+  };
+  return h("div", {}, pick, msg);
+}
+
 function activityView(store, data) {
   const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
-  store.loadEvents().then((events) => {
+  const draw = (events) => {
     const rows = activityRows(events, memberRows(data.members, data.survey, data.plex));
     box.replaceChildren(
-      h("p", { className: "hint", textContent: "The last 30 times a movie was started or finished on your Plex server. A “started playing” row stays as it is even if the movie is stopped later; “finished watching” appears once about 90% has been watched. “Not linked” means no member has that Plex ID or name linked yet: copy the Plex ID into that member's card under Members & Plex." }),
+      h("p", { className: "hint", textContent: "The last 30 times a movie was started or finished on your Plex server. A “started playing” row stays as it is even if the movie is stopped later; “finished watching” appears once about 90% has been watched. “Not linked” means no member has that Plex ID or name linked yet: choose who it is with “Link to…”." }),
       ...(rows.length ? rows.map((e) => card(
         h("p", { className: "q-title", textContent: e.media_title ?? "(unknown movie)" }),
         h("p", { className: "q-meta", textContent: `${EVENT_LABEL[e.event] ?? e.event} · ${new Date(e.received_at).toLocaleString()}` }),
         h("p", {}, h("strong", { textContent: e.plex_account_title ?? "(no name)" }),
           h("span", { className: "muted", textContent: e.plex_account_id != null ? ` · Plex id ${e.plex_account_id}` : "" }),
-          " → ", e.members.length ? e.members.join(", ") : h("span", { className: "shared", textContent: "Not linked" }))))
+          " → ", e.members.length ? e.members.join(", ") : h("span", { className: "shared", textContent: "Not linked" })),
+        // Offered once per account, on its newest event.
+        !e.members.length && rows.findIndex((x) => x.plex_account_id === e.plex_account_id && x.plex_account_title === e.plex_account_title) === rows.indexOf(e)
+          ? linkPicker(store, data, e, () => draw(events)) : null))
         : [card(h("p", { className: "who", textContent: "Nothing yet. Once the Plex webhook is set up, movies started or finished on your server appear here." }))]));
-  }).catch(() => box.replaceChildren(card(h("p", { className: "error", textContent: "Couldn't load Plex activity." }))));
+  };
+  store.loadEvents().then(draw).catch(() => box.replaceChildren(card(h("p", { className: "error", textContent: "Couldn't load Plex activity." }))));
   return box;
 }
 
@@ -275,13 +222,13 @@ function showAdmin(store, data) {
   const body = h("div");
   const views = {
     results: () => resultsView(data.survey),
-    members: () => membersView(store, data),
+    members: () => peopleView(store, data),
     activity: () => activityView(store, data),
     notifications: () => notificationsView(store, data),
     club: () => clubView(store, data),
   };
   const draw = () => {
-    tabs.replaceChildren(tabRow([["results", "Survey results"], ["members", "Members & Plex"], ["activity", "Plex activity"], ["notifications", "Notifications"], ["club", "Club"]], section, (k) => { section = k; draw(); }));
+    tabs.replaceChildren(tabRow([["results", "Survey results"], ["members", "People"], ["activity", "Plex activity"], ["notifications", "Notifications"], ["club", "Club"]], section, (k) => { section = k; draw(); }));
     body.replaceChildren(views[section]());
   };
   draw();

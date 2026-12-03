@@ -54,3 +54,22 @@ export async function requestMovie(s: Seerr, tmdbId: number): Promise<Status & {
   if (made?.status === 3) throw new SeerrError("Seerr declined the request.", 502);
   return { status: made?.status === 1 ? "pending_approval" : "requested", plexUrl: null, asked: true };
 }
+
+export type SeerrUser = { plexId: number; name: string; email: string };
+// Seerr's users who signed in with Plex, for matching them to club members. Seerr only includes email and
+// plexId when the caller may manage users, which the admin API key can. Nothing else about them is passed on.
+export async function plexUsers(s: Seerr): Promise<SeerrUser[]> {
+  const out: SeerrUser[] = [];
+  for (let skip = 0; skip < 500; skip += 100) {
+    const res = await call(s, `user?take=100&skip=${skip}`);
+    if (!res.ok) throw new SeerrError(`Seerr error (${res.status}).`, 502);
+    const rows = (await res.json())?.results ?? [];
+    for (const u of rows) {
+      const plexId = Number(u?.plexId);
+      const name = String(u?.plexUsername || u?.username || u?.displayName || "").slice(0, 100);
+      if (Number.isInteger(plexId) && plexId > 0 && name) out.push({ plexId, name, email: String(u?.email ?? "").toLowerCase() });
+    }
+    if (rows.length < 100) break;
+  }
+  return out;
+}
