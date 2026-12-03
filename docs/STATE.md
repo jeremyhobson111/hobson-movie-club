@@ -13,6 +13,7 @@
 - Admin "Invite a member" box (Members & Plex tab) and `invite` function (DEC-014): sends the invite and confirms the account at once. Function deployed (v2), merged in #41.
 - CI runs every project test, including the invite checks (#42).
 - GIF search through KLIPY on `feat/club-app` (DEC-016), key in, no content filter. Half-star ratings in practice.
+- Admin People tab (DEC-019): Seerr Plex suggestions, Link to… on activity, admin in the club look.
 - Live club back end is online (DEC-017): tables, 5-minute timer and `club` function, checked live 2026-12-03. Not started yet.
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
@@ -23,7 +24,7 @@
 ## Next steps
 1. Movie list job is live and filling in hourly (DEC-018); full in about 3 days (started 2026-12-03). Check it, then tune fame and category minimums.
 2. Owner: start the club from the admin page's Club tab once the list is ready, then make the live club the home page (needs OK).
-3. Owner: try one real invite; request KLIPY production access before launch.
+3. Owner: check the admin People tab suggests the right Plex accounts (first real Seerr list, DEC-019); try one real invite; request KLIPY production access before launch.
 4. Later: members re-pick their top 3; optional tidy-up of the `pg_net` linter warning.
 
 ## Open questions for the user

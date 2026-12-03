@@ -146,7 +146,7 @@
 
 ## DEC-019: One People tab; Plex accounts suggested from Seerr
 - **Date:** 2026-12-03
-- **Status:** accepted (owner chose options 1, 2, 4 and 5). Built and tested with sample data; the updated `seerr` function is not deployed yet and the Seerr user list has not been tried against the real server.
+- **Status:** accepted (owner chose options 1, 2, 4 and 5). Built and tested with sample data; `seerr` deployed 2026-12-03 with the owner's OK. The Seerr user list has not been tried against the real server yet.
 - **Context:** Plex IDs were typed in by hand, and member facts were spread across the admin page.
 - **Decision:** The admin page's "Members & Plex" tab becomes **People**: one card per person (name, email, Plex accounts and who shares them, in the club, notifications, survey), invite at the top, manual linking tucked away. `seerr` gains an admin-only `GET ?users=1` returning only Plex id, name and email of Seerr's Plex users (never cached); the page suggests a link when the emails match. Unlinked rows on Plex activity get "Link to…". The admin page uses the club app's styles. Adding someone to the running club moved from the Club tab to People.
 - **Alternatives considered:** A Plex token in our secrets (declined before, DEC-009); "Sign in with Plex" for every member (more work for the family; kept for later).
