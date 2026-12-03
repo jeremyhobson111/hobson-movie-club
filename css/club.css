@@ -1,7 +1,9 @@
 /* The club app. Builds on style.css (colours, inputs, cards). Text and tap targets are large on purpose. */
 .club { --gold: var(--accent); --panel: #111b36; --bar: 74px; font-size: 18px; font-variant-numeric: lining-nums; }
 .club main { max-width: 620px; padding-bottom: 24px; }
-.club h2 { outline: none; text-wrap: balance; }
+.club h2 { text-wrap: balance; }
+/* Titles get focus when a screen opens (so screen readers announce them); no outline box for that. */
+.club h2:focus, .club h2:focus-visible { outline: none; }
 .club h3 { font: 600 1.2rem/1.3 Georgia, "Times New Roman", serif; margin: 0 0 10px; text-wrap: balance; }
 .club h4 { font: 600 1rem/1.3 Georgia, serif; margin: 18px 0 4px; }
 .club p { margin: 8px 0; }
