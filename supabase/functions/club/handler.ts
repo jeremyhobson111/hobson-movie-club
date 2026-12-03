@@ -10,7 +10,7 @@
 //   setup { memberIds }       admins only, once: start the club with these members
 //   addMember { userId }      admins only: someone joins (they get the season's last turn)
 //   status                    admins only: started?, members, movie count, and movies per category
-import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, wantsPush, ClubError } from "../../../js/club/engine.js";
+import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, watched, wantsPush, ClubError } from "../../../js/club/engine.js";
 import { viewFor } from "../../../js/club/view.js";
 import { SETTINGS } from "../../../js/club/settings.js";
 import { localParts } from "../../../js/club/time.js";
@@ -132,6 +132,24 @@ export function makeHandler(deps: Deps) {
       }
     }
 
+    // Who has just finished the movie being watched? Plex's "finished" events (from the webhook), matched to
+    // each member's linked accounts (by Plex id, or by name when the link has no id). watched() sends each once.
+    async function checkWatched(state: any, ctx: any) {
+      for (const r of state.rounds.filter((x: any) => x.filmId && !x.done.scores)) {
+        const tmdbId = Number(ctx.films[r.filmId]?.tmdbId);
+        if (!tmdbId) continue;
+        const res = await db(`plex_events?select=plex_account_id,plex_account_title&event=eq.media.scrobble&tmdb_id=eq.${tmdbId}&received_at=gte.${encodeURIComponent(new Date(r.pickedAt).toISOString())}`);
+        const events = res.ok ? await res.json() : [];
+        if (!events.length) continue;
+        const ares = await db("plex_accounts?select=member_id,plex_user_id,plex_name");
+        for (const a of ares.ok ? await ares.json() : []) {
+          if (!state.members[a.member_id]) continue;
+          const mine = events.some((e: any) => (a.plex_user_id != null ? a.plex_user_id === e.plex_account_id : a.plex_name.toLowerCase() === String(e.plex_account_title ?? "").toLowerCase()));
+          if (mine) watched(state, ctx, r.id, a.member_id);
+        }
+      }
+    }
+
     // New notifications go to phones too. notification_log's once-only rule means a repeat attempt sends nothing.
     async function push(before: any, after: any) {
       const seen = new Set(Object.values(before?.inbox ?? {}).flat().map((n: any) => n.id));
@@ -170,6 +188,7 @@ export function makeHandler(deps: Deps) {
         await fn(state, ctx);
         tick(state, ctx);
         await checkPlex(state, ctx);
+        await checkWatched(state, ctx);
         if (JSON.stringify(state) === JSON.stringify(before)) return { state, ctx };
         try {
           await save(state, found.version);

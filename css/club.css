@@ -273,3 +273,13 @@ input[type=range] { width: 100%; height: 48px; accent-color: var(--gold); }
 /* The live club's "start the club" list (admin only). */
 .check-row { display: flex; gap: 12px; align-items: center; min-height: 48px; font-size: 1.1rem; }
 .check-row input { width: 24px; height: 24px; accent-color: var(--gold); }
+
+/* ---------- badges and the poster wall ---------- */
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.badges li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; text-align: center; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font: 500 .85rem/1.3 system-ui, sans-serif; }
+.badges li.got { border-color: var(--gold); color: var(--text); }
+.badges li:not(.got) .badge-icon { filter: grayscale(1); opacity: .45; }
+.badge-icon { font-size: 2rem; line-height: 1; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+.wall a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; }
+.wall .poster { width: 100%; }
