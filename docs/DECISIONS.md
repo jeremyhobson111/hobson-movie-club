@@ -156,3 +156,9 @@
 **DEC-018 update, 2026-12-03:** added a documentary candidate list (English, 100+ TMDB votes, 7.0+, up to 100), listed first, because the other two lists would find almost none. `club-films` version 2 deployed 2026-12-03 with the owner's OK; documentaries not yet seen arriving.
 
 **DEC-015 update, 2026-12-03:** tied favorite reviews split the 3 win points, rounded up (2 each for two, 1 each for three or more). Members are no longer messaged when a movie arrives on Plex.
+
+## DEC-020: Finished-watching prompt, season recap, taste twins, badges, year awards and poster wall
+- **Date:** 2026-12-03
+- **Status:** accepted (owner's picks from the ideas list; the prompt was part of the original plan). Live in practice; the real club server and migration `20261203000200_club_reads_plex_accounts` need the owner's OK.
+- **Decision:** The `club` function's 5-minute check reads Plex "finished" events for the movie being watched, matches them to linked accounts, and asks that member once to rate it (only before the score is out, only if unrated). The fun numbers are pure code in `js/club/stats.js`, built only from public information (revealed weeks, or published scores). Awards are per calendar year, computed (no voting), "so far" until the year ends.
+- **Consequences:** The prompt arrives within about 5 minutes of Plex marking a movie finished (about 90% watched), and only for people with a linked account.

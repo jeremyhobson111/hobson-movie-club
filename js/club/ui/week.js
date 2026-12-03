@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside } from "./parts.js";
 
 export const PLEX_APP = "https://app.plex.tv/";
 
@@ -111,9 +111,21 @@ export function movies({ v }) {
   return [
     h2("Movies"),
     p("Every movie we’ve had. Tap one to see its score, read reviews, or add yours.", "center"),
+    shown.length ? go("🖼️ Poster wall", "wall", "btn ghost") : null,
     missed.length ? section(h3(`Still to review (${missed.length})`), missed.map(row)) : null,
     section(h3(missed.length ? "Everything else" : "All movies"), shown.filter((r) => !missed.includes(r)).map(row)),
     shown.length ? null : p("The first movie hasn’t been picked yet."),
+  ];
+}
+
+// Every movie the club has had, as a wall of posters.
+export function wall({ v }) {
+  const shown = v.rounds.filter((r) => r.film);
+  return [
+    back("Movies", "movies"), h2("Poster wall"),
+    p(`${plural(shown.length, "movie")} so far.`, "center muted"),
+    h("div", { className: "wall" }, shown.map((r) => h("a", { href: `#/movie/${r.id}`, ariaLabel: r.film.title },
+      poster(r.film, "medium"), h("span", { className: "muted", textContent: r.score?.count ? `★ ${r.score.average.toFixed(1)}` : "This week" })))),
   ];
 }
 

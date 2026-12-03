@@ -5,6 +5,7 @@ import { groupScore, guessHit, closestGuess, voteResult, contestEntries, canVote
 import { keptChoices, nextOpenAt, REACTIONS } from "./engine.js";
 import { usedFilms } from "./draw.js";
 import { HOUR } from "./time.js";
+import { recap, tasteTwins, badges, awards } from "./stats.js";
 
 const showChoice = (c) => {
   if (!c) return null;
@@ -137,7 +138,10 @@ export function viewFor(state, uid, ctx) {
       ...mine, roundsLeft, ...raffleFacts(totals, season, mine, roundsLeft),
       history: inSeason.filter((r) => r.filmId).reverse().map((r) => ({ id: r.id, title: ctx.films[r.filmId]?.title, ...roundPoints(r, uid, ctx.s), late: Boolean(r.ratings[uid]?.late), open: !r.done.reveal })),
     },
-    hallOfFame: finished.map((s) => ({ number: s.number, ...s.result })).reverse(),
+    hallOfFame: finished.map((s) => ({ number: s.number, ...s.result, recap: recap(state, s.number, ctx) })).reverse(),
+    twins: tasteTwins(state, uid),
+    badges: badges(state, uid, ctx.s),
+    awards: awards(state, ctx),
     inbox: [...(state.inbox[uid] ?? [])].reverse().slice(0, 50),
     unread: (state.inbox[uid] ?? []).filter((n) => !n.read).length,
     messages: (state.threads[uid] ?? []).map((m) => ({ ...m })),

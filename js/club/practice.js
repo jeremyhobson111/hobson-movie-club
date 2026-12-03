@@ -3,7 +3,7 @@
 import { SETTINGS } from "./settings.js";
 import { FILMS } from "./sample-films.js";
 import { mondayOf, addDays, moment, localParts, HOUR } from "./time.js";
-import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, upcomingEvent, wantsPush, REACTIONS } from "./engine.js";
+import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, watched, upcomingEvent, wantsPush, REACTIONS } from "./engine.js";
 import { contestEntries, canVote } from "./scoring.js";
 import { pickOne } from "./draw.js";
 import { viewFor } from "./view.js";
@@ -193,6 +193,12 @@ export function makePractice({ storage = null, rng = Math.random, today = Date.n
       toMyTurn: () => change(() => stepUntil(() => { const r = club.state.rounds.at(-1); return r.pickerId === club.me && !r.filmId; })),
       toSeasonEnd: () => change(() => { const n = club.state.seasons.find((x) => !x.result).number; stepUntil(() => club.state.seasons[n - 1].result); }),
       giveTicket: () => change(() => { club.state.tickets[club.me] = (club.state.tickets[club.me] ?? 0) + 1; }),
+      finishWatching: () => change(() => {
+        const r = club.state.rounds.findLast((x) => x.filmId && !x.done.scores);
+        if (!r) throw new Error("There’s no movie being watched right now.");
+        if (r.ratings[club.me]) throw new Error("You’ve already rated this one, so there’s no reminder.");
+        watched(club.state, ctx(), r.id, club.me);
+      }),
       setPlex: (mode) => change(() => { club.plexMode = mode; }),
       viewAs(id) { club.me = id; save(); },
       reset() { reset(); },

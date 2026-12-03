@@ -41,6 +41,7 @@ function openControls(app) {
     h3("Practice controls"),
     p("Everything here is pretend, and it’s only saved in this browser. The other members act on their own. Sam, and whoever you’re viewing as, won’t do anything until you do.", "hint"),
     h("div", { className: "stack" }, run(`Skip ahead to ${EVENT_NAMES[info.next.name]}`, controls.next, "")),
+    h("div", { className: "stack" }, run("Pretend Plex says I finished this week’s movie", controls.finishWatching)),
     h("label", {}, "See the app as", who),
     h("label", {}, "When a movie isn’t on Plex", plex),
     h("h4", { textContent: "Jump further" }),

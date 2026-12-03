@@ -17,6 +17,7 @@ let tmdb = 1000;
 const filmRows = Object.values(FILMS).map((f) => ({ data: { ...f, tmdbId: tmdb++ } }));
 const db = {
   state: null, saves: 0, conflictOnce: false,
+  plexEvents: [], plexAccounts: [],
   members: ids.map((id, i) => ({ user_id: id, display_name: `Person ${i + 1}`, email: `p${i + 1}@example.com` })),
   admins: [{ user_id: ADMIN }], log: [], subs: ids.map((id, i) => ({ id: i + 1, user_id: id, endpoint: `https://push.test/${i}`, p256dh: "x", auth: "y" })),
 };
@@ -64,6 +65,8 @@ async function fakeFetch(url, opts = {}) {
     db.log.push({ ...row, id: db.log.length + 1 });
     return json([db.log.at(-1)], 201);
   }
+  if (table === "plex_events") return json(db.plexEvents.filter((e) => `eq.${e.tmdb_id}` === q.get("tmdb_id")));
+  if (table === "plex_accounts") return json(db.plexAccounts);
   if (table === "push_subscriptions") return json(db.subs.filter((s) => `eq.${s.user_id}` === q.get("user_id")));
   throw new Error(`unexpected call ${method} ${url}`);
 }
@@ -116,6 +119,14 @@ check("picking asks Seerr for that exact movie at once", seerr.requested.include
 check("everyone's phone hears what was picked, once each", ids.every((id, i) => pushed.filter((x) => x.sub === `https://push.test/${i}` && /^This week/.test(x.title)).length === 1));
 check("the push opens the live club", pushed.every((x) => x.url.startsWith("club.html?live#/")));
 
+// ---------- someone finishes watching ----------
+db.plexEvents.push({ tmdb_id: film.tmdbId, plex_account_id: 555, plex_account_title: "Someone" });
+db.plexAccounts.push({ member_id: other, plex_user_id: 555, plex_name: "someone" });
+pushed.length = 0;
+await call({ op: "tick" });
+await call({ op: "tick" });
+check("finishing it on Plex asks that person, and only them, to rate it, once", pushed.length === 1 && /^How was /.test(pushed[0].title) && pushed[0].sub === `https://push.test/${ids.indexOf(other)}`);
+
 // ---------- two people saving at once ----------
 db.conflictOnce = true;
 const saves = db.saves;
@@ -160,7 +171,7 @@ const { readdirSync, readFileSync } = await import("node:fs");
 const dir = new URL("../supabase/migrations/", import.meta.url);
 const grants = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n").match(/^grant [^;]*to service_role;/gim) ?? [];
 const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && g.split(/[\s,;]+/).includes(`public.${t}`));
-for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films"]) {
+for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films", "plex_events", "plex_accounts"]) {
   check(`the server may read ${t}`, readable(t));
 }
 

@@ -345,6 +345,14 @@ export function act(state, ctx, uid, name, args = {}) {
 }
 
 // ---------- Plex ----------
+// Someone just finished watching this week's movie (Plex told us): ask them to rate it while it's fresh.
+// Once per person per movie, and only while an on-time rating is still possible.
+export function watched(state, ctx, roundId, uid) {
+  const r = findRound(state, roundId);
+  if (!r.filmId || r.done.scores || r.ratings[uid]) return;
+  notify(state, ctx, [uid], "finished", r.id, `How was ${title(ctx, r)}?`, "You just finished it. Tap to rate it while it’s fresh.", `rate/${r.id}`);
+}
+
 // Rounds whose movie should be looked up now. The caller asks Seerr (requesting it if needed), then calls applyPlex.
 export function plexDue(state, ctx) {
   const wait = ctx.s.plex.checkEveryHours * HOUR;
