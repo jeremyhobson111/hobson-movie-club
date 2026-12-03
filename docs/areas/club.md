@@ -29,7 +29,7 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 - This repo is public: no family names, survey answers or messages in code, docs, tests or commits.
 
 ## To go live (each step needs the owner's OK)
-1. Publish practice so it can be tried on a phone: add `club.html` to `pages.yml` (CI change), then merge. Off this computer or home network, the page asks for an admin sign-in.
+1. Done 2026-12-03: `club.html` is published. Practice is admin-only off the home network; the admin page's Club tab links to it and starts the live club.
 2. Database and a `club` function running these rules, with an hourly or more frequent timer; the browser only gets `viewFor`. Storage design: `docs/areas/club-storage.md` (waiting for the owner's OK). Real notifications reuse `send-push`.
 3. Real movie list: `supabase/functions/club-films` (DEC-018), filled in hourly. Then tune "fame" and the category minimums.
 4. Seerr: allow requests (changes DEC-011), and check what the API key may do.

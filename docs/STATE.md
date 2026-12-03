@@ -23,7 +23,7 @@
 
 ## Next steps
 1. Movie list job is live and filling in hourly (DEC-018); full in about 3 days (started 2026-12-03). Check it, then tune fame and category minimums.
-2. Owner: start the club at `club.html?live` once the list is ready, then make the live club the home page (needs OK).
+2. Owner: start the club from the admin page's Club tab once the list is ready, then make the live club the home page (needs OK).
 3. Owner: try one real invite; request KLIPY production access before launch.
 4. Later: members re-pick their top 3; optional tidy-up of the `pg_net` linter warning.
 

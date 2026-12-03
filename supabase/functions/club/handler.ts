@@ -9,10 +9,13 @@
 //   search { q }              -> { films } for the Golden Ticket and favorites
 //   setup { memberIds }       admins only, once: start the club with these members
 //   addMember { userId }      admins only: someone joins (they get the season's last turn)
+//   status                    admins only: started?, members, movie count, and movies per category
 import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, wantsPush, ClubError } from "../../../js/club/engine.js";
 import { viewFor } from "../../../js/club/view.js";
 import { SETTINGS } from "../../../js/club/settings.js";
 import { localParts } from "../../../js/club/time.js";
+import { CATEGORIES, PEOPLE } from "../../../js/club/categories.js";
+import { filmsFor } from "../../../js/club/draw.js";
 import { seerrFrom, requestMovie } from "../_shared/seerr.ts";
 
 const ALLOWED_ORIGINS = [
@@ -208,6 +211,27 @@ export function makeHandler(deps: Deps) {
         const list = Object.values(await loadFilms()).filter((f: any) => f.title.toLowerCase().includes(typed))
           .sort((a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame).slice(0, 8);
         return reply({ films: list });
+      }
+
+      // For the admin page's Club tab: is the club running, and does the movie list have enough for every category?
+      if (op === "status") {
+        if (!(await isAdmin(uid))) return reply({ error: "Admins only." }, 403);
+        const ctx = ctxFor(await loadFilms());
+        const found = await load();
+        const blank = newClub();
+        const d = SETTINGS.draw;
+        const categories = CATEGORIES.filter((c: any) => !c.small).map((c: any) => {
+          if (c.field) {
+            const ready = PEOPLE[c.id].filter((person: string) => filmsFor(blank, "", { cat: c.id, person }, ctx).length >= d.minPersonFilms).length;
+            return { label: `${c.label}s`, icon: c.icon, count: ready, needed: 2, unit: "people" };
+          }
+          return { label: c.label, icon: c.icon, count: filmsFor(blank, "", { cat: c.id }, ctx).length, needed: d.minFilms, unit: "movies" };
+        });
+        return reply({
+          started: Boolean(found), films: Object.keys(ctx.films).length, categories,
+          members: found ? Object.values(found.state.members).filter((m: any) => m.active).map((m: any) => m.id) : [],
+          season: found ? found.state.seasons.at(-1)?.number ?? null : null,
+        });
       }
 
       if (op === "setup" || op === "addMember") {

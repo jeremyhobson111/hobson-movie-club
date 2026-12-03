@@ -146,6 +146,12 @@ check("a member can't add people", (await call({ op: "addMember", userId: STRANG
 r = await call({ op: "search", q: "back to" }, ids[1]);
 check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
 
+// ---------- the admin page's Club tab ----------
+check("only admins can see the club's status", (await call({ op: "status" }, ids[1])).status === 403);
+r = await call({ op: "status" }, ADMIN);
+check("status says it's running, how many movies, and movies per category", r.body.started === true && r.body.films === filmRows.length
+  && r.body.categories.length > 20 && r.body.categories.every((c) => typeof c.count === "number" && c.needed > 0) && r.body.members.includes(STRANGER));
+
 check("unknown requests are refused", (await call({ op: "explode" }, ids[1])).status === 400);
 
 console.log(results.join("\n"));
