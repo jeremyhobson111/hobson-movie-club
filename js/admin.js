@@ -6,6 +6,7 @@ import { QUESTIONS } from "./questions.js";
 import { liveRows, summarize, describe } from "./results.js";
 import { cleanPlexName, cleanPlexId, memberRows, activityRows, plexErrorMessage } from "./members.js";
 import { notificationsView } from "./admin-notify.js";
+import { clubView } from "./admin-club.js";
 import { MOCK_ROWS, MOCK_MEMBERS, MOCK_PLEX, MOCK_EVENTS, MOCK_SUBS } from "./admin-mock.js";
 
 const app = document.getElementById("app");
@@ -57,6 +58,15 @@ function realStore(session) {
       session = r.session;
       return r.data;
     },
+    // The live club (the function checks we are an admin).
+    async club(body) {
+      const r = await api.callFunction(session, "club", { method: "POST", body });
+      session = r.session;
+      return r.data;
+    },
+    clubStatus() { return this.club({ op: "status" }); },
+    clubSetup(memberIds) { return this.club({ op: "setup", memberIds }); },
+    clubAdd(userId) { return this.club({ op: "addMember", userId }); },
     removePlex: (id) => call(`plex_accounts?id=eq.${id}`, { method: "DELETE" }),
     renameMember: (user_id, display_name) => call(`members?user_id=eq.${user_id}`, { method: "PATCH", body: { display_name } }),
   };
@@ -64,7 +74,10 @@ function realStore(session) {
 
 // Behaves like the real database: the page gets its own copy of the data and updates it itself.
 function mockStore() {
-  const db = { members: structuredClone(MOCK_MEMBERS), plex: structuredClone(MOCK_PLEX), survey: MOCK_ROWS, events: MOCK_EVENTS, subs: structuredClone(MOCK_SUBS), log: [] };
+  const db = { members: structuredClone(MOCK_MEMBERS), plex: structuredClone(MOCK_PLEX), survey: MOCK_ROWS, events: MOCK_EVENTS, subs: structuredClone(MOCK_SUBS), log: [],
+    club: { started: false, films: 640, members: [], season: null, categories: [
+      { label: "Action", icon: "💥", count: 180, needed: 15, unit: "movies" }, { label: "Western", icon: "🤠", count: 9, needed: 15, unit: "movies" },
+      { label: "Actors", icon: "🌟", count: 14, needed: 2, unit: "people" }, { label: "Hidden Gem", icon: "💎", count: 3, needed: 15, unit: "movies" }] } };
   let nextId = 100;
   return {
     load: async () => ({ members: structuredClone(db.members), plex: structuredClone(db.plex), survey: db.survey }),
@@ -92,6 +105,10 @@ function mockStore() {
       return { ...row };
     },
     async invite(email) { return { ok: true, email: email.trim().toLowerCase() }; },
+    // Pretend club: not started, with a half-full movie list.
+    clubStatus: async () => structuredClone(db.club),
+    async clubSetup(ids) { Object.assign(db.club, { started: true, members: ids, season: 1 }); },
+    async clubAdd(id) { db.club.members.push(id); },
     async removePlex(id) { db.plex = db.plex.filter((p) => p.id !== id); },
     async renameMember(user_id, name) { db.members.find((m) => m.user_id === user_id).display_name = name; },
   };
@@ -261,9 +278,10 @@ function showAdmin(store, data) {
     members: () => membersView(store, data),
     activity: () => activityView(store, data),
     notifications: () => notificationsView(store, data),
+    club: () => clubView(store, data),
   };
   const draw = () => {
-    tabs.replaceChildren(tabRow([["results", "Survey results"], ["members", "Members & Plex"], ["activity", "Plex activity"], ["notifications", "Notifications"]], section, (k) => { section = k; draw(); }));
+    tabs.replaceChildren(tabRow([["results", "Survey results"], ["members", "Members & Plex"], ["activity", "Plex activity"], ["notifications", "Notifications"], ["club", "Club"]], section, (k) => { section = k; draw(); }));
     body.replaceChildren(views[section]());
   };
   draw();

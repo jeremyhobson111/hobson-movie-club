@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Practice version of the weekly club (`club.html`, not published): A/B picking, ratings, mystery-review voting, points, raffle, stats, standings, profile, help and messages.
 - Survey page: invite-only email login (link or 6-digit code) and the 19-question family survey, saved per person.
 - Site restyled to a navy and gold theme inspired by spotle.movie.
 - Site renamed to Hobson Movie Club.

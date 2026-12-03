@@ -1,0 +1,158 @@
+// Checks the live club server without deploying it. Run from the repo root:
+//   node --experimental-strip-types --no-warnings tests/club-server.check.mjs
+// It runs the real supabase/functions/club/handler.ts with a pretend database, Seerr, login and push sender.
+// Everyone here is made up.
+import assert from "node:assert/strict";
+import { makeHandler } from "../supabase/functions/club/handler.ts";
+import { FILMS } from "../js/club/sample-films.js";
+import { moment } from "../js/club/time.js";
+
+const ADMIN = "00000000-0000-4000-8000-000000000001";
+const ids = [ADMIN, ...[2, 3, 4, 5].map((n) => `00000000-0000-4000-8000-00000000000${n}`)];
+const STRANGER = "00000000-0000-4000-8000-000000000009";
+const env = { SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "service", SUPABASE_ANON_KEY: "anon", SEERR_URL: "https://seerr.test", SEERR_API_KEY: "k" };
+
+// ---------- the pretend world ----------
+let tmdb = 1000;
+const filmRows = Object.values(FILMS).map((f) => ({ data: { ...f, tmdbId: tmdb++ } }));
+const db = {
+  state: null, saves: 0, conflictOnce: false,
+  members: ids.map((id, i) => ({ user_id: id, display_name: `Person ${i + 1}`, email: `p${i + 1}@example.com` })),
+  admins: [{ user_id: ADMIN }], log: [], subs: ids.map((id, i) => ({ id: i + 1, user_id: id, endpoint: `https://push.test/${i}`, p256dh: "x", auth: "y" })),
+};
+const seerr = { requested: [], available: new Set() };
+const pushed = [];
+let now = moment("2026-12-07", "09:00", "America/Los_Angeles");
+let n = 7;
+const rng = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+async function fakeFetch(url, opts = {}) {
+  const u = new URL(url);
+  const method = opts.method ?? "GET";
+  if (u.host === "db.test" && u.pathname === "/auth/v1/user") {
+    const token = (opts.headers?.Authorization ?? "").replace("Bearer ", "");
+    return token.startsWith("good-") ? json({ id: token.slice(5) }) : json({ msg: "bad" }, 401);
+  }
+  if (u.host === "seerr.test") {
+    const id = Number(u.pathname.split("/").pop());
+    if (u.pathname === "/api/v1/request") { seerr.requested.push(JSON.parse(opts.body).mediaId); return json({ status: 2 }, 201); }
+    if (seerr.available.has(id)) return json({ mediaInfo: { status: 5 } });
+    return json(seerr.requested.includes(id) ? { mediaInfo: { status: 2 } } : {});
+  }
+  assert.equal(opts.headers?.apikey, "service", "the database is only used with the server key");
+  const table = u.pathname.replace("/rest/v1/", "");
+  const q = u.searchParams;
+  if (table === "club_state") {
+    if (method === "GET") return json(db.state ? [db.state] : []);
+    if (method === "POST") { if (db.state) return json({}, 409); db.state = JSON.parse(opts.body); return new Response(null, { status: 201 }); }
+    if (method === "PATCH") {
+      const v = Number(q.get("version").replace("eq.", ""));
+      if (db.conflictOnce) { db.conflictOnce = false; db.state = { ...db.state, version: db.state.version + 1 }; return json([]); }
+      if (!db.state || db.state.version !== v) return json([]);
+      db.state = { ...db.state, ...JSON.parse(opts.body) }; db.saves += 1;
+      return json([db.state]);
+    }
+  }
+  if (table === "club_films") { const from = Number(q.get("offset")); return json(filmRows.slice(from, from + Number(q.get("limit")))); }
+  if (table === "members") { const want = q.get("user_id").slice(4, -1).split(","); return json(db.members.filter((m) => want.includes(m.user_id))); }
+  if (table === "admins") { const one = q.get("user_id"); return json(one ? db.admins.filter((a) => `eq.${a.user_id}` === one) : db.admins); }
+  if (table === "notification_log") {
+    if (method === "PATCH") return json([]);
+    const row = JSON.parse(opts.body);
+    if (db.log.some((l) => l.user_id === row.user_id && l.kind === row.kind && l.dedupe_key === row.dedupe_key)) return json({}, 409);
+    db.log.push({ ...row, id: db.log.length + 1 });
+    return json([db.log.at(-1)], 201);
+  }
+  if (table === "push_subscriptions") return json(db.subs.filter((s) => `eq.${s.user_id}` === q.get("user_id")));
+  throw new Error(`unexpected call ${method} ${url}`);
+}
+
+const handler = makeHandler({ env: (k) => env[k], fetch: fakeFetch, send: async (sub, payload) => { pushed.push({ sub: sub.endpoint, ...JSON.parse(payload) }); }, now: () => now, rng });
+const call = async (body, who) => {
+  const res = await handler(new Request("https://x/functions/v1/club", { method: "POST", headers: who ? { authorization: `Bearer good-${who}` } : {}, body: JSON.stringify(body) }));
+  return { status: res.status, body: await res.json() };
+};
+const results = [];
+const check = (name, ok) => results.push(`${ok ? "PASS" : "FAIL"}  ${name}`);
+
+// ---------- before the club exists ----------
+let r = await call({ op: "tick" });
+check("the timer works with no login, and does nothing before the club starts", r.status === 200 && db.state === null);
+check("looking without a login is refused", (await call({ op: "view" })).status === 401);
+r = await handler(new Request("https://x", { method: "POST", headers: { authorization: "Bearer forged" }, body: '{"op":"view"}' }));
+check("a forged login is refused", r.status === 401);
+r = await call({ op: "view" }, ids[1]);
+check("before setup, members are told it hasn't started", r.body.started === false && r.body.admin === false);
+check("only an admin can start the club", (await call({ op: "setup", memberIds: ids }, ids[1])).status === 403);
+check("starting needs real members", (await call({ op: "setup", memberIds: [STRANGER] }, ADMIN)).status === 400);
+
+// ---------- starting ----------
+r = await call({ op: "setup", memberIds: ids }, ADMIN);
+const state = () => db.state.data;
+const picker = () => state().rounds.at(-1).pickerId;
+check("the admin starts the club and gets their view back", r.status === 200 && r.body.view && Object.keys(state().members).length === 5);
+check("the admin is an admin in the club, others aren't", state().members[ADMIN].isAdmin && !state().members[ids[1]].isAdmin);
+check("the first picker's phone is told it's their turn", pushed.some((p) => p.sub === `https://push.test/${ids.indexOf(picker())}` && /your turn/i.test(p.title)));
+check("starting twice is refused", (await call({ op: "setup", memberIds: ids }, ADMIN)).status === 409);
+check("someone not in the club sees nothing of it", JSON.stringify((await call({ op: "view" }, STRANGER)).body) === '{"started":true,"member":false}');
+
+// ---------- secrets stay secret ----------
+const other = ids.find((id) => id !== picker());
+const theirs = (await call({ op: "view" }, other)).body.view;
+const mine = (await call({ op: "view" }, picker())).body.view;
+check("only the picker gets the draw", mine.rounds.at(-1).draw && theirs.rounds.at(-1).draw === undefined);
+check("rating before a movie is picked is a friendly error", (await call({ op: "act", name: "rate", args: { roundId: state().rounds[0].id, stars: 4 } }, other)).status === 400);
+
+// ---------- picking requests the movie on Seerr straight away ----------
+const p = picker();
+for (let pair = 0; pair < 5; pair++) await call({ op: "act", name: "choose", args: { pair, side: 0 } }, p);
+await call({ op: "act", name: "revealMovies" }, p);
+pushed.length = 0;
+r = await call({ op: "act", name: "pick", args: { index: 0 } }, p);
+const round = state().rounds[0];
+const film = filmRows.find((f) => f.data.id === round.filmId).data;
+check("picking asks Seerr for that exact movie at once", seerr.requested.includes(film.tmdbId) && round.plex.status === "requested");
+check("everyone's phone hears what was picked, once each", ids.every((id, i) => pushed.filter((x) => x.sub === `https://push.test/${i}` && /^This week/.test(x.title)).length === 1));
+check("the push opens the live club", pushed.every((x) => x.url.startsWith("club.html?live#/")));
+
+// ---------- two people saving at once ----------
+db.conflictOnce = true;
+const saves = db.saves;
+r = await call({ op: "act", name: "rate", args: { roundId: round.id, stars: 3.5, text: "Pretty fun" } }, other);
+check("if someone else saved in between, it retries and nothing is lost", r.status === 200 && db.saves === saves + 1 && state().ratings === undefined && state().rounds[0].ratings[other].stars === 3.5);
+
+// ---------- the timer moves the week along ----------
+const versionBefore = db.state.version;
+await call({ op: "tick" });
+check("a timer call with nothing due saves nothing", db.state.version === versionBefore);
+seerr.available.add(film.tmdbId);
+now = round.times.scores + 60e3;
+pushed.length = 0;
+await call({ op: "tick" });
+check("by Sunday night the score is out", Boolean(state().rounds[0].done.scores));
+check("Plex is checked again and the movie is marked as there", state().rounds[0].plex.status === "available");
+const logged = db.log.length;
+await call({ op: "tick" });
+check("running the timer twice sends nothing twice", db.log.length === logged);
+
+// ---------- joining later ----------
+db.members.push({ user_id: STRANGER, display_name: "", email: "late@example.com" });
+r = await call({ op: "addMember", userId: STRANGER }, ADMIN);
+check("an admin can add someone, named from their email if they have no name", r.status === 200 && state().members[STRANGER].name === "late");
+check("a member can't add people", (await call({ op: "addMember", userId: STRANGER }, ids[1])).status === 403);
+
+// ---------- search ----------
+r = await call({ op: "search", q: "back to" }, ids[1]);
+check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
+
+// ---------- the admin page's Club tab ----------
+check("only admins can see the club's status", (await call({ op: "status" }, ids[1])).status === 403);
+r = await call({ op: "status" }, ADMIN);
+check("status says it's running, how many movies, and movies per category", r.body.started === true && r.body.films === filmRows.length
+  && r.body.categories.length > 20 && r.body.categories.every((c) => typeof c.count === "number" && c.needed > 0) && r.body.members.includes(STRANGER));
+
+check("unknown requests are refused", (await call({ op: "explode" }, ids[1])).status === 400);
+
+console.log(results.join("\n"));
+assert.ok(!results.some((l) => l.startsWith("FAIL")), "some checks failed");
