@@ -48,6 +48,8 @@ export const withCrown = (v, id) => `${nameOf(v, id)}${v.members[id]?.crown ? " 
 
 export function avatar(v, id) {
   const name = v.members[id]?.name ?? "?";
+  const photo = v.avatars?.[id];
+  if (photo) return h("img", { className: "avatar photo", src: photo, alt: "" });
   const hue = [...name].reduce((sum, c) => sum + c.charCodeAt(0) * 37, 0) % 360;
   return h("span", { className: "avatar", style: `--hue:${hue}`, ariaHidden: "true", textContent: name[0].toUpperCase() });
 }

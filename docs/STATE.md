@@ -13,6 +13,7 @@
 - Admin "Invite a member" box (Members & Plex tab) and `invite` function (DEC-014): sends the invite and confirms the account at once. Function deployed (v2), merged in #41.
 - CI runs every project test, including the invite checks (#42).
 - GIF search through KLIPY on `feat/club-app` (DEC-016), key in, no content filter. Half-star ratings in practice.
+- Finished-watching prompt, badges, taste twins, poster wall, Wrapped specials, profile pictures (DEC-020, DEC-021).
 - Admin People tab (DEC-019): Seerr Plex suggestions, Link to… on activity, admin in the club look.
 - Live club back end is online (DEC-017): tables, 5-minute timer and `club` function, checked live 2026-12-03. Not started yet.
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).

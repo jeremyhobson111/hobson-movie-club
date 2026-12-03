@@ -9,6 +9,8 @@
 //   search { q }              -> { films } for the Golden Ticket and favorites
 //   setup { memberIds }       admins only, once: start the club with these members
 //   addMember { userId }      admins only: someone joins (they get the season's last turn)
+//   avatars                   -> { avatars: { memberId: picture } } for members of the club
+//   setAvatar { image }       save (or with null, remove) your own profile picture
 //   status                    admins only: started?, members, movie count, and movies per category
 import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, watched, wantsPush, ClubError } from "../../../js/club/engine.js";
 import { viewFor } from "../../../js/club/view.js";
@@ -230,6 +232,27 @@ export function makeHandler(deps: Deps) {
         const list = Object.values(await loadFilms()).filter((f: any) => f.title.toLowerCase().includes(typed))
           .sort((a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame).slice(0, 8);
         return reply({ films: list });
+      }
+
+      // Profile pictures live in their own table, only ever sent to people in the club.
+      if (op === "avatars" || op === "setAvatar") {
+        const found = await load();
+        if (!found?.state.members[uid]?.active) return reply({ error: "You’re not a member of the club." }, 403);
+        if (op === "avatars") {
+          const res = await db("club_avatars?select=member_id,image");
+          if (!res.ok) throw new Error("Couldn't load the pictures.");
+          return reply({ avatars: Object.fromEntries((await res.json()).map((r: any) => [r.member_id, r.image])) });
+        }
+        const image = input?.image ?? null;
+        // Only a small JPEG (the app shrinks it first), so nothing else can be smuggled onto the page.
+        if (image !== null && !(typeof image === "string" && image.length <= 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image))) {
+          return reply({ error: "That picture can’t be used. Try a different one." }, 400);
+        }
+        const res = image === null
+          ? await db(`club_avatars?member_id=eq.${uid}`, { method: "DELETE" })
+          : await db("club_avatars?on_conflict=member_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ member_id: uid, image, updated_at: new Date(deps.now()).toISOString() }) });
+        if (!res.ok) throw new Error("Couldn't save the picture.");
+        return reply({ ok: true });
       }
 
       // For the admin page's Club tab: is the club running, and does the movie list have enough for every category?

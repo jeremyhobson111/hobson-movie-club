@@ -283,3 +283,27 @@ input[type=range] { width: 100%; height: 48px; accent-color: var(--gold); }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
 .wall a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; }
 .wall .poster { width: 100%; }
+
+/* ---------- profile pictures ---------- */
+img.avatar { object-fit: cover; padding: 0; }
+.photo-row { display: flex; align-items: center; gap: 16px; }
+.photo-row .avatar { width: 96px; height: 96px; font-size: 2.4rem; }
+.photo-row .stack { flex: 1; margin: 0; }
+
+/* ---------- Wrapped ---------- */
+.wrap-banner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; margin: 0 0 12px; border-radius: 14px; text-decoration: none; text-align: center; color: #2b210a; background: linear-gradient(110deg, #c79a3a 20%, #ffeeb5 45%, #c79a3a 70%) 0 0 / 250% 100%; animation: shine 2.6s linear infinite; font: 600 1.05rem system-ui, sans-serif; }
+.wrapped .dots { display: flex; gap: 4px; margin: 8px 0 12px; }
+.wrapped .dots span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.wrapped .dots span.on { background: var(--gold); }
+.slide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: min(62vh, 520px); padding: 28px 18px; margin-bottom: 14px; border-radius: 18px; text-align: center; color: #fff; animation: slide-in .45s ease both; }
+.slide.tone-0 { background: linear-gradient(160deg, #1d2f6f, #0b1226); }
+.slide.tone-1 { background: linear-gradient(160deg, #6b1f3a, #16091a); }
+.slide.tone-2 { background: linear-gradient(160deg, #1f5a4c, #081a18); }
+.slide.tone-3 { background: linear-gradient(160deg, #6a4a12, #1a1206); }
+.slide-icon { font-size: 4.5rem; line-height: 1; }
+.slide-label { font: 600 1rem/1.3 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #ffe9b0; }
+.slide-big { font: italic 700 2.2rem/1.15 Georgia, serif; text-wrap: balance; overflow-wrap: anywhere; }
+.slide-faces { display: flex; gap: 8px; }
+.slide-faces .avatar { width: 84px; height: 84px; font-size: 2rem; border: 3px solid #ffe9b0; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .slide, .wrap-banner { animation: none; } }

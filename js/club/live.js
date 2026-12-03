@@ -14,17 +14,24 @@ export async function makeLive(session) {
   const first = await call({ op: "view" });
   if (!first.view) return { ...first, session, call };
   v = first.view;
+  // Profile pictures are fetched on their own (they rarely change and would bloat every view).
+  let avatars = {};
+  const loadAvatars = async () => { avatars = (await call({ op: "avatars" })).avatars ?? {}; };
+  await loadAvatars().catch(() => {});
 
   const client = {
     practice: false,
-    view: () => v,
+    view: () => ({ ...v, avatars }),
+    async setAvatar(image) { await call({ op: "setAvatar", image }); await loadAvatars(); },
     // The server sends phone notifications itself, so there's nothing for the page to deliver.
     async act(name, args) { v = (await call({ op: "act", name, args })).view; return []; },
     async searchFilms(q) { return (await call({ op: "search", q })).films; },
     // Picks up what others did (new reviews, the score coming out). Returns true if anything changed.
     async refresh() {
       const next = (await call({ op: "view" })).view;
-      const changed = JSON.stringify(next) !== JSON.stringify(v);
+      const before = JSON.stringify(avatars);
+      await loadAvatars().catch(() => {});
+      const changed = JSON.stringify(next) !== JSON.stringify(v) || JSON.stringify(avatars) !== before;
       v = next;
       return changed;
     },

@@ -17,7 +17,7 @@ let tmdb = 1000;
 const filmRows = Object.values(FILMS).map((f) => ({ data: { ...f, tmdbId: tmdb++ } }));
 const db = {
   state: null, saves: 0, conflictOnce: false,
-  plexEvents: [], plexAccounts: [],
+  plexEvents: [], plexAccounts: [], avatars: new Map(),
   members: ids.map((id, i) => ({ user_id: id, display_name: `Person ${i + 1}`, email: `p${i + 1}@example.com` })),
   admins: [{ user_id: ADMIN }], log: [], subs: ids.map((id, i) => ({ id: i + 1, user_id: id, endpoint: `https://push.test/${i}`, p256dh: "x", auth: "y" })),
 };
@@ -64,6 +64,11 @@ async function fakeFetch(url, opts = {}) {
     if (db.log.some((l) => l.user_id === row.user_id && l.kind === row.kind && l.dedupe_key === row.dedupe_key)) return json({}, 409);
     db.log.push({ ...row, id: db.log.length + 1 });
     return json([db.log.at(-1)], 201);
+  }
+  if (table === "club_avatars") {
+    if (method === "GET") return json([...db.avatars].map(([member_id, image]) => ({ member_id, image })));
+    if (method === "DELETE") { db.avatars.delete(q.get("member_id").slice(3)); return new Response(null, { status: 204 }); }
+    const row = JSON.parse(opts.body); db.avatars.set(row.member_id, row.image); return new Response(null, { status: 201 });
   }
   if (table === "plex_events") return json(db.plexEvents.filter((e) => `eq.${e.tmdb_id}` === q.get("tmdb_id")));
   if (table === "plex_accounts") return json(db.plexAccounts);
@@ -153,6 +158,17 @@ r = await call({ op: "addMember", userId: STRANGER }, ADMIN);
 check("an admin can add someone, named from their email if they have no name", r.status === 200 && state().members[STRANGER].name === "late");
 check("a member can't add people", (await call({ op: "addMember", userId: STRANGER }, ids[1])).status === 403);
 
+// ---------- profile pictures ----------
+const pic = "data:image/jpeg;base64,/9j/4AAQ";
+check("a member saves their own picture and club members can see it", (await call({ op: "setAvatar", image: pic }, ids[1])).status === 200 && (await call({ op: "avatars" }, ids[2])).body.avatars[ids[1]] === pic);
+check("only small JPEGs are accepted", (await call({ op: "setAvatar", image: "https://evil.example/x.jpg" }, ids[1])).status === 400
+  && (await call({ op: "setAvatar", image: "data:image/svg+xml;base64,AAAA" }, ids[1])).status === 400
+  && (await call({ op: "setAvatar", image: "data:image/jpeg;base64," + "A".repeat(70000) }, ids[1])).status === 400);
+db.members.push({ user_id: "00000000-0000-4000-8000-0000000000aa", display_name: "Out", email: "o@example.com" });
+check("someone outside the club gets no pictures", (await call({ op: "avatars" }, "00000000-0000-4000-8000-0000000000aa")).status === 403);
+await call({ op: "setAvatar", image: null }, ids[1]);
+check("removing a picture removes it", !(await call({ op: "avatars" }, ids[2])).body.avatars[ids[1]]);
+
 // ---------- search ----------
 r = await call({ op: "search", q: "back to" }, ids[1]);
 check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
@@ -171,7 +187,7 @@ const { readdirSync, readFileSync } = await import("node:fs");
 const dir = new URL("../supabase/migrations/", import.meta.url);
 const grants = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n").match(/^grant [^;]*to service_role;/gim) ?? [];
 const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && g.split(/[\s,;]+/).includes(`public.${t}`));
-for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films", "plex_events", "plex_accounts"]) {
+for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films", "plex_events", "plex_accounts", "club_avatars"]) {
   check(`the server may read ${t}`, readable(t));
 }
 

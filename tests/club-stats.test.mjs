@@ -1,8 +1,8 @@
-// Recap, taste twins, badges and awards.
+// Wrapped, taste twins and badges.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SETTINGS } from "../js/club/settings.js";
-import { recap, tasteTwins, badges, awards } from "../js/club/stats.js";
+import { wraps, tasteTwins, badges } from "../js/club/stats.js";
 
 const rating = (stars, at, guess = null) => ({ stars, guess, text: "x", gif: null, at, late: false, entry: String(at) });
 const round = (n, ratings, votes = {}, done = { scores: 1, reveal: 1 }) => ({ id: `2026-01-0${n}`, season: 1, pickerId: n % 2 ? "a" : "b", filmId: `f${n}`, done, ratings, votes, replies: {} });
@@ -17,12 +17,23 @@ const state = {
 };
 const ctx = { s: SETTINGS, year: 2027, films: { f1: { title: "One" }, f2: { title: "Two" }, f3: { title: "Three" } } };
 
-test("recap names the best, worst and toughest, from revealed weeks only", () => {
-  const r = recap(state, 1, ctx);
-  assert.deepEqual([r.best.title, r.worst.title, r.divisive.title], ["One", "Two", "One"]);
-  assert.equal(r.harshest.id, "c");
-  assert.deepEqual(r.reviewer.ids, ["a"]);
-  assert.equal(recap(state, 9, ctx), null);
+test("a season's Wrapped appears only when the season is over, from revealed weeks only", () => {
+  const open = { ...state, seasons: [{ number: 1, result: null }] };
+  assert.deepEqual(wraps(open, "a", { ...ctx, year: 2026 }), []);
+  const done = { ...state, seasons: [{ number: 1, result: { at: 5, crowned: ["a"] } }] };
+  const [w] = wraps(done, "a", { ...ctx, year: 2026 });
+  assert.deepEqual([w.key, w.best.title, w.worst.title, w.divisive.title, w.movies], ["season-1", "One", "Two", "One", 3]);
+  assert.equal(w.harshest.id, "c");
+  assert.deepEqual(w.reviewer.ids, ["a"]);
+  assert.deepEqual([w.mine.rated, w.mine.favorite.title, w.mine.twin.id], [3, "One", "b"]);
+});
+
+test("a year's Wrapped waits until the year is over AND its last week is revealed", () => {
+  const base = { ...state, seasons: [] };
+  assert.deepEqual(wraps(base, "a", ctx), []); // round 4 isn't revealed yet
+  const all = { ...base, rounds: base.rounds.slice(0, 3) };
+  assert.deepEqual(wraps(all, "a", { ...ctx, year: 2026 }), []); // still that year
+  assert.equal(wraps(all, "a", ctx)[0].key, "year-2026");
 });
 
 test("taste twins: closest and furthest, on at least three shared movies", () => {
@@ -37,9 +48,4 @@ test("badges count streaks, being first and wins", () => {
   assert.equal(got["On a roll"].have, 3);
   assert.equal(got["Early bird"].got, true);
   assert.equal(got["Crowd favorite"].got, true);
-});
-
-test("year awards: final once the year is over", () => {
-  const [y] = awards(state, ctx);
-  assert.deepEqual([y.year, y.final, y.best.title, y.razzie.title], [2026, true, "One", "Two"]);
 });

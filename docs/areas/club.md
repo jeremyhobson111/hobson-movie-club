@@ -11,7 +11,7 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 - Draw: 10 weighted categories as 5 A/B pairs, then 5 movies (saved, one swap), pick one. Chosen categories rest 4 rounds (for people, only the name rests). Score floor 70% critics or audience, except Critics vs Audience; this includes Family Favorite. No sequels except Family Favorite. No age limit. A movie never repeats.
 - Ratings: ½ to 5 stars in half steps (tap the left side of a star, or tap your star again, for a half).
 - Points: rate 1, closest guess 1 (ties share it; 3+ ratings), vote 1, win 3 (split between tied winners, rounded up: 2 each for two, 1 each for three or more; needs 2+ reviews with words or a GIF). On-time raters vote, never for themselves. Late ratings: no points, vote or raffle credit, and no effect on the score.
-- Extras (DEC-020): finished-watching rating prompt from Plex; `stats.js` has recap, taste twins, badges, year awards; poster wall at `#/wall`.
+- Extras (DEC-020): finished-watching rating prompt from Plex; `stats.js` has Wrapped (only once a season or year is over, DEC-021), taste twins, badges; profile pictures in `club_avatars`; poster wall at `#/wall`.
 - Season: one turn each, random order. Points are raffle tickets; rate 60% of the movies on time (8 of 13) to enter. Raffle winner: Golden Ticket (no expiry, no score floor, no repeats). Top points (ties share): crown. New members get the season's last turn.
 - Plex: missing movies are requested and checked hourly. The admin is told after 3 hours (at once if the request fails), then daily, 9am to 9pm, until ratings close. An admin button marks a movie as there. Members get no message when it arrives (owner's choice, 2026-12-03).
 

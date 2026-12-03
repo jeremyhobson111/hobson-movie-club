@@ -77,8 +77,11 @@ export function home({ v }) {
   const rated = new Set(current.ratedIds);
   const active = Object.values(v.members).filter((m) => m.active);
   const myTurn = v.upcoming.find((u) => u.id === v.me.id);
+  // A new Wrapped gets a spot at the top for two weeks.
+  const fresh = v.wraps.find((w) => v.now - w.readyAt < 14 * 24 * 3600e3);
   return [
     h2("This Week"),
+    fresh ? h("a", { className: "wrap-banner", href: `#/wrapped/${fresh.key}` }, h("b", { textContent: `✨ ${fresh.title} Wrapped is here` }), h("span", { textContent: "Tap to play" })) : null,
     nextStep(v),
     movieHero(v, current),
     previous ? lastWeekCard(v, previous) : null,

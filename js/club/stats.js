@@ -1,4 +1,4 @@
-// The fun numbers: season recap, taste twins, badges and year-end awards. Pure, and everything is worked out
+// The fun numbers: season and year "Wrapped", taste twins and badges. Pure, and everything is worked out
 // from what is already public (revealed weeks, or scores that are out), so nothing here can leak a secret.
 import { onTime, guessHit, voteResult } from "./scoring.js";
 
@@ -16,8 +16,8 @@ function films(rounds, ctx) {
 }
 const bestOf = (list, key, sign = 1) => [...list].sort((a, b) => sign * (b[key] - a[key]))[0] ?? null;
 
-export function recap(state, number, ctx) {
-  const rounds = revealed(state).filter((r) => r.season === number);
+// The group's highlights for a set of finished weeks.
+function highlights(rounds, ctx) {
   const rated = films(rounds, ctx);
   if (!rated.length) return null;
   const given = {};
@@ -30,16 +30,54 @@ export function recap(state, number, ctx) {
   }
   // Only people who rated at least 3 movies, so one grumpy night doesn't make someone "the harshest".
   const raters = Object.entries(given).filter(([, s]) => s.length >= 3).map(([id, s]) => ({ id, average: mean(s) }));
+  const picks = {};
+  for (const f of rated) (picks[f.pickerId] ??= []).push(f.average);
   const divisive = bestOf(rated, "spread");
   return {
+    movies: rounds.length,
     best: bestOf(rated, "average"),
     worst: rated.length > 1 ? bestOf(rated, "average", -1) : null,
     divisive: divisive.spread > 0 ? divisive : null,
+    picker: bestOf(Object.entries(picks).map(([id, a]) => ({ id, average: mean(a) })), "average"),
     generous: raters.length > 1 ? bestOf(raters, "average") : null,
     harshest: raters.length > 1 ? bestOf(raters, "average", -1) : null,
     guesser: top(Object.entries(guesses)),
     reviewer: top(Object.entries(wins)),
   };
+}
+
+// This person's own part of it.
+function personal(state, rounds, uid, ctx) {
+  const mine = rounds.filter((r) => onTime(r).includes(uid));
+  if (!mine.length) return null;
+  const favorite = [...mine].sort((a, b) => b.ratings[uid].stars - a.ratings[uid].stars)[0];
+  return {
+    rated: mine.length,
+    average: mean(mine.map((r) => r.ratings[uid].stars)),
+    favorite: { id: favorite.id, title: ctx.films[favorite.filmId]?.title, stars: favorite.ratings[uid].stars },
+    wins: rounds.filter((r) => voteResult(r).winners.includes(uid)).length,
+    twin: tasteTwins({ ...state, rounds }, uid).twin,
+  };
+}
+
+// The "Wrapped" specials this person can open, newest first. One appears only when its time is completely
+// over: a season once its raffle is drawn, a year once it has ended and its last week has been revealed.
+export function wraps(state, uid, ctx) {
+  const out = [];
+  const add = (key, title, rounds, readyAt, extra = {}) => {
+    const group = highlights(rounds, ctx);
+    if (group) out.push({ key, title, readyAt, ...group, mine: personal(state, rounds, uid, ctx), ...extra });
+  };
+  for (const s of state.seasons.filter((x) => x.result)) {
+    add(`season-${s.number}`, `Season ${s.number}`, revealed(state).filter((r) => r.season === s.number), s.result.at, { crowned: s.result.crowned });
+  }
+  const years = [...new Set(state.rounds.map((r) => r.id.slice(0, 4)))];
+  for (const year of years.filter((y) => Number(y) < ctx.year)) {
+    const all = state.rounds.filter((r) => r.id.startsWith(year) && r.filmId);
+    if (!all.length || all.some((r) => !r.done.reveal)) continue;
+    add(`year-${year}`, year, all, Math.max(...all.map((r) => r.done.reveal)));
+  }
+  return out.sort((a, b) => b.readyAt - a.readyAt);
 }
 
 // How closely each other member's ratings match this person's, on movies both rated on time (3 or more).
@@ -78,23 +116,4 @@ export function badges(state, uid, s) {
     badge("✍️", "Critic", "Win favorite review 5 times", wins, 5),
     badge("💬", "Chatterbox", "Reply to reviews 10 times", replies, 10),
   ];
-}
-
-// One set of awards per calendar year, newest first. A year is "final" once it's over.
-export function awards(state, ctx) {
-  const byYear = {};
-  for (const r of revealed(state)) (byYear[r.id.slice(0, 4)] ??= []).push(r);
-  return Object.entries(byYear).sort(([a], [b]) => b - a).map(([year, rounds]) => {
-    const rated = films(rounds, ctx);
-    if (rated.length < 2) return null;
-    const picks = {};
-    for (const f of rated) (picks[f.pickerId] ??= []).push(f.average);
-    const pickers = Object.entries(picks).map(([id, a]) => ({ id, average: mean(a) }));
-    const divisive = bestOf(rated, "spread");
-    return {
-      year: Number(year), final: Number(year) < ctx.year,
-      best: bestOf(rated, "average"), razzie: bestOf(rated, "average", -1),
-      divisive: divisive.spread > 0 ? divisive : null, picker: bestOf(pickers, "average"),
-    };
-  }).filter(Boolean);
 }
