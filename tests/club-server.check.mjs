@@ -159,7 +159,7 @@ check("unknown requests are refused", (await call({ op: "explode" }, ids[1])).st
 const { readdirSync, readFileSync } = await import("node:fs");
 const dir = new URL("../supabase/migrations/", import.meta.url);
 const grants = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n").match(/^grant [^;]*to service_role;/gim) ?? [];
-const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && new RegExp(`public\.${t}\b`).test(g));
+const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && g.split(/[\s,;]+/).includes(`public.${t}`));
 for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films"]) {
   check(`the server may read ${t}`, readable(t));
 }
