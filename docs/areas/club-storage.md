@@ -1,4 +1,4 @@
-# Club storage design (approved 2026-12-02, DEC-017)
+# Club storage design (approved and live 2026-12-02, DEC-017)
 
 How the live club keeps its data. Built: migration `20261202000000_club_storage.sql`, `supabase/functions/club/`, `js/club/live.js` (open `club.html?live`). One change from the proposal: the timer needs no password, because it can only make the club catch up to the real time.
 

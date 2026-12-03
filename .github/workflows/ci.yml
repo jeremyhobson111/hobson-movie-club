@@ -45,3 +45,5 @@ jobs:
 
       - name: Invite function checks
         run: node --experimental-strip-types --no-warnings tests/invite.check.mjs
+      - name: Live club server checks
+        run: node --experimental-strip-types --no-warnings tests/club-server.check.mjs
