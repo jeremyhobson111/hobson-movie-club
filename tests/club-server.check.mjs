@@ -154,5 +154,15 @@ check("status says it's running, how many movies, and movies per category", r.bo
 
 check("unknown requests are refused", (await call({ op: "explode" }, ids[1])).status === 400);
 
+// The pretend database allows everything, so check the real permissions are in the migrations: the server
+// role gets nothing unless a migration grants it.
+const { readdirSync, readFileSync } = await import("node:fs");
+const dir = new URL("../supabase/migrations/", import.meta.url);
+const grants = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n").match(/^grant [^;]*to service_role;/gim) ?? [];
+const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && g.split(/[\s,;]+/).includes(`public.${t}`));
+for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films"]) {
+  check(`the server may read ${t}`, readable(t));
+}
+
 console.log(results.join("\n"));
 assert.ok(!results.some((l) => l.startsWith("FAIL")), "some checks failed");
