@@ -1,5 +1,5 @@
 # Current state
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-06
 **Current focus:** The owner tries the practice version of the club (`docs/areas/club.md`) and gets family feedback. Then build the live version.
 
 ## Done (recent sessions)
@@ -15,6 +15,7 @@
 - GIF search through KLIPY on `feat/club-app` (DEC-016), key in, no content filter. Half-star ratings in practice.
 - Finished-watching prompt, badges, taste twins, poster wall, Wrapped specials, profile pictures (DEC-020, DEC-021).
 - Admin People tab (DEC-019): Seerr Plex suggestions, Link to… on activity, admin in the club look.
+- Launch rules (DEC-022): Sunday-night picking, watch-at-home age rule, survey favorites matched at start, club is the home page. Server and movie job updated 2026-12-06.
 - Live club back end is online (DEC-017): tables, 5-minute timer and `club` function, checked live 2026-12-03. Not started yet.
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
@@ -23,7 +24,7 @@
 - Not tried: real push on a phone, starting the real club, the admin invite box against the real Supabase.
 
 ## Next steps
-1. Movie list job is live and filling in hourly (DEC-018); full in about 3 days (started 2026-12-03). Check it, then tune fame and category minimums.
+1. Owner presses Start on the Club tab (planned 2026-12-06). Then check the first picker was notified. The movie list (2,332) is re-checking release dates, 35 an hour, for about 3 days.
 2. Owner: start the club from the admin page's Club tab once the list is ready, then make the live club the home page (needs OK).
 3. Owner: check the admin People tab suggests the right Plex accounts (first real Seerr list, DEC-019); try one real invite; request KLIPY production access before launch.
 4. Later: members re-pick their top 3; optional tidy-up of the `pg_net` linter warning.
