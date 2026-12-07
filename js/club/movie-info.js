@@ -1,4 +1,4 @@
-// Real posters, cast and trailers for practice movies, from our existing movie lookup (read-only).
+// Real posters, cast and trailers for club movies (practice and real), from our existing movie lookup (read-only).
 // It needs a signed-in person. Without one, or if a lookup fails, the app shows its own title cards instead.
 import { callFunction } from "../supabase.js";
 
@@ -14,12 +14,16 @@ export function makeInfo({ session, onReady, call = callFunction }) {
     return r.data;
   }
   async function lookUp(film) {
-    const { results } = await ask({ action: "search", q: film.title });
-    const match = results.find((m) => m.year === String(film.year));
-    if (!match) return;
-    const { movie } = await ask({ action: "movie", id: String(match.id) });
+    let id = film.tmdbId ? String(film.tmdbId) : null; // real club movies know their TMDB id; practice ones are found by title and year
+    if (!id) {
+      const { results } = await ask({ action: "search", q: film.title });
+      const match = results.find((m) => m.year === String(film.year));
+      if (!match) return;
+      id = String(match.id);
+    }
+    const { movie } = await ask({ action: "movie", id });
     known.set(film.id, movie);
-    film.poster = movie.poster;
+    film.poster ??= movie.poster;
     onReady();
   }
 
