@@ -64,12 +64,21 @@ export function toFilm(d: any, mdb: any, { bestPicture, collection }: { bestPict
   const audience = scores.audience ?? (scores.imdb ? Math.round(scores.imdb * 10) : null);
   if (scores.critic == null && audience == null) return null;
 
-  const us = (d.release_dates?.results ?? []).find((r: any) => r?.iso_3166_1 === "US");
+  // Release types: 4 = digital, 5 = physical. The first one that exists (US first) says when it could be watched at home.
+  const all = (d.release_dates?.results ?? []) as any[];
+  const homeDates = (list: any[]) => list.flatMap((c) => c?.release_dates ?? []).filter((x: any) => x?.type === 4 || x?.type === 5)
+    .map((x: any) => Date.parse(x?.release_date)).filter((n: number) => Number.isFinite(n));
+  const usHome = homeDates(all.filter((r) => r?.iso_3166_1 === "US"));
+  const anyHome = homeDates(all);
+  const home = (usHome.length ? usHome : anyHome).sort((a, b) => a - b)[0] ?? null;
+  const released = Date.parse(d.release_date);
+  const us = all.find((r: any) => r?.iso_3166_1 === "US");
   const certification = (us?.release_dates ?? []).map((r: any) => r?.certification).find((c: string) => c) ?? "";
   const story = String(d.overview ?? "").split(/(?<=[.!?])\s/)[0].slice(0, 160);
 
   return {
     id: String(id), tmdbId: id, title: String(d.title), year, runtime: d.runtime, certification, story,
+    released: Number.isFinite(released) ? released : null, home, dates: 1,
     genres, tags,
     directors: (d.credits?.crew ?? []).filter((c: any) => c?.job === "Director").map((c: any) => c.name).slice(0, 3),
     actors: (d.credits?.cast ?? []).slice(0, 8).map((c: any) => c.name),

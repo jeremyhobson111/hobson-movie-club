@@ -130,7 +130,12 @@ async function startLive() {
     main.replaceChildren(h2("Please sign in"), section(p("Sign in first, then come back here."), h("a", { className: "btn", href: "./", textContent: "Go to sign in" })));
     return;
   }
-  const live = await makeLive(session);
+  let live;
+  try { live = await makeLive(session); } catch (e) {
+    // An expired sign-in: start over at the front door rather than showing an error.
+    if (e.status === 401 || e.status === 403) { api.signOut(); location.replace("./"); return; }
+    throw e;
+  }
   if (!live.client) return notYet(live);
   app.client = live.client;
   app.info = () => null; // live movies already come with their posters

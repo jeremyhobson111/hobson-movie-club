@@ -3,7 +3,7 @@
 //
 // `state` is the whole club. ctx = { s: settings, now: ms, rng, films: { id: film }, year }.
 // Every function here CHANGES state, so callers hand in a copy and keep it only if nothing threw.
-import { drawPairs, drawOffers, drawOffer, pickOne, shuffle, usedFilms, filmsFor } from "./draw.js";
+import { drawPairs, drawOffers, drawOffer, pickOne, shuffle, usedFilms, filmsFor, watchable } from "./draw.js";
 import { roundTimes, mondayOf, addDays, moment, sayWhen, localParts, HOUR } from "./time.js";
 import { seasonTotals, voteResult, groupScore, contestEntries, canVote } from "./scoring.js";
 import { isKlipyUrl } from "./gifs.js";
@@ -242,6 +242,7 @@ export const ACTIONS = {
     const r = myTurn(state, uid);
     need(state.tickets[uid] > 0, "You don’t have a Golden Ticket.");
     need(ctx.films[filmId], "We couldn’t find that movie.");
+    need(watchable(ctx.films[filmId], ctx), "That movie is too new to watch at home yet.");
     need(!usedFilms(state).has(filmId), "The club has already had that movie. Pick something new!");
     state.tickets[uid] -= 1;
     setFilm(state, ctx, r, filmId, null, "ticket");

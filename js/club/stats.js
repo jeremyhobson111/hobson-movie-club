@@ -74,7 +74,7 @@ export function wraps(state, uid, ctx) {
   const years = [...new Set(state.rounds.map((r) => r.id.slice(0, 4)))];
   for (const year of years.filter((y) => Number(y) < ctx.year)) {
     const all = state.rounds.filter((r) => r.id.startsWith(year) && r.filmId);
-    if (!all.length || all.some((r) => !r.done.reveal)) continue;
+    if (all.length < ctx.s.wrappedMinMovies || all.some((r) => !r.done.reveal)) continue;
     add(`year-${year}`, year, all, Math.max(...all.map((r) => r.done.reveal)));
   }
   return out.sort((a, b) => b.readyAt - a.readyAt);

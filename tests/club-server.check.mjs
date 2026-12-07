@@ -17,7 +17,7 @@ let tmdb = 1000;
 const filmRows = Object.values(FILMS).map((f) => ({ data: { ...f, tmdbId: tmdb++ } }));
 const db = {
   state: null, saves: 0, conflictOnce: false,
-  plexEvents: [], plexAccounts: [], avatars: new Map(),
+  plexEvents: [], plexAccounts: [], avatars: new Map(), survey: [],
   members: ids.map((id, i) => ({ user_id: id, display_name: `Person ${i + 1}`, email: `p${i + 1}@example.com` })),
   admins: [{ user_id: ADMIN }], log: [], subs: ids.map((id, i) => ({ id: i + 1, user_id: id, endpoint: `https://push.test/${i}`, p256dh: "x", auth: "y" })),
 };
@@ -70,6 +70,7 @@ async function fakeFetch(url, opts = {}) {
     if (method === "DELETE") { db.avatars.delete(q.get("member_id").slice(3)); return new Response(null, { status: 204 }); }
     const row = JSON.parse(opts.body); db.avatars.set(row.member_id, row.image); return new Response(null, { status: 201 });
   }
+  if (table === "survey_responses") return json(db.survey);
   if (table === "plex_events") return json(db.plexEvents.filter((e) => `eq.${e.tmdb_id}` === q.get("tmdb_id")));
   if (table === "plex_accounts") return json(db.plexAccounts);
   if (table === "push_subscriptions") return json(db.subs.filter((s) => `eq.${s.user_id}` === q.get("user_id")));
@@ -95,6 +96,9 @@ check("before setup, members are told it hasn't started", r.body.started === fal
 check("only an admin can start the club", (await call({ op: "setup", memberIds: ids }, ids[1])).status === 403);
 check("starting needs real members", (await call({ op: "setup", memberIds: [STRANGER] }, ADMIN)).status === 400);
 
+// People typed their favorites in the survey (some not in the list); the club matches them when it starts.
+db.survey.push({ user_id: ids[1], answers: { 3: ["heat", "The Princess Bride (1987)", "Zzzz Unknown Film"] } });
+
 // ---------- starting ----------
 r = await call({ op: "setup", memberIds: ids }, ADMIN);
 const state = () => db.state.data;
@@ -104,6 +108,14 @@ check("the admin is an admin in the club, others aren't", state().members[ADMIN]
 check("the first picker's phone is told it's their turn", pushed.some((p) => p.sub === `https://push.test/${ids.indexOf(picker())}` && /your turn/i.test(p.title)));
 check("starting twice is refused", (await call({ op: "setup", memberIds: ids }, ADMIN)).status === 409);
 check("someone not in the club sees nothing of it", JSON.stringify((await call({ op: "view" }, STRANGER)).body) === '{"started":true,"member":false}');
+
+check("favorites typed in the survey are matched to movies at setup", state().members[ids[1]].favorites.length === 2
+  && state().members[ids[1]].favorites.includes(filmRows.find((r) => r.data.title === "Heat").data.id));
+check("only admins can re-run the matching, and it says what it couldn't find", (await call({ op: "matchFavorites" }, ids[2])).status === 403
+  && (await call({ op: "matchFavorites" }, ADMIN)).body.matched === 0);
+db.survey.push({ user_id: ids[2], answers: { 3: ["Goodfellas", "Not A Film"] } });
+r = await call({ op: "matchFavorites" }, ADMIN);
+check("matching later fills in newcomers and reports unmatched titles", r.body.matched === 1 && r.body.people === 1 && r.body.unmatched.some((u) => u.title === "Not A Film"));
 
 // ---------- secrets stay secret ----------
 const other = ids.find((id) => id !== picker());
@@ -187,7 +199,7 @@ const { readdirSync, readFileSync } = await import("node:fs");
 const dir = new URL("../supabase/migrations/", import.meta.url);
 const grants = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n").match(/^grant [^;]*to service_role;/gim) ?? [];
 const readable = (t) => grants.some((g) => /\bselect\b/i.test(g.split(/\bon\b/i)[0]) && g.split(/[\s,;]+/).includes(`public.${t}`));
-for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films", "plex_events", "plex_accounts", "club_avatars"]) {
+for (const t of ["admins", "members", "push_subscriptions", "notification_log", "club_state", "club_films", "plex_events", "plex_accounts", "club_avatars", "survey_responses"]) {
   check(`the server may read ${t}`, readable(t));
 }
 

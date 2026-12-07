@@ -15,7 +15,7 @@ const state = {
     round(4, { a: rating(1, 1), c: rating(5, 2) }, {}, {}), // not scored yet: must never count
   ],
 };
-const ctx = { s: SETTINGS, year: 2027, films: { f1: { title: "One" }, f2: { title: "Two" }, f3: { title: "Three" } } };
+const ctx = { s: { ...SETTINGS, wrappedMinMovies: 1 }, year: 2027, films: { f1: { title: "One" }, f2: { title: "Two" }, f3: { title: "Three" } } };
 
 test("a season's Wrapped appears only when the season is over, from revealed weeks only", () => {
   const open = { ...state, seasons: [{ number: 1, result: null }] };
@@ -26,6 +26,11 @@ test("a season's Wrapped appears only when the season is over, from revealed wee
   assert.equal(w.harshest.id, "c");
   assert.deepEqual(w.reviewer.ids, ["a"]);
   assert.deepEqual([w.mine.rated, w.mine.favorite.title, w.mine.twin.id], [3, "One", "b"]);
+});
+
+test("a year with too few movies gets no Wrapped (a part-year start)", () => {
+  const few = { ...state, seasons: [], rounds: state.rounds.slice(0, 3) };
+  assert.equal(wraps(few, "a", { ...ctx, s: SETTINGS }).length, 0);
 });
 
 test("a year's Wrapped waits until the year is over AND its last week is revealed", () => {

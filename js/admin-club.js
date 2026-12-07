@@ -35,13 +35,27 @@ function startCard(store, data, status, done) {
   const ready = status.films >= 50;
   if (!ready) go.disabled = true;
   return card(title("Start the club"),
-    hint(ready ? "Choose who’s in. You can add people later." : "The movie list needs at least 50 movies before the club can start."),
+    hint(ready ? "Choose who’s in. Their top 3 favorites are matched from the survey automatically. You can add people later." : "The movie list needs at least 50 movies before the club can start."),
     ...boxes, go, msg);
 }
 
-function runningCard(status) {
+function runningCard(status, store) {
+  const msg = h("div");
+  const match = h("button", { type: "button", className: "ghost small", textContent: "Match favorites from the survey" });
+  match.onclick = async () => {
+    match.disabled = true;
+    msg.replaceChildren(hint("Matching…"));
+    try {
+      const r = await store.clubMatchFavorites();
+      msg.replaceChildren(
+        hint(r.readable ? `Filled in ${r.matched} favorites for ${r.people} ${r.people === 1 ? "person" : "people"}.` : "The server can’t read the survey yet."),
+        ...(r.unmatched.length ? [hint("Not in the movie list (they can add these in Profile):"), h("ul", { className: "plain" }, r.unmatched.map((u) => h("li", { textContent: `${u.name}: ${u.title}` })))] : []));
+    } catch (e) { msg.replaceChildren(h("p", { className: "error", textContent: e.message })); }
+    match.disabled = false;
+  };
   return card(title(`The club is running · Season ${status.season}`),
     hint(`${status.members.length} ${status.members.length === 1 ? "member" : "members"}. Add more from the People tab; someone added mid-season gets that season’s last turn.`),
+    match, msg,
     h("a", { className: "btn", href: "club.html", textContent: "Open the club" }));
 }
 
@@ -53,7 +67,7 @@ export function clubView(store, data) {
   const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
   const draw = () => store.clubStatus().then((status) => {
     box.replaceChildren(
-      status.started ? runningCard(status) : startCard(store, data, status, draw),
+      status.started ? runningCard(status, store) : startCard(store, data, status, draw),
       filmsCard(status), practiceCard());
   }).catch((e) => box.replaceChildren(card(h("p", { className: "error", textContent: `Couldn’t load the club: ${e.message}` })), practiceCard()));
   draw();

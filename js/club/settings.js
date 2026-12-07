@@ -3,7 +3,7 @@
 export const SETTINGS = {
   timeZone: "America/Los_Angeles",
   schedule: {
-    open: [0, "09:00"], // picker's turn starts
+    open: [-1, "21:00"], // picker's turn starts: Sunday night, as soon as the last movie's ratings lock
     pickNudge: [0, "18:00"],
     autoPick: [1, "20:00"], // the app picks if the picker hasn't
     rateNudge: [5, "11:00"], // Saturday, so it doesn't land on top of Friday's reveal
@@ -12,6 +12,7 @@ export const SETTINGS = {
     voteNudge: [10, "18:00"], // Thursday of the next week
     reveal: [11, "18:00"], // Friday of the next week: names, votes and winner
   },
+  wrappedMinMovies: 20, // a year needs this many movies before it gets a Wrapped (so a part-year start doesn't)
   points: { rate: 1, guess: 1, vote: 1, win: 3 },
   guessMinRaters: 3, // the closest guess wins, but only when at least this many rated (otherwise your own rating decides it)
   minEntries: 2, // reviews needed before there is anything to vote on
@@ -25,6 +26,7 @@ export const SETTINGS = {
     restRounds: 4,
     scoreFloor: 70, // critics OR audience
     splitGap: 20, // "Critics vs Audience": how far apart the two scores must be
+    minAgeDays: 90, // a movie must have been out this long, and (if under 18 months old) on digital or disc, so it can be watched at home
     minFilms: 15, // a category needs this many movies left to be offered
     minPersonFilms: 6,
   },
