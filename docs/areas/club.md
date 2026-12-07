@@ -4,7 +4,7 @@
 Family one-pager (private until the owner shares it): https://claude.ai/artifact/3KpGfm2F3oxsHk7MVy7Sy8
 
 ## Try it
-`python -m http.server 8000`, then open http://localhost:8000/club.html. The purple bar opens the controls: skip ahead, switch people, Plex behaviour, jump to a turn or the raffle, Golden Ticket, start over. Local notifications: Profile > Notifications on this device (localhost or https only). Signing in at localhost:8000 first should add real posters, cast and trailers (not tried yet).
+`python -m http.server 8000`, then open http://localhost:8000/club.html?practice (plain `club.html` is the real club). The purple bar opens the controls: skip ahead, switch people, Plex behaviour, jump to a turn or the raffle, Golden Ticket, start over. Local notifications: Profile > Notifications on this device (localhost or https only). Signing in at localhost:8000 first should add real posters, cast and trailers (not tried yet).
 
 ## Rules (the numbers are all in `js/club/settings.js`)
 - Pick Monday 9am; the app picks Tuesday 8pm. Ratings lock and the score shows Sunday 9pm. Replies and reactions open then too, on the mystery reviews; the author's own replies show as "The reviewer". Voting runs to Friday 6pm, when names, votes and the winner are revealed, even if everyone voted early.

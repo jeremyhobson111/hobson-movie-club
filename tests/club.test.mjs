@@ -199,6 +199,26 @@ test("the closest guess wins (ties share it), but only once at least three peopl
   assert.equal(guessHit(c.r, "b", S), true);
 });
 
+test("starting late in the week (Sunday night) begins next Monday's round, with nothing firing at once", () => {
+  const c = club();
+  const state = newClub();
+  for (const id of ["a", "b", "c"]) addMember(state, { id, name: id.toUpperCase(), isAdmin: id === "a" });
+  const sunday = moment("2026-12-06", "20:30", TZ);
+  const ctx = { ...c.ctx, now: sunday };
+  startClub(state, ctx);
+  assert.equal(state.rounds[0].id, "2026-12-07");
+  tick(state, ctx);
+  assert.equal(state.rounds[0].filmId, null); // not auto-picked
+  assert.deepEqual(Object.keys(state.rounds[0].done), ["open"]);
+  // Monday morning and Tuesday afternoon starts keep that week.
+  for (const [day, week] of [["2026-12-07", "2026-12-07"], ["2026-12-08", "2026-12-07"], ["2026-12-09", "2026-12-14"]]) {
+    const s2 = newClub();
+    addMember(s2, { id: "a", name: "A", isAdmin: true }); addMember(s2, { id: "b", name: "B" });
+    startClub(s2, { ...c.ctx, now: moment(day, "08:00", TZ) });
+    assert.equal(s2.rounds[0].id, week, day);
+  }
+});
+
 test("bad input is refused", () => {
   const c = club();
   pickNow(c);

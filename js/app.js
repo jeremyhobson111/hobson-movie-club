@@ -7,6 +7,10 @@ import * as api from "./supabase.js";
 import { registerServiceWorker } from "./push.js";
 import { notificationsCard } from "./notifications.js";
 
+// A way into the movie club from the survey page (the first page everyone sees after signing in).
+const clubLink = () => h("div", { className: "card" }, h("p", { textContent: "The weekly movie club is here." }),
+  h("button", { type: "button", textContent: "Open the movie club", onclick: () => { location.href = "club.html"; } }));
+
 const app = document.getElementById("app");
 const signoutBtn = document.getElementById("signout");
 let session = null;
@@ -137,13 +141,13 @@ async function showSurvey() {
       save.disabled = false; save.textContent = "Try again";
     }
   };
-  show(h("h2", { textContent: "Hobson Movie Club survey" }), await notificationsCard(), form);
+  show(h("h2", { textContent: "Hobson Movie Club survey" }), clubLink(), await notificationsCard(), form);
 }
 
 function showThanks() {
   const again = h("button", { type: "button", textContent: "Review or change my answers" });
   again.onclick = showSurvey;
-  show(h("div", { className: "card" }, CLOSING.map((t) => h("p", { textContent: t }))), again);
+  show(clubLink(), h("div", { className: "card" }, CLOSING.map((t) => h("p", { textContent: t }))), again);
 }
 
 // ---------- start ----------

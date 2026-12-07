@@ -42,12 +42,12 @@ function startCard(store, data, status, done) {
 function runningCard(status) {
   return card(title(`The club is running · Season ${status.season}`),
     hint(`${status.members.length} ${status.members.length === 1 ? "member" : "members"}. Add more from the People tab; someone added mid-season gets that season’s last turn.`),
-    h("a", { className: "btn", href: "club.html?live", textContent: "Open the club" }));
+    h("a", { className: "btn", href: "club.html", textContent: "Open the club" }));
 }
 
 const practiceCard = () => card(title("Practice mode"),
   hint("A pretend club with made-up members and a clock you control, for trying things out. It only lives in this browser and never touches the real club. Only admins can open it."),
-  h("a", { className: "btn ghost", href: "club.html", textContent: "Open practice" }));
+  h("a", { className: "btn ghost", href: "club.html?practice", textContent: "Open practice" }));
 
 export function clubView(store, data) {
   const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
