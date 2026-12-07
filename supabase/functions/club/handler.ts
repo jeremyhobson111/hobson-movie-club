@@ -136,7 +136,11 @@ export function makeHandler(deps: Deps) {
       };
       const found = (await get("/search/movie", { query: typed, include_adult: "false" })).results ?? [];
       const rows: any[] = [];
-      for (const m of found.filter((x: any) => Number(x.vote_count) >= 25 && !byId[String(x.id)]).slice(0, 3)) {
+      // Movies not in the list yet, plus listed ones still missing their release dates (the hourly job is slowly
+      // filling those in, and until then a recent movie can't be shown). Best known first, so the right one is looked up.
+      const wanted = found.filter((x: any) => Number(x.vote_count) >= 25 && !byId[String(x.id)]?.dates)
+        .sort((x: any, y: any) => Number(y.vote_count) - Number(x.vote_count));
+      for (const m of wanted.slice(0, 3)) {
         try {
           const d = await get(`/movie/${m.id}`, { append_to_response: "credits,keywords,release_dates" });
           const cid = Number(d?.belongs_to_collection?.id);
