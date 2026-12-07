@@ -6,7 +6,7 @@
 //   tick                      the 5-minute timer (no login needed: it can only catch the club up to now)
 //   view                      -> { view } for the signed-in member, or { member: false }
 //   act { name, args }        -> { view } after doing something (rate, vote, pick, ...)
-//   search { q }              -> { films } for the Golden Ticket and favorites
+//   search { q }              -> { films } for the Golden Ticket and favorites (unknown titles are looked up on TMDB and added)
 //   setup { memberIds }       admins only, once: start the club with these members
 //   addMember { userId }      admins only: someone joins (they get the season's last turn)
 //   avatars                   -> { avatars: { memberId: picture } } for members of the club
@@ -21,6 +21,7 @@ import { CATEGORIES, PEOPLE } from "../../../js/club/categories.js";
 import { filmsFor, watchable } from "../../../js/club/draw.js";
 import { favoritesFromAnswers } from "../../../js/club/favorites.js";
 import { seerrFrom, requestMovie } from "../_shared/seerr.ts";
+import { toFilm } from "../club-films/film.ts";
 
 const ALLOWED_ORIGINS = [
   "https://hobsonmovieclub.com",
@@ -119,6 +120,40 @@ export function makeHandler(deps: Deps) {
       const now = deps.now();
       return { s: SETTINGS, films: byId, now, rng: deps.rng, year: Number(localParts(now, SETTINGS.timeZone).day.slice(0, 4)) };
     };
+
+    // The club's list holds the best-known movies, so a newer or less-known favorite may be missing. When a search
+    // finds little, TMDB's own search is asked, and each real match (up to 3, with some ratings so junk is skipped)
+    // is filled in like the hourly job does it (TMDB details + MDBList scores) and saved to the list. Movies that
+    // don't qualify (no scores, a short, a TV movie) are simply not added. Needs the same secrets as club-films.
+    async function addFromTmdb(typed: string, byId: Record<string, any>): Promise<any[]> {
+      const token = deps.env("TMDB_READ_TOKEN");
+      const mdbKey = deps.env("MDBLIST_API_KEY");
+      if (!token || !mdbKey) return [];
+      const get = async (path: string, params: Record<string, string> = {}) => {
+        const res = await deps.fetch(`https://api.themoviedb.org/3${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${token}`, accept: "application/json" } });
+        if (!res.ok) throw new Error(`TMDB ${res.status}`);
+        return res.json();
+      };
+      const found = (await get("/search/movie", { query: typed, include_adult: "false" })).results ?? [];
+      const rows: any[] = [];
+      for (const m of found.filter((x: any) => Number(x.vote_count) >= 25 && !byId[String(x.id)]).slice(0, 3)) {
+        try {
+          const d = await get(`/movie/${m.id}`, { append_to_response: "credits,keywords,release_dates" });
+          const cid = Number(d?.belongs_to_collection?.id);
+          const collection = cid ? await get(`/collection/${cid}`).catch(() => null) : null;
+          const mres = await deps.fetch(`https://api.mdblist.com/tmdb/movie/${m.id}?${new URLSearchParams({ apikey: mdbKey })}`, { headers: { accept: "application/json" } });
+          if (mres.status === 429) break; // MDBList's daily limit
+          const film = toFilm(d, mres.ok ? await mres.json() : null, { bestPicture: new Set(), collection });
+          if (film) rows.push({ id: film.id, data: film, updated_at: new Date(deps.now()).toISOString() });
+        } catch { /* one bad movie never stops the rest */ }
+      }
+      if (rows.length) {
+        const res = await db("club_films?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+        if (!res.ok) throw new Error("Couldn't save the movies.");
+        for (const r of rows) byId[r.id] = r.data; // byId is the cached list, so they show up straight away
+      }
+      return rows;
+    }
 
     // Movies that need looking up: ask Seerr for each (requesting it if nobody has), then record the answer.
     async function checkPlex(state: any, ctx: any) {
@@ -250,9 +285,15 @@ export function makeHandler(deps: Deps) {
         if (typed.length < 2) return reply({ films: [] });
         const byId = await loadFilms();
         const sctx = ctxFor(byId);
-        const list = Object.values(byId).filter((f: any) => f.title.toLowerCase().includes(typed) && watchable(f, sctx))
-          .sort((a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame).slice(0, 8);
-        return reply({ films: list });
+        const order = (a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame;
+        const ours = (): any[] => Object.values(byId).filter((f: any) => f.title.toLowerCase().includes(typed) && watchable(f, sctx)).sort(order);
+        const list = ours();
+        // Few matches in the club's list? Look the title up on TMDB and add real movies to the list (see addFromTmdb).
+        if (list.length < 5 && typed.length >= 3) {
+          const added = await addFromTmdb(typed, byId).catch(() => []);
+          if (added.length) return reply({ films: ours().slice(0, 8) });
+        }
+        return reply({ films: list.slice(0, 8) });
       }
 
       // Profile pictures live in their own table, only ever sent to people in the club.
