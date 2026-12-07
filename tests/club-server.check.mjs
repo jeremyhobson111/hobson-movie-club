@@ -61,7 +61,7 @@ async function fakeFetch(url, opts = {}) {
       return json([db.state]);
     }
   }
-  if (table === "club_films" && method === "POST") { for (const row of JSON.parse(opts.body)) filmRows.push({ data: row.data }); return new Response(null, { status: 201 }); }
+  if (table === "club_films" && method === "POST") { for (const row of JSON.parse(opts.body)) { const at = filmRows.findIndex((f) => f.data.id === row.data.id); if (at >= 0) filmRows[at] = { data: row.data }; else filmRows.push({ data: row.data }); } return new Response(null, { status: 201 }); }
   if (table === "club_films") { const from = Number(q.get("offset")); return json(filmRows.slice(from, from + Number(q.get("limit")))); }
   if (table === "members") { const want = q.get("user_id").slice(4, -1).split(","); return json(db.members.filter((m) => want.includes(m.user_id))); }
   if (table === "admins") { const one = q.get("user_id"); return json(one ? db.admins.filter((a) => `eq.${a.user_id}` === one) : db.admins); }
@@ -199,6 +199,12 @@ env.TMDB_READ_TOKEN = "t"; env.MDBLIST_API_KEY = "m";
 r = await call({ op: "search", q: "project hail mary" }, ids[1]);
 check("an unknown title is looked up on TMDB, added to the list and found", r.body.films.length === 1 && r.body.films[0].title === "Project Hail Mary" && r.body.films[0].critic === 94);
 check("it is saved to the list once, and a second search doesn't add it again", (await call({ op: "search", q: "project hail mary" }, ids[1])).body.films.length === 1 && filmRows.filter((f) => f.data.title === "Project Hail Mary").length === 1);
+// A listed movie that is missing its release dates (so it is hidden) is refreshed when searched for.
+const phm = filmRows.find((f) => f.data.title === "Project Hail Mary");
+phm.data = { ...phm.data, released: null, home: null, dates: undefined, year: 2026 };
+now += 11 * 60e3; // the server keeps the movie list for 10 minutes, so let it reload
+r = await call({ op: "search", q: "project hail mary" }, ids[1]);
+check("a listed movie without dates is refreshed by a search and then shows", r.body.films.length === 1 && r.body.films[0].dates === 1 && filmRows.filter((f) => f.data.title === "Project Hail Mary").length === 1);
 delete env.TMDB_READ_TOKEN; delete env.MDBLIST_API_KEY;
 r = await call({ op: "search", q: "back to" }, ids[1]);
 check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
