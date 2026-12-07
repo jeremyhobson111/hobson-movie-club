@@ -41,6 +41,12 @@ async function fakeFetch(url, opts = {}) {
     if (seerr.available.has(id)) return json({ mediaInfo: { status: 5 } });
     return json(seerr.requested.includes(id) ? { mediaInfo: { status: 2 } } : {});
   }
+  if (u.host === "api.themoviedb.org") {
+    if (u.pathname === "/3/search/movie") return json({ results: u.searchParams.get("query") === "project hail mary" ? [{ id: 687163, vote_count: 900 }, { id: 5, vote_count: 3 }] : [] });
+    if (u.pathname === "/3/movie/687163") return json({ id: 687163, title: "Project Hail Mary", release_date: "2026-03-20", runtime: 140, genres: [{ name: "Science Fiction" }], vote_count: 900, overview: "A teacher wakes up alone in space.", release_dates: { results: [{ iso_3166_1: "US", release_dates: [{ type: 4, release_date: "2026-05-20T00:00:00.000Z", certification: "PG-13" }] }] } });
+    return json({}, 404);
+  }
+  if (u.host === "api.mdblist.com") return json({ ratings: [{ source: "tomatoes", value: 94 }, { source: "popcorn", value: 91 }] });
   assert.equal(opts.headers?.apikey, "service", "the database is only used with the server key");
   const table = u.pathname.replace("/rest/v1/", "");
   const q = u.searchParams;
@@ -55,6 +61,7 @@ async function fakeFetch(url, opts = {}) {
       return json([db.state]);
     }
   }
+  if (table === "club_films" && method === "POST") { for (const row of JSON.parse(opts.body)) filmRows.push({ data: row.data }); return new Response(null, { status: 201 }); }
   if (table === "club_films") { const from = Number(q.get("offset")); return json(filmRows.slice(from, from + Number(q.get("limit")))); }
   if (table === "members") { const want = q.get("user_id").slice(4, -1).split(","); return json(db.members.filter((m) => want.includes(m.user_id))); }
   if (table === "admins") { const one = q.get("user_id"); return json(one ? db.admins.filter((a) => `eq.${a.user_id}` === one) : db.admins); }
@@ -185,6 +192,14 @@ await call({ op: "setAvatar", image: null }, ids[1]);
 check("removing a picture removes it", !(await call({ op: "avatars" }, ids[2])).body.avatars[ids[1]]);
 
 // ---------- search ----------
+// A movie that isn't in the club's list is looked up on TMDB and added (once the secrets exist).
+r = await call({ op: "search", q: "project hail mary" }, ids[1]);
+check("without TMDB set up, an unknown title just finds nothing", r.body.films.length === 0 && filmRows.length === Object.keys(FILMS).length);
+env.TMDB_READ_TOKEN = "t"; env.MDBLIST_API_KEY = "m";
+r = await call({ op: "search", q: "project hail mary" }, ids[1]);
+check("an unknown title is looked up on TMDB, added to the list and found", r.body.films.length === 1 && r.body.films[0].title === "Project Hail Mary" && r.body.films[0].critic === 94);
+check("it is saved to the list once, and a second search doesn't add it again", (await call({ op: "search", q: "project hail mary" }, ids[1])).body.films.length === 1 && filmRows.filter((f) => f.data.title === "Project Hail Mary").length === 1);
+delete env.TMDB_READ_TOKEN; delete env.MDBLIST_API_KEY;
 r = await call({ op: "search", q: "back to" }, ids[1]);
 check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
 

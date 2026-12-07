@@ -36,3 +36,6 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 4. Seerr: allow requests (changes DEC-011), and check what the API key may do.
 5. GIFs: KLIPY search is built (DEC-016, `js/club/gifs.js`); paste the owner's key into `KLIPY_KEY`. "From my phone" uploads still need storage before going live (or drop the button).
 6. Members re-choose their top 3 by search (survey answers are free text). Make the app the home page, keep the survey reachable, and add Messages to the admin page or link to the app's Admin screen.
+
+## Search finds any movie (2026-12-06)
+The club's list is only TMDB's best-known movies, so a newer favorite can be missing. The server's `search` now asks TMDB when fewer than 5 listed movies match, fills in up to 3 real matches (details + MDBList scores, same as `club-films`) and saves them to the list. Needs the TMDB and MDBList secrets already set for `club-films`. Movies with no scores, shorts and TV movies are skipped; the age rule still applies.
