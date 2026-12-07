@@ -11,13 +11,15 @@
 //   addMember { userId }      admins only: someone joins (they get the season's last turn)
 //   avatars                   -> { avatars: { memberId: picture } } for members of the club
 //   setAvatar { image }       save (or with null, remove) your own profile picture
+//   matchFavorites            admins only: fill in members' top 3 from the survey (also done at setup)
 //   status                    admins only: started?, members, movie count, and movies per category
 import { newClub, addMember, startClub, act, tick, plexDue, applyPlex, watched, wantsPush, ClubError } from "../../../js/club/engine.js";
 import { viewFor } from "../../../js/club/view.js";
 import { SETTINGS } from "../../../js/club/settings.js";
 import { localParts } from "../../../js/club/time.js";
 import { CATEGORIES, PEOPLE } from "../../../js/club/categories.js";
-import { filmsFor } from "../../../js/club/draw.js";
+import { filmsFor, watchable } from "../../../js/club/draw.js";
+import { favoritesFromAnswers } from "../../../js/club/favorites.js";
 import { seerrFrom, requestMovie } from "../_shared/seerr.ts";
 
 const ALLOWED_ORIGINS = [
@@ -134,6 +136,23 @@ export function makeHandler(deps: Deps) {
       }
     }
 
+    // Fills in each member's top 3 from what they typed in the survey (question 3), for anyone with fewer than 3.
+    async function matchFavorites(state: any, ctx: any) {
+      const res = await db("survey_responses?select=user_id,answers");
+      if (!res.ok) return { readable: false, matched: 0, people: 0, unmatched: [] as { name: string; title: string }[] };
+      const unmatched: { name: string; title: string }[] = [];
+      let matched = 0, people = 0;
+      for (const row of await res.json()) {
+        const m = state.members[row.user_id];
+        if (!m?.active || m.favorites.length >= 3) continue;
+        const { ids, unmatched: no } = favoritesFromAnswers(row.answers?.["3"], ctx.films);
+        const merged = [...new Set([...m.favorites, ...ids])].slice(0, 3);
+        if (merged.length > m.favorites.length) { matched += merged.length - m.favorites.length; people += 1; m.favorites = merged; }
+        for (const title of no) unmatched.push({ name: m.name, title });
+      }
+      return { readable: true, matched, people, unmatched };
+    }
+
     // Who has just finished the movie being watched? Plex's "finished" events (from the webhook), matched to
     // each member's linked accounts (by Plex id, or by name when the link has no id). watched() sends each once.
     async function checkWatched(state: any, ctx: any) {
@@ -229,7 +248,9 @@ export function makeHandler(deps: Deps) {
       if (op === "search") {
         const typed = String(input?.q ?? "").trim().toLowerCase();
         if (typed.length < 2) return reply({ films: [] });
-        const list = Object.values(await loadFilms()).filter((f: any) => f.title.toLowerCase().includes(typed))
+        const byId = await loadFilms();
+        const sctx = ctxFor(byId);
+        const list = Object.values(byId).filter((f: any) => f.title.toLowerCase().includes(typed) && watchable(f, sctx))
           .sort((a: any, b: any) => Number(b.title.toLowerCase().startsWith(typed)) - Number(a.title.toLowerCase().startsWith(typed)) || b.fame - a.fame).slice(0, 8);
         return reply({ films: list });
       }
@@ -253,6 +274,13 @@ export function makeHandler(deps: Deps) {
           : await db("club_avatars?on_conflict=member_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ member_id: uid, image, updated_at: new Date(deps.now()).toISOString() }) });
         if (!res.ok) throw new Error("Couldn't save the picture.");
         return reply({ ok: true });
+      }
+
+      if (op === "matchFavorites") {
+        if (!(await isAdmin(uid))) return reply({ error: "Admins only." }, 403);
+        let report: any = null;
+        const { state } = await change(async (state, ctx) => { report = await matchFavorites(state, ctx); });
+        return state ? reply(report) : reply({ error: "The club hasn't started yet." }, 409);
       }
 
       // For the admin page's Club tab: is the club running, and does the movie list have enough for every category?
@@ -286,7 +314,10 @@ export function makeHandler(deps: Deps) {
         const people = await mres.json();
         const admins = new Set((await ares.json()).map((a: any) => a.user_id));
         if (people.length !== ids.length) return reply({ error: "Some of those people aren't members yet." }, 400);
-        const nameOf = (p: any) => (p.display_name || p.email.split("@")[0] || "Member").slice(0, 40);
+        // The name shown in the club: one an admin set, else the name they gave in the survey, else their email's first part.
+        const sres = await db("survey_responses?select=user_id,display_name");
+        const surveyName = new Map<string, string>((sres.ok ? await sres.json() : []).map((s: any) => [s.user_id, s.display_name]));
+        const nameOf = (p: any) => (p.display_name || surveyName.get(p.user_id) || p.email.split("@")[0] || "Member").slice(0, 40);
 
         if (op === "setup") {
           if (await load()) return reply({ error: "The club has already started." }, 409);
@@ -294,6 +325,7 @@ export function makeHandler(deps: Deps) {
           if (Object.keys(ctx.films).length < 50) return reply({ error: "The movie list isn't ready yet." }, 409);
           const state = newClub();
           for (const p of people) addMember(state, { id: p.user_id, name: nameOf(p), isAdmin: admins.has(p.user_id) });
+          await matchFavorites(state, ctx); // before the first draw, so Family Favorites can be offered from week one
           startClub(state, ctx);
           const res = await db("club_state", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: 1, version: 1, data: state }) });
           if (!res.ok) return reply({ error: "The club has already started." }, 409);

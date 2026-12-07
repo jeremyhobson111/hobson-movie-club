@@ -7,6 +7,10 @@ import * as api from "./supabase.js";
 import { registerServiceWorker } from "./push.js";
 import { notificationsCard } from "./notifications.js";
 
+// A way into the movie club from the survey page (the first page everyone sees after signing in).
+const clubLink = () => h("div", { className: "card" }, h("p", { textContent: "The weekly movie club is open." }),
+  h("button", { type: "button", textContent: "Open the movie club", onclick: () => { location.href = "club.html"; } }));
+
 const app = document.getElementById("app");
 const signoutBtn = document.getElementById("signout");
 let session = null;
@@ -48,7 +52,7 @@ function showCodeEntry(email) {
     e.preventDefault();
     try {
       session = await api.verifyCode(email, code.value.trim());
-      await showSurvey();
+      await enter();
     } catch (err) { msg.textContent = "That code didn't work: " + err.message; }
   };
   const back = h("button", { type: "button", textContent: "Use a different email", className: "muted" });
@@ -137,20 +141,27 @@ async function showSurvey() {
       save.disabled = false; save.textContent = "Try again";
     }
   };
-  show(h("h2", { textContent: "Hobson Movie Club survey" }), await notificationsCard(), form);
+  show(h("h2", { textContent: "Hobson Movie Club survey" }), clubLink(), await notificationsCard(), form);
 }
 
 function showThanks() {
   const again = h("button", { type: "button", textContent: "Review or change my answers" });
   again.onclick = showSurvey;
-  show(h("div", { className: "card" }, CLOSING.map((t) => h("p", { textContent: t }))), again);
+  show(clubLink(), h("div", { className: "card" }, CLOSING.map((t) => h("p", { textContent: t }))), again);
 }
 
 // ---------- start ----------
+// This page is the front door: signed-in members go straight to the club. The survey is still here at
+// index.html?survey for anyone who wants to look at it or change their answers.
+async function enter() {
+  if (new URLSearchParams(location.search).has("survey")) return showSurvey();
+  location.replace("club.html");
+}
+
 registerServiceWorker();
 (async () => {
   try {
     session = (await api.sessionFromLink()) ?? api.loadSession();
   } catch { session = null; }
-  if (session) await showSurvey(); else showLogin();
+  if (session) await enter(); else showLogin();
 })();

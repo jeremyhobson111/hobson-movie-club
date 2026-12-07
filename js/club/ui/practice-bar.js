@@ -5,7 +5,7 @@ import { PLEX_MODES } from "../practice.js";
 import { pushSupport, browserFacts, registerServiceWorker } from "../../push.js";
 
 const EVENT_NAMES = {
-  open: "Monday morning: a new movie week", pickNudge: "Monday evening: reminder to pick", autoPick: "Tuesday evening: the app picks if nobody has",
+  open: "Sunday night: the next picker’s turn opens", pickNudge: "Monday evening: reminder to pick", autoPick: "Tuesday evening: the app picks if nobody has",
   rateNudge: "Saturday: reminder to rate", lastCall: "Sunday afternoon: last call", scores: "Sunday night: score and voting",
   voteNudge: "Thursday: reminder to vote", reveal: "Friday evening: the big reveal",
 };

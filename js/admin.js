@@ -74,6 +74,7 @@ function realStore(session) {
     clubStatus() { return this.club({ op: "status" }); },
     clubSetup(memberIds) { return this.club({ op: "setup", memberIds }); },
     clubAdd(userId) { return this.club({ op: "addMember", userId }); },
+    clubMatchFavorites() { return this.club({ op: "matchFavorites" }); },
     removePlex: (id) => call(`plex_accounts?id=eq.${id}`, { method: "DELETE" }),
     renameMember: (user_id, display_name) => call(`members?user_id=eq.${user_id}`, { method: "PATCH", body: { display_name } }),
   };
@@ -121,6 +122,7 @@ function mockStore() {
     clubStatus: async () => structuredClone(db.club),
     async clubSetup(ids) { Object.assign(db.club, { started: true, members: ids, season: 1 }); },
     async clubAdd(id) { db.club.members.push(id); },
+    async clubMatchFavorites() { return { readable: true, matched: 5, people: 2, unmatched: [{ name: "Alex H.", title: "Some Obscure Film" }] }; },
     async removePlex(id) { db.plex = db.plex.filter((p) => p.id !== id); },
     async renameMember(user_id, name) { db.members.find((m) => m.user_id === user_id).display_name = name; },
   };

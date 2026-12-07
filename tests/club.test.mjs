@@ -7,6 +7,8 @@ import { CATEGORIES, byId } from "../js/club/categories.js";
 import { drawPairs, filmsFor } from "../js/club/draw.js";
 import { newClub, addMember, retireMember, startClub, act, tick, plexDue, applyPlex, upcomingEvent, ClubError } from "../js/club/engine.js";
 import { roundPoints, seasonTotals, guessHit, voteResult, groupScore, winShare } from "../js/club/scoring.js";
+import { favoritesFromAnswers, normalize } from "../js/club/favorites.js";
+import { watchable } from "../js/club/draw.js";
 import { FILMS } from "../js/club/sample-films.js";
 
 const TZ = "America/Los_Angeles";
@@ -46,8 +48,9 @@ test("wall-clock times stay right across both clock changes", () => {
   assert.equal(mondayOf(moment("2026-11-30", "00:10", TZ), TZ), "2026-11-30");
 });
 
-test("a round runs Monday to Sunday, and its reveal is the Friday after", () => {
+test("a round runs Monday to Sunday, opens the Sunday night before, and its reveal is the Friday after", () => {
   const t = roundTimes("2026-11-30", SETTINGS);
+  assert.deepEqual(localParts(t.open, TZ), { day: "2026-11-29", hour: 21, minute: 0 });
   assert.equal(localParts(t.autoPick, TZ).day, "2026-12-01");
   assert.equal(localParts(t.scores, TZ).day, "2026-12-06");
   assert.deepEqual(localParts(t.reveal, TZ), { day: "2026-12-11", hour: 18, minute: 0 });
@@ -199,6 +202,26 @@ test("the closest guess wins (ties share it), but only once at least three peopl
   assert.equal(guessHit(c.r, "b", S), true);
 });
 
+test("starting late in the week (Sunday night) begins next Monday's round, with nothing firing at once", () => {
+  const c = club();
+  const state = newClub();
+  for (const id of ["a", "b", "c"]) addMember(state, { id, name: id.toUpperCase(), isAdmin: id === "a" });
+  const sunday = moment("2026-12-06", "20:30", TZ);
+  const ctx = { ...c.ctx, now: sunday };
+  startClub(state, ctx);
+  assert.equal(state.rounds[0].id, "2026-12-07");
+  tick(state, ctx);
+  assert.equal(state.rounds[0].filmId, null); // not auto-picked
+  assert.deepEqual(Object.keys(state.rounds[0].done), ["open"]);
+  // Monday morning and Tuesday afternoon starts keep that week.
+  for (const [day, week] of [["2026-12-07", "2026-12-07"], ["2026-12-08", "2026-12-07"], ["2026-12-09", "2026-12-14"]]) {
+    const s2 = newClub();
+    addMember(s2, { id: "a", name: "A", isAdmin: true }); addMember(s2, { id: "b", name: "B" });
+    startClub(s2, { ...c.ctx, now: moment(day, "08:00", TZ) });
+    assert.equal(s2.rounds[0].id, week, day);
+  }
+});
+
 test("bad input is refused", () => {
   const c = club();
   pickNow(c);
@@ -304,7 +327,9 @@ test("a full season: everyone picks once, no repeats, one Golden Ticket, only qu
     while (!c.state.seasons[0].result) {
       const e = upcomingEvent(c.state, c.ctx);
       const r = c.state.rounds.at(-1);
-      if (e.name === "scores") for (const id of c.ids) if (id !== slacker || r.number <= 7) rate(c, id, { guess: 4, text: "ok" }, e.round.id);
+      // The next round now opens at the same moment a score comes out (Sunday 9pm), so find the round by its time.
+      const due = c.state.rounds.find((x) => x.times.scores === e.at && !x.done.scores);
+      if (due) for (const id of c.ids) if (id !== slacker || due.number <= 7) rate(c, id, { guess: 4, text: "ok" }, due.id);
       if (e.name === "reveal" && e.round.number === 1) act(c.state, c.ctx, "a", "vote", { roundId: e.round.id, entry: entryOf(e.round, "b") });
       go(c, e.at);
     }
@@ -376,4 +401,25 @@ test("Plex: a failed request alerts the admin right away, but not in the middle 
   assert.ok(!kinds(c, "a").includes("plex_admin"));
   applyPlex(c.state, { ...c.ctx, now: moment("2026-12-01", "09:00", TZ) }, c.r.id, "failed");
   assert.ok(kinds(c, "a").includes("plex_admin"));
+});
+
+test("favorites typed by hand are matched to movies, forgiving case, \"The\", years and partial titles", () => {
+  const got = favoritesFromAnswers(["heat", "Princess Bride", "Back to the Future (1985)", "Zzz Nope", "", "HEAT"], FILMS);
+  assert.deepEqual(got.ids.map((id) => FILMS[id].title), ["Heat", "The Princess Bride", "Back to the Future"]);
+  assert.deepEqual(got.unmatched, ["Zzz Nope"]);
+  assert.equal(normalize("The  Godfather: Part II!"), "godfather part ii");
+});
+
+test("a movie is only offered once it can be watched at home", () => {
+  const day = 24 * 3600e3;
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  const ctx = { s: S, now, year: 2026 };
+  const film = (over) => ({ year: 2026, ...over });
+  assert.equal(watchable(film({ released: now - 30 * day, home: now - 5 * day }), ctx), false); // too new, even with a home release
+  assert.equal(watchable(film({ released: now - 120 * day, home: null }), ctx), false); // no digital or disc release yet
+  assert.equal(watchable(film({ released: now - 120 * day, home: now - 10 * day }), ctx), true);
+  assert.equal(watchable(film({ released: now - 120 * day, home: now + 10 * day }), ctx), false); // announced, not out
+  assert.equal(watchable(film({ released: now - 600 * day, home: null }), ctx), true); // older films often lack the date
+  assert.equal(watchable({ year: 2026 }, ctx), false); // old data, this year: wait for the dates
+  assert.equal(watchable({ year: 1999 }, ctx), true);
 });

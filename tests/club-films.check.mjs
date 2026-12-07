@@ -14,7 +14,7 @@ const details = (over = {}) => ({
   poster_path: "/p.jpg", genres: [{ name: "Drama" }, { name: "Crime" }, { name: "Fantasy" }],
   keywords: { keywords: [{ name: "boxing" }, { name: "based on novel or book" }, { name: "based on true story" }] },
   credits: { cast: [{ name: "Tom Hanks" }, { name: "Someone Else" }], crew: [{ job: "Director", name: "Rob Reiner" }, { job: "Writer", name: "Not A Director" }] },
-  release_dates: { results: [{ iso_3166_1: "GB", release_dates: [{ certification: "15" }] }, { iso_3166_1: "US", release_dates: [{ certification: "" }, { certification: "R" }] }] },
+  release_dates: { results: [{ iso_3166_1: "GB", release_dates: [{ certification: "15", type: 3, release_date: "1994-06-01T00:00:00.000Z" }] }, { iso_3166_1: "US", release_dates: [{ certification: "", type: 3, release_date: "1994-06-10T00:00:00.000Z" }, { certification: "R", type: 4, release_date: "1995-01-05T00:00:00.000Z" }, { type: 5, release_date: "1994-12-01T00:00:00.000Z" }] }] },
   ...over,
 });
 const mdb = { ratings: [{ source: "tomatoes", value: 91 }, { source: "tomatoesaudience", value: null, score: 88 }, { source: "imdb", value: 8.1 }] };
@@ -32,6 +32,10 @@ check("not released yet: left out", toFilm(details({ release_date: "" }), mdb, {
 const parts = { parts: [{ id: 1, release_date: "1985-07-03" }, { id: 2, release_date: "1989-11-22" }, { id: 3, release_date: "2099-01-01" }] };
 check("first of a series is a franchise starter, later ones are sequels", seriesTags(1, parts)[0] === "franchise" && seriesTags(2, parts)[0] === "sequel" && seriesTags(1, { parts: [parts.parts[0]] }).length === 0);
 check("MDBList's audience score is found under its other names", scoresFrom({ ratings: [{ source: "popcorn", value: 70 }] }).audience === 70);
+
+check("release and first digital/disc dates are kept (US first), for the watch-at-home rule",
+  f.released === Date.parse("1994-06-10") && f.home === Date.parse("1994-12-01") && f.dates === 1);
+check("a movie with no digital or disc date has no home date yet", toFilm(details({ release_dates: { results: [] } }), mdb, { bestPicture: new Set() }).home === null);
 
 // ---------- the job ----------
 const env = { SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "service", TMDB_READ_TOKEN: "t", MDBLIST_API_KEY: "m" };
@@ -67,7 +71,7 @@ async function fakeFetch(url, opts = {}) {
   const map = table === "club_films" ? db.films : db.skipped;
   if (method === "GET") {
     const since = u.searchParams.get("updated_at") ?? u.searchParams.get("at");
-    let rows = [...map.entries()].map(([id, r]) => ({ id, updated_at: r.updated_at ?? r.at, at: r.at ?? r.updated_at }));
+    let rows = [...map.entries()].map(([id, r]) => ({ id, updated_at: r.updated_at ?? r.at, at: r.at ?? r.updated_at, dates: r.data?.dates ? "1" : null }));
     if (since) rows = rows.filter((r) => r.updated_at >= since.replace("gte.", ""));
     const offset = Number(u.searchParams.get("offset") ?? 0);
     return json(rows.slice(offset, offset + Number(u.searchParams.get("limit") ?? 1000)));

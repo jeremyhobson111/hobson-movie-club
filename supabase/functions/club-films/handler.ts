@@ -61,8 +61,9 @@ export function makeHandler(deps: Deps) {
       // What we already have, and when each was last filled in.
       const have = new Map<string, number>();
       for (let from = 0; ; from += 1000) {
-        const rows = await (await db(`club_films?select=id,updated_at&order=id&offset=${from}&limit=1000`)).json();
-        for (const r of rows) have.set(r.id, Date.parse(r.updated_at));
+        const rows = await (await db(`club_films?select=id,updated_at,dates:data->>dates&order=id&offset=${from}&limit=1000`)).json();
+        // A movie saved before release dates were kept (no `dates` mark) counts as stale, so it gets looked up again (slowly, over a few days).
+        for (const r of rows) have.set(r.id, r.dates ? Date.parse(r.updated_at) : 0);
         if (rows.length < 1000) break;
       }
       const filmsHad = new Set(have.keys());

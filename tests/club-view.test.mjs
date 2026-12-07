@@ -61,7 +61,7 @@ test("while voting, reviews are visible but nothing connects them to their autho
   c.ctx.now = c.r.times.scores;
   tick(c.state, c.ctx);
   act(c.state, c.ctx, "bob", "vote", { roundId: c.r.id, entry: c.r.ratings.cat.entry });
-  const round = viewFor(c.state, "ann", c.ctx).rounds[0];
+  const round = viewFor(c.state, "ann", c.ctx).rounds.find((x) => x.id === c.r.id);
   assert.equal(round.stage, "voting");
   assert.equal(round.entries.length, 3);
   for (const e of round.entries) assert.deepEqual(Object.keys(e).sort(), ["entry", "gif", "mine", "reactions", "replies", "text"]);
@@ -70,7 +70,7 @@ test("while voting, reviews are visible but nothing connects them to their autho
   act(c.state, c.ctx, "cat", "react", { roundId: c.r.id, entry: catEntry, emoji: "❤️" });
   act(c.state, c.ctx, "cat", "reply", { roundId: c.r.id, entry: catEntry, text: "Thanks!" });
   act(c.state, c.ctx, "bob", "reply", { roundId: c.r.id, entry: catEntry, text: "Who is this?" });
-  const seen = viewFor(c.state, "ann", c.ctx).rounds[0].entries.find((e) => e.entry === catEntry);
+  const seen = viewFor(c.state, "ann", c.ctx).rounds.find((x) => x.id === c.r.id).entries.find((e) => e.entry === catEntry);
   assert.ok(!JSON.stringify(seen).includes("cat"));
   assert.deepEqual(seen.replies.map((y) => y.by), [null, "bob"]);
   assert.equal(seen.reactions.find((e) => e.emoji === "❤️").count, 1);

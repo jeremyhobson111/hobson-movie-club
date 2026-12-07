@@ -56,7 +56,7 @@ function weekPath(v, r) {
     ["Big reveal", r.times.reveal, r.stage === "done"],
   ];
   const here = steps.findIndex((s) => !s[2]);
-  const label = ["Monday, or by Tuesday night", `Until ${when(v, r.times.scores)}`, `Sunday night to ${when(v, r.times.reveal)}`, when(v, r.times.reveal)];
+  const label = ["Sunday night, or by Tuesday night", `Until ${when(v, r.times.scores)}`, `Sunday night to ${when(v, r.times.reveal)}`, when(v, r.times.reveal)];
   return section(h3("How this movie’s week goes"), h("ol", { className: "path" }, steps.map(([name, , done], i) =>
     h("li", { className: done ? "done" : i === here ? "here" : "" },
       h("b", { textContent: name }), h("span", { textContent: i === here ? `${label[i]} (we’re here)` : label[i] })))));

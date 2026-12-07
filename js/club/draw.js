@@ -29,6 +29,17 @@ export function favoritesFor(state, pickerId) {
   return new Set(others.filter((id) => !mine.has(id)));
 }
 
+// Released long enough ago to be found and watched at home. Newer rows carry their dates: `released` and
+// `home` (first digital or disc release), both in ms. Rows from before those existed use the year.
+export function watchable(f, ctx) {
+  const day = 24 * 3600e3;
+  if (f.released != null) {
+    if (ctx.now - f.released < ctx.s.draw.minAgeDays * day) return false;
+    return ctx.now - f.released >= 548 * day || (f.home != null && f.home <= ctx.now);
+  }
+  return f.year < ctx.year;
+}
+
 // Movies a category (or person) could offer this picker. `skip` = movies already on the table.
 export function filmsFor(state, pickerId, choice, ctx, skip = new Set()) {
   const cat = byId[choice.cat];
@@ -36,7 +47,7 @@ export function filmsFor(state, pickerId, choice, ctx, skip = new Set()) {
   const facts = { s: ctx.s, year: ctx.year, favorites: favoritesFor(state, pickerId) };
   const floor = ctx.s.draw.scoreFloor;
   return Object.values(ctx.films).filter((f) =>
-    !used.has(f.id) && !skip.has(f.id)
+    !used.has(f.id) && !skip.has(f.id) && watchable(f, ctx)
     && (cat.sequels || !f.tags.includes("sequel"))
     && (cat.noFloor || f.critic >= floor || f.audience >= floor)
     && (cat.field ? f[cat.field].includes(choice.person) : cat.fits(f, facts)));

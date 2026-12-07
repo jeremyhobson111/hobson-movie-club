@@ -3,7 +3,7 @@
 //
 // `state` is the whole club. ctx = { s: settings, now: ms, rng, films: { id: film }, year }.
 // Every function here CHANGES state, so callers hand in a copy and keep it only if nothing threw.
-import { drawPairs, drawOffers, drawOffer, pickOne, shuffle, usedFilms, filmsFor } from "./draw.js";
+import { drawPairs, drawOffers, drawOffer, pickOne, shuffle, usedFilms, filmsFor, watchable } from "./draw.js";
 import { roundTimes, mondayOf, addDays, moment, sayWhen, localParts, HOUR } from "./time.js";
 import { seasonTotals, voteResult, groupScore, contestEntries, canVote } from "./scoring.js";
 import { isKlipyUrl } from "./gifs.js";
@@ -52,11 +52,18 @@ function startSeason(state, ctx) {
   state.seasons.push({ number: (last?.number ?? 0) + 1, order, minRatings: Math.ceil(order.length * ctx.s.raffleShare), result: null });
 }
 
-// Starts the club: the first round belongs to the week containing ctx.now.
+// The Monday the first round belongs to: this week's, unless the club is started after Tuesday morning,
+// when most of that week is already gone (and the app would auto-pick at once). Then it's next week's,
+// and the first picker can still start choosing straight away.
+export function firstMonday(ctx) {
+  const monday = mondayOf(ctx.now, ctx.s.timeZone);
+  return ctx.now > moment(monday, "09:00", ctx.s.timeZone) + 24 * HOUR ? addDays(monday, 7) : monday;
+}
+
 export function startClub(state, ctx) {
   need(!state.rounds.length, "The club has already started.");
   startSeason(state, ctx);
-  openRound(state, ctx, mondayOf(ctx.now, ctx.s.timeZone));
+  openRound(state, ctx, firstMonday(ctx));
 }
 
 function openRound(state, ctx, monday) {
@@ -235,6 +242,7 @@ export const ACTIONS = {
     const r = myTurn(state, uid);
     need(state.tickets[uid] > 0, "You don’t have a Golden Ticket.");
     need(ctx.films[filmId], "We couldn’t find that movie.");
+    need(watchable(ctx.films[filmId], ctx), "That movie is too new to watch at home yet.");
     need(!usedFilms(state).has(filmId), "The club has already had that movie. Pick something new!");
     state.tickets[uid] -= 1;
     setFilm(state, ctx, r, filmId, null, "ticket");

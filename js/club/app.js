@@ -14,6 +14,7 @@ import { rate } from "./ui/rate.js";
 import { standings, stats, profile, season, seasonMoment } from "./ui/me.js";
 import { help, alerts, messages, admin } from "./ui/help.js";
 import { wrapped } from "./ui/wrapped.js";
+import { notificationsCard } from "../notifications.js";
 import { practiceBar, showOnDevice, deviceAlerts } from "./ui/practice-bar.js";
 import { icon, p, h2, section, toast, dialog, local, go } from "./ui/parts.js";
 
@@ -121,7 +122,7 @@ async function welcome() {
 // This computer, or another device on the same home Wi-Fi.
 const isLocal = /^(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(location.hostname);
 
-// The live club (club.html?live). Practice stays the default until the owner makes the live club the home page.
+// The real club (club.html). Practice mode is club.html?practice (admins only).
 async function startLive() {
   let session = null;
   try { session = (await api.sessionFromLink()) ?? api.loadSession(); } catch { /* signed out */ }
@@ -129,10 +130,17 @@ async function startLive() {
     main.replaceChildren(h2("Please sign in"), section(p("Sign in first, then come back here."), h("a", { className: "btn", href: "./", textContent: "Go to sign in" })));
     return;
   }
-  const live = await makeLive(session);
+  let live;
+  try { live = await makeLive(session); } catch (e) {
+    // An expired sign-in: start over at the front door rather than showing an error.
+    if (e.status === 401 || e.status === 403) { api.signOut(); location.replace("./"); return; }
+    throw e;
+  }
   if (!live.client) return notYet(live);
   app.client = live.client;
   app.info = () => null; // live movies already come with their posters
+  // The real "turn on notifications" card (the practice one only pretends), filled in when it's ready.
+  app.deviceAlerts = () => { const box = h("div"); notificationsCard().then((card) => card && box.append(card)).catch(() => {}); return box; };
   registerServiceWorker();
   window.addEventListener("hashchange", render);
   // Pick up what others did: when the app comes back on screen, and every two minutes while it's open.
@@ -173,7 +181,7 @@ async function notYet(live) {
 }
 
 async function start() {
-  if (new URLSearchParams(location.search).has("live")) return startLive();
+  if (!new URLSearchParams(location.search).has("practice")) return startLive();
   let session = api.loadSession();
   if (!isLocal) {
     // Practice holds no real data. This only keeps other members from wandering into it by accident.
