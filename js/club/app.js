@@ -138,7 +138,8 @@ async function startLive() {
   }
   if (!live.client) return notYet(live);
   app.client = live.client;
-  app.info = () => null; // live movies already come with their posters
+  // Cast and trailers (live movies already come with their posters), looked up when a movie is shown.
+  app.info = makeInfo({ session: live.client.session(), onReady: () => { if (!document.querySelector("dialog[open]") && !main.contains(document.activeElement?.closest("input, textarea, select"))) render(); } });
   // The real "turn on notifications" card (the practice one only pretends), filled in when it's ready.
   app.deviceAlerts = () => { const box = h("div"); notificationsCard().then((card) => card && box.append(card)).catch(() => {}); return box; };
   registerServiceWorker();
