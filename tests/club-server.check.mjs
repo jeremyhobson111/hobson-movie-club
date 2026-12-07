@@ -97,6 +97,8 @@ check("only an admin can start the club", (await call({ op: "setup", memberIds: 
 check("starting needs real members", (await call({ op: "setup", memberIds: [STRANGER] }, ADMIN)).status === 400);
 
 // People typed their favorites in the survey (some not in the list); the club matches them when it starts.
+db.members[3].display_name = "";
+db.survey.push({ user_id: ids[3], display_name: "Nina", answers: {} });
 db.survey.push({ user_id: ids[1], answers: { 3: ["heat", "The Princess Bride (1987)", "Zzzz Unknown Film"] } });
 
 // ---------- starting ----------
@@ -109,6 +111,7 @@ check("the first picker's phone is told it's their turn", pushed.some((p) => p.s
 check("starting twice is refused", (await call({ op: "setup", memberIds: ids }, ADMIN)).status === 409);
 check("someone not in the club sees nothing of it", JSON.stringify((await call({ op: "view" }, STRANGER)).body) === '{"started":true,"member":false}');
 
+check("a member with no set name is called by the name they gave in the survey", state().members[ids[3]].name === "Nina");
 check("favorites typed in the survey are matched to movies at setup", state().members[ids[1]].favorites.length === 2
   && state().members[ids[1]].favorites.includes(filmRows.find((r) => r.data.title === "Heat").data.id));
 check("only admins can re-run the matching, and it says what it couldn't find", (await call({ op: "matchFavorites" }, ids[2])).status === 403

@@ -314,7 +314,10 @@ export function makeHandler(deps: Deps) {
         const people = await mres.json();
         const admins = new Set((await ares.json()).map((a: any) => a.user_id));
         if (people.length !== ids.length) return reply({ error: "Some of those people aren't members yet." }, 400);
-        const nameOf = (p: any) => (p.display_name || p.email.split("@")[0] || "Member").slice(0, 40);
+        // The name shown in the club: one an admin set, else the name they gave in the survey, else their email's first part.
+        const sres = await db("survey_responses?select=user_id,display_name");
+        const surveyName = new Map<string, string>((sres.ok ? await sres.json() : []).map((s: any) => [s.user_id, s.display_name]));
+        const nameOf = (p: any) => (p.display_name || surveyName.get(p.user_id) || p.email.split("@")[0] || "Member").slice(0, 40);
 
         if (op === "setup") {
           if (await load()) return reply({ error: "The club has already started." }, 409);
