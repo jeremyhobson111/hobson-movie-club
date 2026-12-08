@@ -73,6 +73,7 @@ function render() {
   last = here;
   const y = window.scrollY;
 
+  main.dataset.screen = name; // lets the wide-screen layout treat screens differently
   main.replaceChildren(...draw(app, arg).flat().filter(Boolean));
   drawChrome(tab, name);
   // After whatever opened this screen has had a chance to show its own pop-up.
