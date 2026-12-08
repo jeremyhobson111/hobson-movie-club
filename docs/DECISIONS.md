@@ -190,8 +190,16 @@
 
 ## DEC-025: Club shelf is filled by a script on the Plex server
 - **Date:** 2026-12-07
-- **Status:** accepted (owner's request); function deployed 2026-12-07, server not set up yet.
+- **Status:** accepted (owner's request); function deployed and server script installed 2026-12-07.
 - **Context:** The owner wants picked movies, with subtitles, in their own Plex library, kept for good. Server is Unraid; Radarr manages every movie.
 - **Decision:** A bash script on the server pulls the picked movies from a new read-only function `club-picks` (own secret key), finds files through Radarr and hardlinks them into the club folder every 15 minutes.
 - **Alternatives considered:** A Plex collection (rejected: harder to find on a TV); the club pushing to the server (rejected: needs a new way in from the internet); Radarr/Plex keys in Supabase (not needed).
 - **Consequences:** One more function and one script to install. Server keys stay on the server. Setup in `docs/areas/club-shelf.md`.
+
+## DEC-026: The club server is deployed by importing a pinned commit
+- **Date:** 2026-12-07
+- **Status:** accepted; in use (`club` v10, v11).
+- **Context:** The function imports many files, and sending them through the Supabase connector meant retyping about 90 KB, where one slip could break the live club. There is no Supabase command-line tool on the owner's computer.
+- **Decision:** Deploy a one-line `index.ts` that imports the function from raw.githubusercontent.com at an exact commit on `main`. The code is bundled at deploy time.
+- **Alternatives considered:** Retyping every file (error-prone); installing the Supabase CLI (a new tool and a sign-in; still an option).
+- **Consequences:** Deploys need the repo to stay public. The steps are in `docs/HANDOFF.md`.
