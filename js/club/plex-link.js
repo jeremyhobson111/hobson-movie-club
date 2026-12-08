@@ -7,11 +7,14 @@ export function plexTargets(movieUrl) {
   const web = /^https:\/\//.test(movieUrl ?? "") ? movieUrl : PLEX_WEB;
   const found = web.match(/\/server\/([\w-]+)\/details\?(?:[^#]*&)?key=([^&#]+)/);
   const path = found ? `preplay/?metadataKey=${encodeURIComponent(decodeURIComponent(found[2]))}&metadataType=1&server=${found[1]}` : "";
+  // Android wants a different movie address from iPhone. It goes after "intent:" whole: written the usual
+  // "intent://...;scheme=plex" way, Chrome would drop the colon in "server://".
+  const movie = found ? `plex://server://${found[1]}/com.plexapp.plugins.library${decodeURIComponent(found[2])}` : "plex://";
   return {
     web,
     ios: `plex://${path}`,
     // Chrome on Android opens the app itself, or goes to the fallback address if it can't.
-    android: `intent://${path}#Intent;scheme=plex;package=com.plexapp.android;S.browser_fallback_url=${encodeURIComponent(web)};end`,
+    android: `intent:${movie}#Intent;package=com.plexapp.android;S.browser_fallback_url=${encodeURIComponent(web)};end`,
   };
 }
 

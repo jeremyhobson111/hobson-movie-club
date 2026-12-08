@@ -22,7 +22,8 @@ test("a movie's Plex address becomes links straight to that movie", () => {
   const path = "preplay/?metadataKey=%2Flibrary%2Fmetadata%2F42&metadataType=1&server=abc123";
   assert.equal(to.web, url);
   assert.equal(to.ios, `plex://${path}`);
-  assert.ok(to.android.startsWith(`intent://${path}#Intent;scheme=plex;`));
+  assert.ok(to.android.startsWith("intent:plex://server://abc123/com.plexapp.plugins.library/library/metadata/42#Intent;package="));
+  assert.equal(new URL(to.android).href, to.android); // the browser must not rewrite it
   assert.ok(to.android.includes(encodeURIComponent(url)));
 });
 
