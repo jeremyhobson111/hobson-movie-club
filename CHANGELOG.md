@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Fixed: "About this movie" stopped working once the trailer had loaded.
 - Fixed: the home screen crashed once the week's movie was on Plex.
 - Club shelf (not installed yet): a server script puts picked movies and subtitles in their own Plex library (DEC-025).
 - "Open Plex" now tries the Plex app on Android, iPhone and iPad (falling back to the web) and aims straight at that week's movie.
