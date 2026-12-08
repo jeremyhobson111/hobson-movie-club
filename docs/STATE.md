@@ -3,7 +3,7 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
-- "Open Plex" tries the phone app first, then the web (2026-12-07, `js/club/plex-link.js`). Not yet tried on a real phone.
+- "Open Plex" tries the phone app first, then the web (2026-12-07, `js/club/plex-link.js`). App opens on Android; opening straight to the movie (link from the `seerr` function) not yet tried on a phone.
 - Tutorial live (2026-12-07, #66, DEC-024): `tutorial.html` with step-by-step pictures and a 7-minute narrated video, opened from the top of the club's Help screen. Pictures from practice mode only.
 - Practice club built (DEC-015): the rules, all screens, animations, and fake members with a clock you control. Tested at phone size.
 - Live at https://hobsonmovieclub.com: GitHub Pages publishes on every merge to `main` (DEC-003). Invite-only login, branded emails (Resend).

@@ -30,3 +30,18 @@ test("a practice movie is still found by title and year", async () => {
   assert.deepEqual(log.map((p) => p.action), ["search", "movie"]);
   assert.equal(film.poster, "p.jpg");
 });
+
+test("asks Seerr once for a movie's Plex address", async () => {
+  const asked = [];
+  let ready;
+  const done = new Promise((resolve) => { ready = resolve; });
+  const info = makeInfo({ session: {}, onReady: ready, call: async (session, name, { params }) => {
+    asked.push([name, params.id]);
+    return { data: { status: "available", plexUrl: "https://app.plex.tv/x" }, session };
+  } });
+  assert.equal(info.plex({ id: "a", tmdbId: 7 }), null);
+  assert.equal(info.plex({ id: "a", tmdbId: 7 }), null);
+  await done;
+  assert.equal(info.plex({ id: "a", tmdbId: 7 }), "https://app.plex.tv/x");
+  assert.deepEqual(asked, [["seerr", "7"]]);
+});

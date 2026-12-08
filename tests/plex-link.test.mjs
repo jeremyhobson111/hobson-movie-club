@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deviceKind, openIosApp, PLEX_ANDROID, PLEX_WEB } from "../js/club/plex-link.js";
+import { deviceKind, openIosApp, plexTargets, PLEX_WEB } from "../js/club/plex-link.js";
 
 test("tells Android, iPhone, iPad and computers apart", () => {
   assert.equal(deviceKind("Mozilla/5.0 (Linux; Android 10; K)", 5), "android");
@@ -11,8 +11,19 @@ test("tells Android, iPhone, iPad and computers apart", () => {
 });
 
 test("Android link falls back to Plex on the web", () => {
-  assert.ok(PLEX_ANDROID.includes("package=com.plexapp.android"));
-  assert.ok(PLEX_ANDROID.includes(`S.browser_fallback_url=${encodeURIComponent(PLEX_WEB)};`));
+  const { android } = plexTargets(null);
+  assert.ok(android.includes("package=com.plexapp.android"));
+  assert.ok(android.includes(`S.browser_fallback_url=${encodeURIComponent(PLEX_WEB)};`));
+});
+
+test("a movie's Plex address becomes links straight to that movie", () => {
+  const url = "https://app.plex.tv/desktop#!/server/abc123/details?key=%2Flibrary%2Fmetadata%2F42";
+  const to = plexTargets(url);
+  const path = "preplay/?metadataKey=%2Flibrary%2Fmetadata%2F42&metadataType=1&server=abc123";
+  assert.equal(to.web, url);
+  assert.equal(to.ios, `plex://${path}`);
+  assert.ok(to.android.startsWith(`intent://${path}#Intent;scheme=plex;`));
+  assert.ok(to.android.includes(encodeURIComponent(url)));
 });
 
 function fakeWindow() {
