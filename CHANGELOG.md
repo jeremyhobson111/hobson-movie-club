@@ -3,6 +3,8 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Changed
+- "Now showing" now prints a cinema ticket with scores and trailer.
 
 ## [0.1.0] - 2026-12-08
 First release. The weekly movie club is live.

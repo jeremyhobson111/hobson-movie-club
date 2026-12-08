@@ -379,3 +379,29 @@ img.avatar { object-fit: cover; padding: 0; }
   /* The two movie choices sit side by side. */
   .club main[data-screen="pick"] :is(.offers, .curtain-stage) { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 32px; align-items: start; }
 }
+
+/* ---------- the "Now showing" ticket ---------- */
+.tk-slot { flex: none; position: relative; z-index: 1; width: min(88vw, 320px); height: 14px; border-radius: 8px; background: #05070d; border: 2px solid var(--gold); }
+/* Clips the top, so the ticket looks like it is coming out of the slot above. */
+.tk-feed { flex: none; margin-top: -7px; padding: 0 12px 12px; overflow: hidden; }
+.tk { position: relative; width: min(78vw, 280px); color: #2b210a; animation: tk-feed 1.6s steps(16) both; }
+.tk-body, .tk-stub { background: #f3e7c6; }
+.tk-body { display: flex; flex-direction: column; align-items: center; padding: 18px 16px 12px; border-radius: 12px 12px 0 0;
+  mask: radial-gradient(circle at 0 100%, transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 11px, #000 12px) right / 51% 100% no-repeat; }
+.tk-body .poster { width: 150px; border-color: #7a560f; }
+.tk-body .title-card span { font-size: 1.1rem; }
+.club .tk-body h2 { margin: 12px 0 4px; color: #2b210a; font: italic 700 1.5rem/1.2 Georgia, serif; }
+.club .tk-body h2::after { display: none; }
+.club .tk-body p { margin: 0; font-size: .85rem; }
+.tk-stub { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 12px 8px; border-top: 2px dashed #7a560f; border-radius: 0 0 12px 12px;
+  mask: radial-gradient(circle at 0 0, transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 11px, #000 12px) right / 51% 100% no-repeat; }
+.tk-stub > * { display: flex; flex-direction: column; align-items: center; gap: 2px; color: inherit; text-decoration: none; }
+.club .tk-stub small { line-height: 1.2; }
+.tk-stub img { width: 22px; height: 22px; object-fit: contain; }
+.tk-stub a { justify-content: space-between; min-height: 48px; }
+.tk-stub a b { font-size: 1.35rem; line-height: 22px; }
+.tk-stamp { position: absolute; top: 34px; right: -8px; padding: 4px 10px; border: 3px solid #a32d2d; border-radius: 6px; color: #a32d2d; background: rgba(243, 231, 198, .9);
+  font: 800 .85rem/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; rotate: 12deg; opacity: 0; }
+.tk.stamped .tk-stamp { opacity: 1; animation: stamp .3s ease-in both; }
+.tk-line { animation: rise .6s 1.7s ease-out both; }
+@keyframes tk-feed { from { transform: translateY(-102%); } }

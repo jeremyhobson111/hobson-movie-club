@@ -69,14 +69,33 @@ export function curtainStage(...kids) {
   return stage;
 }
 
-export function nowShowing(film, line) {
+// The movie as a cinema ticket: poster and title, then a stub with whatever scores and trailer we have.
+export function movieTicket(film, trailerUrl = null) {
+  const score = (value, good, bad, label) => (value == null ? null : h("div", {},
+    h("img", { src: `img/${value >= 60 ? good : bad}.png`, alt: "" }), h("b", { textContent: `${value}%` }), h("small", { textContent: label })));
+  const stub = [
+    score(film.critic, "rt-fresh", "rt-rotten", "critics"),
+    score(film.audience, "rt-popcorn", "rt-popcorn-spilled", "audience"),
+    trailerUrl ? h("a", { href: trailerUrl, target: "_blank", rel: "noopener" }, h("b", { textContent: "▶" }), h("small", { textContent: "trailer" })) : null,
+  ].filter(Boolean);
+  return h("div", { className: "tk" },
+    h("div", { className: "tk-body" }, poster(film, "big"), h("h2", { textContent: film.title }), h("p", { textContent: metaLine(film) })),
+    stub.length ? h("div", { className: "tk-stub" }, ...stub) : null,
+    h("span", { className: "tk-stamp", textContent: "Admit all", ariaHidden: "true" }));
+}
+
+export function nowShowing(film, line, trailerUrl = null) {
   return spotlight({
     label: `Now showing: ${film.title}`, done: "Let’s watch!",
-    fill(inner, box) {
+    async fill(inner, box) {
+      const ticket = movieTicket(film, trailerUrl);
       inner.append(
         h("div", { className: "marquee" }, h("span", { textContent: "Now showing" })),
-        poster(film, "big rise"), h("h2", { textContent: film.title }),
-        h("p", { className: "muted", textContent: metaLine(film) }), h("p", { textContent: line }));
+        h("div", { className: "tk-slot", ariaHidden: "true" }), h("div", { className: "tk-feed" }, ticket),
+        h("p", { className: "tk-line", textContent: line }));
+      await wait(1700); // the ticket finishes feeding out of the slot
+      ticket.classList.add("stamped");
+      await wait(250);
       confetti(box);
     },
   });
