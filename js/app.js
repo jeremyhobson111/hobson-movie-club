@@ -47,6 +47,7 @@ function showCodeEntry(email) {
   const msg = h("p", { className: "error" });
   const form = h("form", { className: "card" },
     h("p", { textContent: `Check ${email}. Click the link in the email, or type the code here.` }),
+    h("p", { className: "muted", textContent: "Using the club from your home screen? Type the code. Tapping the link signs you in to your web browser instead." }),
     code, h("button", { type: "submit", textContent: "Sign in" }), msg);
   form.onsubmit = async (e) => {
     e.preventDefault();

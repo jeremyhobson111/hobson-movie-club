@@ -3,6 +3,8 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
+- 2026-12-07: fixed two crashes from the Open Plex change (home screen; About this movie once the trailer loaded). `tests/club-screens.test.mjs` draws screens and checks imports. Added a type-the-code tip on sign-in.
+- Club shelf installed on Unraid by the owner; the picked movie shows in its own Plex library.
 - "Open Plex" tries the phone app first, then the web (2026-12-07, `js/club/plex-link.js`). App opens on Android; **Paused:** on Android it opens Plex but not the movie (two link forms tried). Next check: on a computer, does Open Plex show the movie page? If not, Seerr isn't giving us its address.
 - Tutorial live (2026-12-07, #66, DEC-024): `tutorial.html` with step-by-step pictures and a 7-minute narrated video, opened from the top of the club's Help screen. Pictures from practice mode only.
 - Practice club built (DEC-015): the rules, all screens, animations, and fake members with a clock you control. Tested at phone size.
@@ -23,7 +25,7 @@
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
-- Club shelf (DEC-025, `docs/areas/club-shelf.md`): merged and `club-picks` deployed. Next: install on Unraid, dry run first, then the Plex library.
+- Club shelf (DEC-025): running; confirm the owner set the 15-minute User Scripts schedule.
 - Everything else is merged and deployed (`club` v7, `club-films` v3).
 - Not tried: real push on a phone, the admin invite box against the real Supabase.
 - The tutorial video can be remade with `scripts/tutorial/` (see its README) when screens change.

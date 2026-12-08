@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Sign-in screen: home screen app users are told to type the code instead of tapping the link.
 - Fixed: "About this movie" stopped working once the trailer had loaded.
 - Fixed: the home screen crashed once the week's movie was on Plex.
 - Club shelf (not installed yet): a server script puts picked movies and subtitles in their own Plex library (DEC-025).
