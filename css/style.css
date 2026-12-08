@@ -52,9 +52,8 @@ button.muted { background: transparent; box-shadow: none; text-transform: none; 
 .muted { color: var(--muted); }
 /* Waiting: a film reel spinning in the middle (see spinner() in js/dom.js). */
 .spinner { display: grid; place-content: center; min-height: 112px; grid-column: 1 / -1; }
-.spinner::before { content: ""; width: 64px; height: 64px; background: url("../img/reel.svg") center / contain no-repeat; animation: reel 1.4s linear infinite; }
+.spinner::before { content: ""; width: 64px; height: 64px; background: url("../img/reel.svg") center / contain no-repeat; }
 main > .spinner { min-height: 60vh; }
-@keyframes reel { to { rotate: 1turn; } }
 .error { color: var(--err); }
 .hint { color: var(--muted); font-size: .9rem; }
 .sign { font-style: italic; color: var(--muted); }
