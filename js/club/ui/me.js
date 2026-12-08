@@ -1,6 +1,6 @@
 // Standings, My Stats, Profile, and the end-of-season winners.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, avatar, withCrown, nameOf, plural, dateOf, when, poster, metaLine, local, icon } from "./parts.js";
+import { p, h2, h3, section, button, go, back, avatar, withCrown, nameOf, plural, dateOf, when, poster, metaLine, local, icon, goldenTicket } from "./parts.js";
 import { filmSearch } from "./pick.js";
 import { raffleReveal } from "./fx.js";
 
@@ -53,13 +53,22 @@ export function standings({ v }) {
   ];
 }
 
+// Progress toward the raffle, drawn like a tear-off stub.
+function raffleCard(s, min) {
+  const line = s.qualified ? "🎉 You’re in the drawing!"
+    : s.canStillQualify ? `${plural(s.needed, "more movie")} to join the drawing` : "Not this season";
+  return h("div", { className: `tearoff ${s.qualified ? "in" : ""}` },
+    h("div", { className: "tearoff-main" }, h("small", { textContent: "Raffle progress" }), h("p", { textContent: line }),
+      h("div", { className: "tearoff-bar", ariaHidden: "true" }, h("div", { style: `width:${Math.min(100, Math.round((s.rated / min) * 100))}%` }))),
+    h("div", { className: "tearoff-stub" }, h("b", { textContent: s.rated }), h("span", { textContent: s.qualified ? "rated" : `of ${min}` })));
+}
+
 export function stats({ v }) {
   const s = v.stats;
   const { closing } = v;
   const oldMe = closing?.standings.find((t) => t.id === v.me.id);
   const min = v.season.minRatings;
-  const raffle = s.qualified ? "🎉 You’re in the raffle!"
-    : s.canStillQualify ? `Rate ${plural(s.needed, "more movie")} on time to get into the raffle. There ${s.roundsLeft === 1 ? "is 1 chance" : `are ${s.roundsLeft} chances`} left.`
+  const raffle = s.canStillQualify ? `Only ratings in by Sunday night count. There ${s.roundsLeft === 1 ? "is 1 chance" : `are ${s.roundsLeft} chances`} left.`
       : "There aren’t enough movies left to reach the raffle this season. Your points still count for the crown, and a new season starts soon!";
   const chips = (x) => [["Rated", x.rate], ["Closest guess", x.guess], ["Voted", x.vote], ["Favorite review", x.win]].filter(([, n]) => n)
     .map(([label, n]) => h("span", { className: "chip", textContent: `${label} +${n}` }));
@@ -72,12 +81,10 @@ export function stats({ v }) {
       h("div", {}, h("b", { textContent: s.points ? `#${s.rank}` : "–" }), h("span", { textContent: "place" })),
       h("div", {}, h("b", { textContent: s.wins }), h("span", { textContent: s.wins === 1 ? "review win" : "review wins" }))),
     p("Each point is one raffle ticket.", "center muted")),
-    section(h3(`Movies rated on time: ${s.rated}`),
-      h("div", { className: "frames", role: "img", ariaLabel: `${Math.min(s.rated, min)} of the ${min} needed for the raffle` },
-        Array.from({ length: min }, (_, i) => h("span", { className: i < s.rated ? "full" : "", textContent: i < s.rated ? "★" : "" }))),
-      p(raffle),
+    section(raffleCard(s, min),
+      s.qualified ? null : p(raffle, "muted"),
       s.odds ? p(`If the raffle were drawn now, you’d have about a ${Math.max(1, Math.round(s.odds * 100))}% chance of winning.`, "muted") : null),
-    v.me.tickets ? section(h("div", { className: "golden still" }, h("small", { textContent: plural(v.me.tickets, "ticket") }), h("b", { textContent: "Golden Ticket" })), p("You can use it when it’s your turn to pick.", "center")) : null,
+    v.me.tickets ? section(goldenTicket(), p(`You have ${plural(v.me.tickets, "ticket")}. Use it when it’s your turn to pick.`, "center")) : null,
     twinSection(v),
     badgeSection(v),
     section(h3("Where your points came from"), s.history.length ? s.history.map((x) => h("a", { className: "row-link", href: `#/movie/${x.id}` },
@@ -169,7 +176,7 @@ export function season({ v }, id) {
   return [
     back("Standings", "standings"), h2(`Season ${s.number}`),
     p(`Finished ${dateOf(v, s.at)}`, "center muted"),
-    section(h("div", { className: `golden ${s.raffleWinner ? "won" : "still"}` }, h("small", { textContent: "Golden Ticket" }), h("b", { textContent: s.raffleWinner ? nameOf(v, s.raffleWinner) : "Not won" })),
+    section(goldenTicket({ name: s.raffleWinner ? nameOf(v, s.raffleWinner) : "Not won", className: s.raffleWinner ? "won" : "" }),
       p(s.raffleWinner ? "Can pick any movie the club hasn’t had, on one future turn." : "Nobody rated enough movies to be in the raffle.", "center")),
     v.wraps.some((w) => w.key === `season-${s.number}`) ? go(`✨ Play Season ${s.number} Wrapped`, `wrapped/season-${s.number}`) : null,
     section(h3("👑 Most points"), p(s.crowned.length ? `${names(v, s.crowned)}, with ${plural(s.topPoints, "point")}` : "Nobody scored this season.")),

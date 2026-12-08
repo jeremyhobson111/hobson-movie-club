@@ -1,6 +1,6 @@
 // Picking the movie: five A-or-B choices, the curtain, then one of five movies. Or a Golden Ticket.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, back, poster, metaLine, catChip, dialog, when, go, local } from "./parts.js";
+import { p, h2, h3, section, button, back, poster, metaLine, catChip, dialog, when, go, local, goldenTicket } from "./parts.js";
 import { filmFacts } from "./week.js";
 import { curtainStage, nowShowing, wait } from "./fx.js";
 
@@ -134,8 +134,8 @@ function offersScreen(app, r) {
 }
 
 function ticketCard(app) {
-  return section(h("div", { className: "golden still" }, h("small", { textContent: "You have a" }), h("b", { textContent: "Golden Ticket" })),
-    p("Skip all this and pick any movie the club hasn’t had yet. Or save it for your next turn."),
+  return section(goldenTicket(),
+    p("You have a Golden Ticket! Skip all this and pick any movie the club hasn’t had yet. Or save it for your next turn."),
     h("div", { className: "stack" }, go("Use my Golden Ticket", "ticket", "btn ghost")));
 }
 

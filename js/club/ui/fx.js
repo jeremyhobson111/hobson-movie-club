@@ -1,6 +1,7 @@
 // The fun moments. Each can be skipped with one tap, and people whose phone asks for less motion
 // get the same information without the movement.
 import { h } from "../../dom.js";
+import { goldenTicket } from "./parts.js";
 import { button, poster, metaLine } from "./parts.js";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -120,7 +121,7 @@ export function raffleReveal(names, winner, line) {
   return spotlight({
     label: `The Golden Ticket goes to ${winner}`, done: "Hooray!",
     async fill(inner, box) {
-      const ticket = h("div", { className: "golden" }, h("small", { textContent: "Golden Ticket" }), h("b", { textContent: "…" }));
+      const ticket = goldenTicket({ name: "…" });
       inner.append(h("p", { className: "muted", textContent: "The Golden Ticket goes to" }), ticket);
       const name = ticket.querySelector("b");
       if (!calm() && names.length > 1) {
