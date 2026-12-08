@@ -3,14 +3,14 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
-### Changed
-- While something loads you now see a spinning film reel in the middle, instead of the word "Loading…".
-
 ### Fixed
+- A movie's page shows its whole story, and short stories no longer stop mid-word.
+- Two out-of-date lines on the Admin screens (where members turn on notifications, and the movie list count).
 - The Trailer button on This Week now responds to taps (the title area was covering it).
 - A movie without a tagline no longer shows the word "null" under it.
 
 ### Changed
+- While something loads you now see a spinning film reel in the middle, instead of the word "Loading…".
 - "Now showing" now prints a cinema ticket with scores, a Watch on Plex button and a trailer that plays on the ticket.
 - This Week's movie is a cinema banner card: scene picture, small trailer button, scores on one line, Watch on Plex, and who picked it with the category.
 - A movie's page opens with the same banner edge to edge, then the story and a row of cast photos.

@@ -28,6 +28,13 @@ export const h2 = (textContent) => h("h2", { textContent, tabIndex: -1 });
 export const h3 = (textContent) => h("h3", { textContent });
 export const section = (...kids) => h("section", { className: "card" }, ...kids);
 
+// The one-line story saved with each movie is cut at 160 letters, sometimes mid-word: end it on a whole word with "…".
+export function storyLine(film, info) {
+  const s = film.story || info?.overview || "";
+  if (s.length < 150 || /[.!?"'”’)…]$/.test(s)) return s || null;
+  return `${s.slice(0, s.lastIndexOf(" ")).replace(/[,;:\s]+$/, "")}…`;
+}
+
 export function button(label, onclick, className = "") {
   return h("button", { type: "button", className, textContent: label, onclick });
 }

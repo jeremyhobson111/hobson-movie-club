@@ -97,7 +97,7 @@ export function notificationsView(store, data) {
   }
 
   const box = h("div", {},
-    h("p", { className: "hint", textContent: "Send test notifications to members' phones and computers. Every message is marked “Test:” so nobody mistakes it for the real thing. Members turn notifications on themselves, from the card on the survey page." }),
+    h("p", { className: "hint", textContent: "Send test notifications to members' phones and computers. Every message is marked “Test:” so nobody mistakes it for the real thing. Members turn notifications on themselves, at the bottom of their Profile." }),
     card(h("label", {}, "Kind of notification", preset), h("label", {}, "Title", title), h("label", {}, "Message", body), status),
     lists);
 

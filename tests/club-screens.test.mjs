@@ -8,6 +8,7 @@ import { movie } from "../js/club/ui/movie.js";
 import { admin } from "../js/club/ui/admin.js";
 import { help } from "../js/club/ui/help.js";
 import { movieTicket } from "../js/club/ui/fx.js";
+import { storyLine } from "../js/club/ui/parts.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
 globalThis.document = { createElement: el, createElementNS: el, createTextNode: el };
@@ -49,6 +50,14 @@ test("movie screens add nothing empty before the movie details load", () => {
 });
 
 // A name used but never imported only fails when that line runs, so check every screen file for it.
+test("a story cut off mid-word ends on a whole word with an ellipsis", () => {
+  const cut = "On 15 January 2009, the world witnessed the 'Miracle on the Hudson' when Captain 'Sully' Sullenberger glided his disabled plane onto the Hudson River, saving th";
+  assert.equal(storyLine({ story: cut }), "On 15 January 2009, the world witnessed the 'Miracle on the Hudson' when Captain 'Sully' Sullenberger glided his disabled plane onto the Hudson River, saving…");
+  assert.equal(storyLine({ story: "A short one." }), "A short one.");
+  assert.equal(storyLine({}, { overview: "From the details." }), "From the details.");
+  assert.equal(storyLine({}), null);
+});
+
 test("screen files import every shared helper they use", () => {
   const parts = readFileSync("js/club/ui/parts.js", "utf8");
   const shared = [...parts.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
