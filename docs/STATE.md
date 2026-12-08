@@ -3,6 +3,7 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
+- 2026-12-08: This Week reminds anyone with under 3 favorites. Unmatched survey favorites matched by hand in the live club (owner approved). Seven members now have 3.
 - 2026-12-07: Admin hub inside the club (`js/club/ui/admin.js`, tools shared with admin.html via `js/admin-views.js`). Not yet tried against real data. Old admin page kept for now.
 - 2026-12-07: wide-screen layout for computers (900px and up, end of `css/club.css`).
 - 2026-12-07: 16 badges (Century club has bronze, silver, gold, diamond), medal look and unlock pop-up; tear-off raffle card and new Golden Ticket.
