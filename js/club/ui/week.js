@@ -39,7 +39,7 @@ function movieHero(app, v, r) {
     h("h3", { className: "film-title", textContent: r.film.title }),
     p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category)), p(by, "muted"), plexLine(r),
     h("div", { className: "stack" },
-      r.plex?.status === "available" ? plexButton(app.info.plex?.(r.film)) : null,
+      r.plex?.status === "available" ? plexButton(app.info.plex?.(r.film), r.film.title) : null,
       r.stage === "watching" && !r.mine && v.todos[0]?.kind !== "rate" ? go("I’ve watched it: rate it", `rate/${r.id}`) : null,
       go("About this movie", `movie/${r.id}`, "btn ghost"),
       r.mine && r.stage === "watching" ? go("Change my rating", `rate/${r.id}`, "btn ghost") : null));

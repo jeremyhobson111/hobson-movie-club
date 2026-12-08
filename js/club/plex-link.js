@@ -3,18 +3,18 @@ export const PLEX_WEB = "https://app.plex.tv/";
 
 // Where to send someone for one movie. `movieUrl` is that movie's Plex web address from Seerr
 // (".../#!/server/<id>/details?key=<movie>"), or nothing, which means just open Plex.
-export function plexTargets(movieUrl) {
+export function plexTargets(movieUrl, title = "") {
   const web = /^https:\/\//.test(movieUrl ?? "") ? movieUrl : PLEX_WEB;
-  const found = web.match(/\/server\/([\w-]+)\/details\?(?:[^#]*&)?key=([^&#]+)/);
-  const path = found ? `preplay/?metadataKey=${encodeURIComponent(decodeURIComponent(found[2]))}&metadataType=1&server=${found[1]}` : "";
-  // Android wants a different movie address from iPhone. It goes after "intent:" whole: written the usual
-  // "intent://...;scheme=plex" way, Chrome would drop the colon in "server://".
-  const movie = found ? `plex://server://${found[1]}/com.plexapp.plugins.library${decodeURIComponent(found[2])}` : "plex://";
+  const found = web.match(/\/server\/([\w-]+)\/details\?(?:[^#]*&)?key=%2Flibrary%2Fmetadata%2F(\d+)/i);
+  // The phone app's own address for a movie in a server's library. Plex doesn't document it: it was read from
+  // the Android app and tried on a phone (2026-12-07). The words before the number are only a readable name.
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "movie";
+  const path = found ? `libraries/${found[1]}/movie/${slug}/${found[2]}` : "";
   return {
     web,
     ios: `plex://${path}`,
     // Chrome on Android opens the app itself, or goes to the fallback address if it can't.
-    android: `intent:${movie}#Intent;package=com.plexapp.android;S.browser_fallback_url=${encodeURIComponent(web)};end`,
+    android: `intent://${path}#Intent;scheme=plex;package=com.plexapp.android;S.browser_fallback_url=${encodeURIComponent(web)};end`,
   };
 }
 
