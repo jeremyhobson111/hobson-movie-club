@@ -140,7 +140,7 @@ export function viewFor(state, uid, ctx) {
     },
     hallOfFame: finished.map((s) => ({ number: s.number, ...s.result })).reverse(),
     twins: tasteTwins(state, uid),
-    badges: badges(state, uid, ctx.s),
+    badges: badges(state, uid, ctx.s, ctx.films),
     wraps: wraps(state, uid, ctx),
     inbox: [...(state.inbox[uid] ?? [])].reverse().slice(0, 50),
     unread: (state.inbox[uid] ?? []).filter((n) => !n.read).length,

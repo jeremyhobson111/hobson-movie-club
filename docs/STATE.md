@@ -3,6 +3,7 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
+- 2026-12-07: 16 badges (Century club has bronze, silver, gold, diamond), medal look and unlock pop-up; tear-off raffle card and new Golden Ticket.
 - 2026-12-07: badges that needn't wait now count right away (`club` v10, see HANDOFF for the new way to deploy it). Open Plex reaches the movie from the owner's Android phone; iPhone still to be tried.
 - 2026-12-07: fixed two crashes from the Open Plex change (home screen; About this movie once the trailer loaded). `tests/club-screens.test.mjs` draws screens and checks imports. Added a type-the-code tip on sign-in.
 - Club shelf installed on Unraid by the owner; the picked movie shows in its own Plex library.

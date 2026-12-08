@@ -118,6 +118,7 @@ export function rate(app, id) {
     if (!first) return app.toast("Changes saved");
     if (r.lateNow) await ticketStub("Review added!", "Thanks for catching up. Reviews added late don’t earn points, but everyone can enjoy them after the reveal.", 0);
     else await ticketStub("Rating saved!", `It stays secret until ${when(v, r.times.scores)}. You can change it until then.`, points.rate);
+    app.celebrate?.();
   });
 
   return [
