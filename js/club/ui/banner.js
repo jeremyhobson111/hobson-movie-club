@@ -21,8 +21,9 @@ export function movieBanner(app, r, { full = false } = {}) {
   card.append(pickedBy(app.v, r), art,
     h("div", { className: "cb-head" }, picture,
       h("div", {}, full ? h2(film.title) : h("h3", { textContent: film.title }), metaRow(film), scores(film, r.stage === "watching" ? null : r.score),
-        showPlex ? plexPill(r, app.info.plex?.(film)) : null)),
-    info?.tagline ? h("p", { className: "cb-tag", textContent: info.tagline }) : null);
+        showPlex ? plexPill(r, app.info.plex?.(film)) : null)));
+  // Added only when there is one: the page's own append() would print a missing one as the word "null".
+  if (info?.tagline) card.append(h("p", { className: "cb-tag", textContent: info.tagline }));
   return card;
 }
 

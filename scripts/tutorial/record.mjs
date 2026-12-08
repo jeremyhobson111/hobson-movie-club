@@ -206,6 +206,15 @@ const c = {
     const p = h?.parentElement.querySelector("p");
     if (p) p.textContent = "Get a nudge on your phone when it’s your turn to pick, when a movie is due, and when reviews are in.";
   }),
+  // The practice user is also the admin; show Help's last box the way everyone else sees it.
+  memberHelp: () => page.evaluate(() => {
+    const h = [...document.querySelectorAll("h3")].find((x) => x.textContent === "Messages");
+    if (!h) return;
+    h.textContent = "Still stuck?";
+    const box = h.parentElement;
+    box.querySelector("p").textContent = "Send a message and you’ll get a reply right here.";
+    box.querySelector("a").textContent = "Message the admin";
+  }),
   permission: () => page.evaluate(() => {
     const d = document.createElement("div"); d.className = "vid-perm"; d.id = "vid-perm";
     d.innerHTML = `<div class="box"><div class="site">hobsonmovieclub.com wants to</div><h4>🔔 Show notifications</h4><div class="b"><span class="no">Don’t allow</span><span id="vid-allow">Allow</span></div></div>`;

@@ -39,6 +39,15 @@ test("movie page draws once the trailer and cast have loaded", () => {
   assert.ok(find(page, "Someone"));
 });
 
+// A real page prints a null handed to append() as the word "null", so screens must never hand one over.
+test("movie screens add nothing empty before the movie details load", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.film);
+  const app = { v, info: Object.assign(() => null, { plex: () => null }) };
+  const holes = (node) => [node].flat().some((n) => n?.kids && (n.kids.includes(null) || n.kids.includes(undefined) || holes(n.kids)));
+  assert.equal(holes(movie(app, r.id).filter(Boolean)), false);
+});
+
 // A name used but never imported only fails when that line runs, so check every screen file for it.
 test("screen files import every shared helper they use", () => {
   const parts = readFileSync("js/club/ui/parts.js", "utf8");

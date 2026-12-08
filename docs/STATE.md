@@ -5,6 +5,7 @@
 ## Done (2026-12-07 and 08, all published)
 - "Now showing" is a cinema ticket (design C); This Week and movie pages use the cinema banner (design A), with in-site trailers (DEC-027). Not yet tried on a real phone. Picker screen (design B) not started.
 - Release 0.1.0 cut 2026-12-08.
+- Fixed the Trailer button on This Week and a stray "null" under movies. Tutorial video and page remade (new music, under 25 MB, DEC-028).
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).
 - 16 badges with medals and an unlock pop-up; instant where possible. Tear-off raffle card; new Golden Ticket.
@@ -25,9 +26,8 @@
 
 ## Next steps
 1. Watch week 1: ratings, Sunday 9pm scores, Friday reveal.
-2. Remake the tutorial pictures and video (`scripts/tutorial/`) once design changes settle.
-3. Decide whether to retire the old admin page (`admin.html`) after the new screens are proven.
-4. Later: optional `pg_net` linter tidy-up; the `.stuff` commit in an old branch's history (force-push, owner's call).
+2. Decide whether to retire the old admin page (`admin.html`) after the new screens are proven.
+3. Later: optional `pg_net` linter tidy-up; the `.stuff` commit in an old branch's history (force-push, owner's call).
 
 ## Open questions for the user
 - Should Family Favorites skip the 70% score floor? (They don't now, so some favorites may never be offered.)

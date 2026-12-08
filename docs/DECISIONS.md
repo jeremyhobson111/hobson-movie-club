@@ -211,3 +211,7 @@
 - **Decision:** Embed YouTube's privacy-enhanced player (youtube-nocookie.com), loaded only when someone taps Trailer. The screen doesn't redraw in the background while a trailer plays. Rating letters are images cut from the rating lettering and used as stencils (`img/rating/`).
 - **Alternatives considered:** Linking out to YouTube (what we had); autoplaying after the ticket prints (phones often block sound, and it would be loud).
 - **Consequences:** YouTube is contacted only after a tap. The rating images are public with the repo.
+
+## DEC-028: New tutorial music, video under 25 MB (2026-12-08)
+- **Decision:** Replaces the music named in DEC-024 with "Backbay Lounge" by Kevin MacLeod (CC BY 4.0, credited the same way). The video is encoded at 720x1280 and kept under 25 MB.
+- **Why:** The owner found the old track overused, and Messenger only takes files up to 25 MB.
