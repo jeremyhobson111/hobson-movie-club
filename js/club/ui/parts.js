@@ -50,7 +50,7 @@ export function goldenTicket({ name = null, className = "" } = {}) {
 }
 // A badge as a medal: gold, silver or bronze once earned, a dim outline until then.
 export function medal(b, className = "") {
-  return h("span", { className: `medal ${b.got ? b.tier ?? "gold" : "locked"} ${className}`, ariaHidden: "true" }, h("span", { textContent: b.icon }));
+  return h("span", { className: `medal ${b.got ? b.tier ?? "gold" : "locked"} ${b.step ? "step" : ""} ${className}`, ariaHidden: "true" }, h("span", { textContent: b.icon }));
 }
 export const back = (label, route) => go(`‹ ${label}`, route, "back");
 

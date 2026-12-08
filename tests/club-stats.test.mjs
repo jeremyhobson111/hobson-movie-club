@@ -86,6 +86,9 @@ test("the eight newer badges", () => {
   }
   assert.deepEqual([got["Century club"].tier, got["Century club"].need], ["bronze", 25]);
 
+  const many = (n) => of({ ...state, rounds: Array.from({ length: n }, (_, i) => week(i % 12)), seasons: [] })["Century club"];
+  assert.deepEqual([25, 50, 100].map((n) => many(n).tier), ["silver", "gold", "diamond"]);
+
   const none = of({ ...state, rounds, seasons }, "c");
   assert.equal(Object.values(none).filter((b) => b.got).length, 0);
   // A pick the app made for you doesn't count as pleasing anyone.

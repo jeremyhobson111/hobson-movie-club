@@ -30,7 +30,7 @@ function badgeSection(v) {
   return section(h3(`🎖️ Badges (${got} of ${v.badges.length})`), h("ul", { className: "badges" }, v.badges.map((b) => h("li", { className: b.got ? "got" : "" },
     medal(b), h("b", { textContent: b.label }),
     // A badge with steps keeps showing how far the next one is.
-    h("span", { textContent: b.got && b.have >= b.need ? "Earned ✓" : b.need > 1 ? `${b.hint} (${b.have} of ${b.need})` : b.hint })))));
+    h("span", { textContent: b.got && b.have >= b.need ? "Earned ✓" : b.step && b.got ? `${b.tier[0].toUpperCase()}${b.tier.slice(1)} ✓ Next: ${b.need} (${b.have} of ${b.need})` : b.need > 1 ? `${b.hint} (${b.have} of ${b.need})` : b.hint })))));
 }
 
 export function standings({ v }) {

@@ -121,11 +121,11 @@ export function badges(state, uid, s, films = {}) {
   const crowns = results.filter((x) => x.crowned.includes(uid)).length;
 
   const badge = (icon, label, hint, have, need, tier) => ({ icon, label, hint, tier, got: have >= need, have: Math.min(have, need), need });
-  // Century club climbs: bronze at 10, silver at 25, gold at 50. `need` is always the next step.
-  const steps = [[10, "bronze"], [25, "silver"], [50, "gold"]];
+  // Century club climbs: bronze at 10, silver at 25, gold at 50, diamond at 100. `need` is always the next step.
+  const steps = [[10, "bronze"], [25, "silver"], [50, "gold"], [100, "diamond"]];
   const reached = steps.filter(([n]) => rated >= n);
   const next = (steps[reached.length] ?? steps.at(-1))[0];
-  const century = { icon: "🎞️", label: "Century club", hint: `Rate ${next} movies`, tier: reached.at(-1)?.[1] ?? "bronze", got: reached.length > 0, have: Math.min(rated, next), need: next };
+  const century = { step: true, icon: "🎞️", label: "Century club", hint: `Rate ${next} movies`, tier: reached.at(-1)?.[1] ?? "bronze", got: reached.length > 0, have: Math.min(rated, next), need: next };
   return [
     badge("🎬", "Opening night", "Rate your first movie", rated, 1, "bronze"),
     badge("🔥", "On a roll", "Rate 5 movies in a row", longest, 5, "silver"),
