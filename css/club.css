@@ -358,8 +358,8 @@ img.avatar { object-fit: cover; padding: 0; }
   .split > div:first-child { position: sticky; top: 74px; }
   .split > div > .card:first-child { border-top: 0; }
   .split .hero .stack { max-width: 420px; margin-inline: auto; }
-  .next-step .btn { max-width: 420px; }
-  main[data-screen="home"] > .next-step { max-width: 720px; margin-inline: auto; }
+  .next-step .btn { max-width: 340px; margin-inline: auto; }
+  main[data-screen="home"] > .next-step { max-width: 560px; margin-inline: auto; text-align: center; }
 
   /* Sections flow into two columns. */
   .club main:is([data-screen="standings"], [data-screen="stats"], [data-screen="profile"]) { columns: 2; column-gap: 48px; }
