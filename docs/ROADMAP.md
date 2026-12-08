@@ -14,6 +14,8 @@
 - [ ] Schedule movie nights (date, host, chosen movie)
 
 ## Ideas (not committed)
+- Copy each picked movie (and subtitles) into a Hobson Movie Club folder on the Plex server, shown as its own library (being designed)
+- "Open Plex" straight to the movie on phones (paused, see STATE)
 - Survey results page to help decide the club's rules and structure
 
 ## Open questions
