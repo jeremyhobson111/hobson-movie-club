@@ -6,6 +6,7 @@
 - "Now showing" is a cinema ticket (design C); This Week and movie pages use the cinema banner (design A), with in-site trailers (DEC-027). Not yet tried on a real phone. Picker screen (design B) not started.
 - Release 0.1.0 cut 2026-12-08.
 - Fixed the Trailer button on This Week and a stray "null" under movies. Tutorial video and page remade (new music, under 25 MB, DEC-028).
+- A spinning film reel replaced the "Loading…" text (`spinner()` in `js/dom.js`, `img/reel.svg`).
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).
 - 16 badges with medals and an unlock pop-up; instant where possible. Tear-off raffle card; new Golden Ticket.
