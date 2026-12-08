@@ -136,7 +136,7 @@ filt = (
     f"[1:v]fps=30,scale={SW}:{SH}:flags=lanczos,setsar=1[scr];"
     f"[0:v][scr]overlay={SX}:{SY}[a];[a][2:v]overlay={SX}:{SY}[b];[b]subtitles=subs.ass,format=yuv420p[v];"
     f"[3:a]aformat=sample_rates={RATE_HZ}:channel_layouts=stereo,asplit=2[vo][sc];"
-    f"[4:a]aformat=sample_rates={RATE_HZ}:channel_layouts=stereo,volume=0.45,afade=t=in:d=1.5,afade=t=out:st={fade_out:.2f}:d=4[mu];"
+    f"[4:a]aformat=sample_rates={RATE_HZ}:channel_layouts=stereo,volume=0.65,afade=t=in:d=1.5,afade=t=out:st={fade_out:.2f}:d=4[mu];"
     f"[mu][sc]sidechaincompress=threshold=0.06:ratio=2.5:attack=60:release=700:makeup=1[duck];"
     f"[vo]volume=1.6[vo2];[duck][vo2]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aud]"
 )

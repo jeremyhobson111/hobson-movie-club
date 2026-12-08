@@ -5,6 +5,7 @@ All notable changes. Format based on Keep a Changelog; versions follow semver.
 ## [Unreleased]
 ### Fixed
 - The Trailer button on This Week now responds to taps (the title area was covering it).
+- A movie without a tagline no longer shows the word "null" under it.
 
 ### Changed
 - "Now showing" now prints a cinema ticket with scores, a Watch on Plex button and a trailer that plays on the ticket.
@@ -12,6 +13,7 @@ All notable changes. Format based on Keep a Changelog; versions follow semver.
 - A movie's page opens with the same banner edge to edge, then the story and a row of cast photos.
 - Trailers play inside the site instead of opening YouTube.
 - Movie ratings (G, PG, PG-13, R, NC-17, NR) show as their own lettering.
+- The tutorial video and page were remade for the new designs, with new music, and the video now fits in Messenger (under 25 MB).
 
 ## [0.1.0] - 2026-12-08
 First release. The weekly movie club is live.
