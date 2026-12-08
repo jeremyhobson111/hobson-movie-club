@@ -1,5 +1,5 @@
 # Current state
-**Last updated:** 2026-12-06 (launch night)
+**Last updated:** 2026-12-07
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
@@ -21,7 +21,8 @@
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
-- Nothing half-done. Everything is merged to `main` and deployed (`club` v7, `club-films` v3).
+- Tutorial (DEC-024) on branch `feat/tutorial`, PR open, NOT merged: `tutorial.html`, Help button, pictures in `img/tutorial/`. Waiting for the owner to approve the video. The video (`img/tutorial/tutorial.mp4`, 31 MB) is on disk but not committed until approved. The recording scripts are in `scripts/tutorial/` (not committed; they need Playwright and edge-tts, owner's call).
+- Everything else is merged to `main` and deployed (`club` v7, `club-films` v3).
 - Not tried: real push on a phone, the admin invite box against the real Supabase.
 
 ## Next steps

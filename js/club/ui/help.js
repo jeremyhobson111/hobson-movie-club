@@ -9,7 +9,9 @@ export function help({ v }) {
   const topic = (title, ...body) => h("details", { className: "topic" }, h("summary", { textContent: title }), ...body);
   return [
     h2("Help"),
-    section(p("Tap a question to see the answer.")),
+    section(h3("New to the club?"), p("The tutorial walks through everything, with pictures and a short video."),
+      h("div", { className: "stack" }, h("a", { className: "btn", href: "tutorial.html", textContent: "▶ Open the tutorial" }))),
+    section(p("Or tap a question to see the answer.")),
     h("div", { className: "topics" },
       topic("What’s this week’s movie?", p(r.film ? `It’s ${r.film.title}. You can always find it on the This Week tab.` : `It hasn’t been picked yet. ${nameOf(v, r.pickerId)} will choose it by ${when(v, r.times.autoPick)}.`), go("Go to This Week", "home", "btn ghost")),
       topic("How do I watch it?", p("Open the Plex app on your TV, phone or computer, and search for the movie’s name. If it isn’t there yet, it has already been requested and is usually there within a few hours.")),

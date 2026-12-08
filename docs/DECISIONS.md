@@ -180,3 +180,10 @@
 - **Decision:** When a search finds fewer than 5 listed movies, the `club` function asks TMDB, fills in up to 3 matches (best known first) with scores, the same way `club-films` does, and saves them to `club_films`. Listed movies still missing release dates are re-looked-up the same way. The score and watch-at-home rules still apply.
 - **Alternatives considered:** adding single titles by hand (hits the same wall each time); lowering the hourly job's rating-count bar (a much bigger list and more MDBList lookups).
 - **Consequences:** The list grows with whatever people search for, and those movies can come up in draws. Each new movie uses one MDBList lookup.
+
+## DEC-024: Tutorial page and video
+- **Date:** 2026-12-07
+- **Status:** proposed (owner asked for it; the video waits for the owner's approval before it is published).
+- **Decision:** A static `tutorial.html` (linked from the top of the club's Help screen) explains the club step by step with phone screenshots, and plays a tall (9:16) narrated video. All pictures come from practice mode (made-up members), and the "add to home screen" and notification-permission screens are drawings, because those belong to the phone, not the site. The video and pictures live in `img/tutorial/` (published with the site; the video is about 20-30 MB). Narration: Microsoft's free neural voice ("Ava", via edge-tts). Music: "Carefree" by Kevin MacLeod, CC BY 4.0, credited on the page and at the end of the video.
+- **Alternatives considered:** YouTube (unlisted) hosting (smaller repo, but an outside player and account); a wide 16:9 video (better on a TV, smaller on a phone held upright).
+- **Consequences:** When screens change a lot, the pictures and video go stale. The recording tools (Playwright and edge-tts, run from a scratch folder) are not part of the repo; if the tutorial will be remade often, they could move into `scripts/` (a new dev dependency, owner's call).
