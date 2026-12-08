@@ -1,6 +1,6 @@
 # Area: club shelf (picked movies in their own Plex library)
 
-**Status:** built, not yet set up on the server or deployed (DEC-025).
+**Status:** `club-picks` deployed 2026-12-07; server not set up yet (DEC-025).
 
 ## How it works
 - `supabase/functions/club-picks/`: private, read-only list of picked movies (id, title, year). Needs header `x-club-key` matching the `CLUB_PICKS_KEY` secret. Deploy with verify_jwt off.

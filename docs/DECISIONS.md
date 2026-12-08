@@ -190,7 +190,7 @@
 
 ## DEC-025: Club shelf is filled by a script on the Plex server
 - **Date:** 2026-12-07
-- **Status:** accepted (owner's request); not deployed or installed yet.
+- **Status:** accepted (owner's request); function deployed 2026-12-07, server not set up yet.
 - **Context:** The owner wants picked movies, with subtitles, in their own Plex library, kept for good. Server is Unraid; Radarr manages every movie.
 - **Decision:** A bash script on the server pulls the picked movies from a new read-only function `club-picks` (own secret key), finds files through Radarr and hardlinks them into the club folder every 15 minutes.
 - **Alternatives considered:** A Plex collection (rejected: harder to find on a TV); the club pushing to the server (rejected: needs a new way in from the internet); Radarr/Plex keys in Supabase (not needed).

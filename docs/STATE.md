@@ -23,7 +23,7 @@
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
-- Club shelf (DEC-025, `docs/areas/club-shelf.md`): built on `feat/club-shelf`, not merged. Next: owner's OK to deploy `club-picks` and set `CLUB_PICKS_KEY`, then install on Unraid with a dry run.
+- Club shelf (DEC-025, `docs/areas/club-shelf.md`): merged and `club-picks` deployed. Next: install on Unraid, dry run first, then the Plex library.
 - Everything else is merged and deployed (`club` v7, `club-films` v3).
 - Not tried: real push on a phone, the admin invite box against the real Supabase.
 - The tutorial video can be remade with `scripts/tutorial/` (see its README) when screens change.
