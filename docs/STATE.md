@@ -3,6 +3,7 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members, first week opens Mon 2026-12-07). Watch the first week and fix what the family finds.
 
 ## Done (recent sessions)
+- Tutorial live (2026-12-07, #66, DEC-024): `tutorial.html` with step-by-step pictures and a 7-minute narrated video, opened from the top of the club's Help screen. Pictures from practice mode only.
 - Practice club built (DEC-015): the rules, all screens, animations, and fake members with a clock you control. Tested at phone size.
 - Live at https://hobsonmovieclub.com: GitHub Pages publishes on every merge to `main` (DEC-003). Invite-only login, branded emails (Resend).
 - New look (midnight blue and gold, F-2b) is live: curtain header, flat sections, ringless app icons (DEC-012). Invite/login emails restyled and pasted into Supabase.
@@ -21,9 +22,9 @@
 - Seerr requesting is live (DEC-011): admin-only "Request it on Seerr" on the lab page, tried for real 2026-12-02 and it worked (#47). One-pager redone as a picture-first timeline (no questions).
 
 ## In progress
-- Tutorial (DEC-024) on branch `feat/tutorial`, PR open, NOT merged: `tutorial.html`, Help button, pictures in `img/tutorial/`. Waiting for the owner to approve the video. The video (`img/tutorial/tutorial.mp4`, 31 MB) is on disk but not committed until approved. The recording scripts are in `scripts/tutorial/` (not committed; they need Playwright and edge-tts, owner's call).
-- Everything else is merged to `main` and deployed (`club` v7, `club-films` v3).
+- Nothing half-done. Everything is merged to `main` and deployed (`club` v7, `club-films` v3).
 - Not tried: real push on a phone, the admin invite box against the real Supabase.
+- The tutorial's recording scripts are in `scripts/tutorial/` on the owner's computer only (not committed: they need Playwright and edge-tts, owner's call).
 
 ## Next steps
 1. Watch week 1: first picker's turn, auto-pick Tue 8pm, ratings, Sunday 9pm scores.
