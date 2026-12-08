@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://image.tmdb.org">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:780px;overflow:hidden;background:#090d18;color:#f3ead2;font-family:Georgia,"Times New Roman",serif}
+.curtain{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0d1430 0 26px,#162152 26px 52px);opacity:.55}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(245,200,76,.28),transparent 60%)}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:90px;text-align:center}
+.logo{width:210px;height:210px;border-radius:50%;box-shadow:0 0 0 4px #d4ae66,0 0 50px rgba(245,200,76,.5);animation:pop 1s cubic-bezier(.3,1.5,.5,1) both}
+h1{font-size:40px;font-weight:400;font-style:italic;margin-top:34px;animation:up .8s .5s both}
+.line{width:80px;height:3px;background:#d4ae66;margin:16px auto;animation:up .8s .7s both}
+p{font-family:"Segoe UI",Arial,sans-serif;font-size:19px;letter-spacing:3px;text-transform:uppercase;color:#d4ae66;animation:up .8s .9s both}
+.strip{position:absolute;bottom:60px;left:0;display:flex;gap:12px;animation:slide 40s linear infinite}
+.strip img{width:96px;height:144px;border-radius:6px;box-shadow:0 0 0 2px #d4ae66}
+.small{font-size:13px;letter-spacing:0;text-transform:none;color:#b9b2a0;margin-top:30px;line-height:1.5}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+@keyframes slide{to{transform:translateX(-50%)}}
+</style></head><body>
+<div class="curtain"></div><div class="glow"></div>
+<div class="wrap"><img class="logo" src="logo-round.png"><h1 id="t">Hobson Movie Club</h1><div class="line"></div><p id="s">How it all works</p><div class="small" id="c"></div></div>
+<div class="strip" id="strip"></div>
+<script>
+const files = ["7Bjd8kfmDSOzpmhySpEhkUyK2oH","2FC9L9MrjBoGHYjYZjdWQdopVYb","vN5B5WgYscRGcQpVhHl6p9DDTP0","oU7Oq2kFAAlGqbU4VoAE36g4hoI","pThyQovXQrw2m0s9x82twj48Jq4","t3vaWRPSf6WjDSamIkKDs1iQWna","lxM6kqilAdpdhqUl2biYp5frUxE","uDO8zWDhfWwoFdKS4fzkUJt0Rf0","k1Cv5CHJvqGWK1xJDUJz8DojFEy","tVeKscCm2fY1xDXZk8PgnZ87h9S"];
+const strip = document.getElementById("strip");
+for (const f of [...files, ...files]) { const i = new Image(); i.src = `https://image.tmdb.org/t/p/w185/${f}.jpg`; strip.append(i); }
+if (location.search.includes("end")) {
+  document.getElementById("t").textContent = "Enjoy the show!";
+  document.getElementById("s").textContent = "See you at the movies 🍿";
+  document.getElementById("c").innerHTML = "Music: “Carefree” by Kevin MacLeod (incompetech.com)<br>Licensed under Creative Commons: By Attribution 4.0<br>Movie posters and info from TMDB";
+}
+</script></body></html>
