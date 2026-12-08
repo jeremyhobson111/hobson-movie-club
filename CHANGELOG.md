@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- The club's Admin screen has everything from the old admin page, behind tiles, with a "Needs you" box.
 - A proper wide-screen layout on computers: tabs across the top and side-by-side columns. Phones are unchanged.
 - Eight new badges, a medal look, and a "Badge unlocked" celebration.
 - Raffle progress is a tear-off card, and the Golden Ticket has a new look.

@@ -1,6 +1,6 @@
-// Help, notifications, messages, and the admin's inbox.
+// Help, notifications and messages.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, when, happened, avatar, nameOf, dialog, plural } from "./parts.js";
+import { p, h2, h3, section, button, go, back, when, happened, avatar, nameOf, plural } from "./parts.js";
 
 // ---------- help ----------
 export function help({ v }) {
@@ -50,7 +50,7 @@ export function alerts({ v }) {
 // ---------- messages ----------
 const drafts = {};
 
-function thread(app, messages, mineIsAdmin, to) {
+export function thread(app, messages, mineIsAdmin, to) {
   const { v } = app;
   const key = `${v.me.id}-${to ?? "me"}`;
   const box = h("textarea", { rows: 2, maxLength: 2000, placeholder: "Type your message…", ariaLabel: "Your message", value: drafts[key] ?? "" });
@@ -70,31 +70,4 @@ function thread(app, messages, mineIsAdmin, to) {
 
 export function messages(app) {
   return [back("Profile", "profile"), h2("Message the admin"), thread(app, app.v.messages, false)];
-}
-
-export function admin(app, id) {
-  const { v } = app;
-  if (!v.admin) return [back("Profile", "profile"), h2("Admin"), section(p("This page is only for the admin."))];
-  if (id) {
-    if (!v.members[id]) return [back("Admin", "admin"), h2("Not found")];
-    return [back("Admin", "admin"), h2(v.members[id].name), thread(app, v.admin.threads.find((t) => t.id === id)?.messages ?? [], true, id)];
-  }
-  const arrived = async (x) => {
-    const yes = await dialog({
-      title: `Is ${x.title} on Plex?`, body: [p("This stops the hourly checks and alerts.")],
-      buttons: [["Yes, it’s there", true], ["Not yet", null, "ghost"]],
-    });
-    if (yes) await app.act("markOnPlex", { roundId: x.roundId });
-  };
-  return [
-    back("Profile", "profile"), h2("Admin"),
-    section(h3("Messages"), v.admin.threads.length ? v.admin.threads.map((t) => h("a", { className: "row-link", href: `#/admin/${t.id}` }, avatar(v, t.id),
-      h("span", { className: "grow" }, h("b", { textContent: nameOf(v, t.id) }), h("span", { className: "muted clip", textContent: t.messages.at(-1).text })),
-      t.unread ? h("span", { className: "badge", textContent: t.unread }) : null)) : p("No messages yet.", "muted")),
-    section(h3("Movies on Plex"), p("If a movie is missing, it’s requested and checked every hour. You’re told after 3 hours, then once a day, until ratings close.", "hint"),
-      v.admin.plex.length ? v.admin.plex.map((x) => h("div", { className: "person-row" },
-        h("span", { className: "grow" }, h("b", { textContent: x.title }), h("span", { className: x.status === "available" ? "muted" : "gold", textContent: x.status === "available" ? "On Plex ✓" : x.status === "failed" ? "The request failed" : "Requested, but not there yet" }),
-          x.checkedAt ? h("small", { className: "muted", textContent: `Last checked ${happened(v, x.checkedAt)}` }) : null),
-        x.status === "available" ? null : button("It’s there now", () => arrived(x), "ghost small"))) : p("Nothing to check right now.", "muted")),
-  ];
 }

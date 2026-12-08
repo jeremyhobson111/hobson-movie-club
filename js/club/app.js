@@ -12,7 +12,8 @@ import { pick, ticket } from "./ui/pick.js";
 import { movie, movieMoment } from "./ui/movie.js";
 import { rate } from "./ui/rate.js";
 import { standings, stats, profile, season, seasonMoment } from "./ui/me.js";
-import { help, alerts, messages, admin } from "./ui/help.js";
+import { help, alerts, messages } from "./ui/help.js";
+import { admin } from "./ui/admin.js";
 import { wrapped } from "./ui/wrapped.js";
 import { badgeReveal } from "./ui/fx.js";
 import { notificationsCard } from "../notifications.js";
@@ -84,7 +85,7 @@ function render() {
   // Opening a page counts as reading it. The badge updates, but "New" labels stay until the next visit.
   if (name === "alerts" && app.v.unread) markRead("readInbox", {}, name, tab);
   if (name === "messages") markRead("readMessages", {}, name, tab);
-  if (name === "admin" && arg && app.v.admin) markRead("readMessages", { thread: arg }, name, tab);
+  if (name === "admin" && app.v.members[arg] && app.v.admin) markRead("readMessages", { thread: arg }, name, tab);
   if (moment && !document.querySelector("dialog[open]")) moment(app, arg);
 }
 
