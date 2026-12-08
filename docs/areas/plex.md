@@ -23,3 +23,8 @@ By the Plex **ID** typed into the member's card (`plex_accounts.plex_user_id`). 
 - This project does not auto-expose new tables, so **every table a function writes needs an explicit grant to `service_role`** (it is not enough that the role bypasses row-level security). `plex_events` got this wrong at first: the receiver answered 500 until `20261104000300_plex_events_service_role_grant.sql`. When testing a function's database write, test as `service_role`, not as the table owner.
 - Supabase writes the whole request address, including `?key=...`, into its logs. Rotate `PLEX_WEBHOOK_SECRET` (and the address in Plex) if it may have been seen; hide it when reading logs (`replaceRegexpOne(event_message, 'key=[^ "]*', 'key=HIDDEN')`).
 - Plex sends `media.play` when a movie starts, `media.stop` when it stops, and `media.scrobble` once it is watched past ~90%. Many other events (library updates, on-deck) arrive too and are ignored.
+
+## "Open Plex" button (2026-12-07)
+- `js/club/plex-link.js`. The movie's address comes from the `seerr` function (Seerr calls it `mediaUrl`).
+- Phone app route for a movie in a server's library: `plex://libraries/<server id>/movie/<any name>/<rating number>`. Not documented by Plex: read from the Android app and tried on a phone. `plex://preplay` and `plex://server://` are ignored by the current app. iPhone untested.
+- Android uses an `intent://` link with the movie's web page as fallback.
