@@ -91,20 +91,23 @@ export function tasteTwins(state, uid) {
   return { twin: matches[0] ?? null, opposite: matches.length > 1 ? matches.at(-1) : null };
 }
 
+// A badge counts as soon as it's certain. Only your own are ever shown to you, so nothing leaks.
 export function badges(state, uid, s) {
-  const scored = state.rounds.filter((r) => r.done.scores && r.filmId);
+  // Finished weeks, plus one still open that you've already rated (until then it can't break your run).
+  const counted = state.rounds.filter((r) => r.filmId && (r.done.scores || onTime(r).includes(uid)));
+  const firstRated = (r, id) => r.ratings[id].firstAt ?? r.ratings[id].at; // changing a rating keeps your place
   let run = 0, longest = 0, first = 0, guessed = 0, rated = 0;
-  for (const r of scored) {
+  for (const r of counted) {
     const mine = onTime(r).includes(uid);
     run = mine ? run + 1 : 0;
     longest = Math.max(longest, run);
     if (!mine) continue;
     rated += 1;
-    if (onTime(r).every((id) => r.ratings[uid].at <= r.ratings[id].at)) first += 1;
-    if (guessHit(r, uid, s)) guessed += 1;
+    if (onTime(r).every((id) => firstRated(r, uid) <= firstRated(r, id))) first += 1;
+    if (r.done.scores && guessHit(r, uid, s)) guessed += 1;
   }
   const wins = revealed(state).filter((r) => voteResult(r).winners.includes(uid)).length;
-  const replies = revealed(state).flatMap((r) => Object.values(r.replies).flat()).filter((x) => x.by === uid).length;
+  const replies = state.rounds.flatMap((r) => Object.values(r.replies).flat()).filter((x) => x.by === uid).length;
   const badge = (icon, label, hint, have, need) => ({ icon, label, hint, got: have >= need, have: Math.min(have, need), need });
   return [
     badge("🎬", "Opening night", "Rate your first movie", rated, 1),

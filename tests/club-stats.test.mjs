@@ -12,7 +12,7 @@ const state = {
     round(1, { a: rating(5, 1), b: rating(5, 2), c: rating(1, 3) }, { c: "a" }),
     round(2, { a: rating(2, 1), b: rating(2, 2), c: rating(4, 3) }),
     round(3, { a: rating(4, 1), b: rating(4.5, 2), c: rating(2, 3) }),
-    round(4, { a: rating(1, 1), c: rating(5, 2) }, {}, {}), // not scored yet: must never count
+    round(4, { a: rating(1, 1), c: rating(5, 2) }, {}, {}), // not scored yet: only badges that needn't wait count it
   ],
 };
 const ctx = { s: { ...SETTINGS, wrappedMinMovies: 1 }, year: 2027, films: { f1: { title: "One" }, f2: { title: "Two" }, f3: { title: "Three" } } };
@@ -50,7 +50,24 @@ test("taste twins: closest and furthest, on at least three shared movies", () =>
 test("badges count streaks, being first and wins", () => {
   const got = Object.fromEntries(badges(state, "a", SETTINGS).map((b) => [b.label, b]));
   assert.equal(got["Opening night"].got, true);
-  assert.equal(got["On a roll"].have, 3);
+  assert.equal(got["On a roll"].have, 4); // includes the open week "a" has rated
   assert.equal(got["Early bird"].got, true);
   assert.equal(got["Crowd favorite"].got, true);
+});
+
+test("badges that needn't wait count as soon as they happen", () => {
+  const open = (ratings) => ({ ...round(4, ratings, {}, {}), replies: { e: Array.from({ length: 10 }, (_, i) => ({ id: String(i), by: "a", text: "hi", at: i })) } });
+  const of = (rounds) => Object.fromEntries(badges({ ...state, rounds }, "a", SETTINGS).map((b) => [b.label, b]));
+
+  const now = of([open({ a: rating(4, 1, 4) })]);
+  assert.equal(now["Opening night"].got, true);
+  assert.equal(now["On a roll"].have, 1);
+  assert.equal(now["Early bird"].have, 1);
+  assert.equal(now["Chatterbox"].got, true);
+  assert.equal(now["Mind reader"].have, 0); // needs the group score
+
+  // A week you haven't rated yet doesn't end your run while it's still open.
+  assert.equal(of([...state.rounds.slice(0, 3), open({ c: rating(5, 2) })])["On a roll"].have, 3);
+  // Changing your rating later doesn't cost you "first to rate".
+  assert.equal(of([open({ a: { ...rating(4, 9), firstAt: 1 }, c: rating(5, 2) })])["Early bird"].have, 1);
 });

@@ -263,7 +263,7 @@ export const ACTIONS = {
     r.ratings[uid] = {
       // A random id stands in for the author while votes are anonymous.
       entry: before?.entry ?? randomId(ctx.rng), stars, guess: late || guess === null ? null : Math.round(guess * 10) / 10,
-      text: cleanText(text, 1000), gif: gif || null, at: ctx.now, late,
+      text: cleanText(text, 1000), gif: gif || null, at: ctx.now, late, firstAt: before?.firstAt ?? before?.at ?? ctx.now,
     };
   },
   vote(state, ctx, uid, { roundId, entry }) {
