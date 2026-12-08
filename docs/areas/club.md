@@ -39,3 +39,6 @@ Family one-pager (private until the owner shares it): https://claude.ai/artifact
 
 ## Search finds any movie (2026-12-06)
 The club's list is only TMDB's best-known movies, so a newer favorite can be missing. The server's `search` now asks TMDB when fewer than 5 listed movies match, fills in up to 3 real matches (details + MDBList scores, same as `club-films`) and saves them to the list. Needs the TMDB and MDBList secrets already set for `club-films`. Movies with no scores, shorts and TV movies are skipped; the age rule still applies.
+
+## Deploying the `club` function
+Done through the Supabase connector (`deploy_edge_function`, `verify_jwt` off, entry `supabase/functions/club/index.ts`). It must be sent **every** file it imports, by repo-relative path (14 on 2026-12-06: `club/index.ts` and `handler.ts`, `club-films/film.ts`, `_shared/seerr.ts`, and `js/club/` favorites, draw, categories, time, settings, view, stats, scoring, engine, gifs). Afterwards, fetch it back (`get_edge_function`) and compare with the repo. There is no Supabase command-line tool on this computer; installing it and signing in once would make deploys much simpler (ask the owner).
