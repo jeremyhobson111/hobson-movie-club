@@ -289,8 +289,21 @@ input[type=range] { width: 100%; height: 48px; accent-color: var(--gold); }
 .badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .badges li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; text-align: center; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font: 500 .85rem/1.3 system-ui, sans-serif; }
 .badges li.got { border-color: var(--gold); color: var(--text); }
-.badges li:not(.got) .badge-icon { filter: grayscale(1); opacity: .45; }
-.badge-icon { font-size: 2rem; line-height: 1; }
+.medal { --metal: #d4af6a; --shine: #fff0b8; display: grid; place-items: center; flex: none; width: 72px; aspect-ratio: 1; background: var(--metal);
+  clip-path: polygon(50.0% 0.0%, 58.4% 7.8%, 69.1% 3.8%, 73.9% 14.2%, 85.4% 14.6%, 85.8% 26.1%, 96.2% 30.9%, 92.2% 41.6%, 100.0% 50.0%, 92.2% 58.4%, 96.2% 69.1%, 85.8% 73.9%, 85.4% 85.4%, 73.9% 85.8%, 69.1% 96.2%, 58.4% 92.2%, 50.0% 100.0%, 41.6% 92.2%, 30.9% 96.2%, 26.1% 85.8%, 14.6% 85.4%, 14.2% 73.9%, 3.8% 69.1%, 7.8% 58.4%, 0.0% 50.0%, 7.8% 41.6%, 3.8% 30.9%, 14.2% 26.1%, 14.6% 14.6%, 26.1% 14.2%, 30.9% 3.8%, 41.6% 7.8%); }
+.medal > span { display: grid; place-items: center; width: 64%; aspect-ratio: 1; border: 2px solid var(--shine); border-radius: 50%; background: #0f172a; font-size: 1.6rem; line-height: 1; }
+.medal.silver { --metal: #b9c3d6; --shine: #eef2fa; }
+.medal.bronze { --metal: #b9794a; --shine: #f0c29a; }
+.medal.locked { --metal: #1c2748; --shine: #52659b; }
+.medal.locked > span { border-style: dashed; filter: grayscale(1); opacity: .5; }
+.medal.big { width: 170px; animation: medal-in .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.medal.big > span { font-size: 3.8rem; border-width: 3px; }
+.unlocked { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-height: 55vh; overflow-y: auto; }
+.unlocked > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.unlocked:not(.one) .medal.big { width: 92px; }
+.unlocked:not(.one) .medal.big > span { font-size: 2rem; }
+.unlocked.one b { font: 700 1.6rem/1.2 Georgia, serif; }
+@keyframes medal-in { from { opacity: 0; transform: scale(.2) rotate(-200deg); } }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
 .wall a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; }
 .wall .poster { width: 100%; }

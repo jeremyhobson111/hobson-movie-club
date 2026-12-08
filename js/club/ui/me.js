@@ -1,6 +1,6 @@
 // Standings, My Stats, Profile, and the end-of-season winners.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, avatar, withCrown, nameOf, plural, dateOf, when, poster, metaLine, local, icon, goldenTicket } from "./parts.js";
+import { p, h2, h3, section, button, go, back, avatar, withCrown, nameOf, plural, dateOf, when, poster, metaLine, local, icon, goldenTicket, medal } from "./parts.js";
 import { filmSearch } from "./pick.js";
 import { raffleReveal } from "./fx.js";
 
@@ -28,8 +28,9 @@ function twinSection(v) {
 function badgeSection(v) {
   const got = v.badges.filter((b) => b.got).length;
   return section(h3(`🎖️ Badges (${got} of ${v.badges.length})`), h("ul", { className: "badges" }, v.badges.map((b) => h("li", { className: b.got ? "got" : "" },
-    h("span", { className: "badge-icon", ariaHidden: "true", textContent: b.icon }), h("b", { textContent: b.label }),
-    h("span", { textContent: b.got ? "Earned ✓" : b.need > 1 ? `${b.hint} (${b.have} of ${b.need})` : b.hint })))));
+    medal(b), h("b", { textContent: b.label }),
+    // A badge with steps keeps showing how far the next one is.
+    h("span", { textContent: b.got && b.have >= b.need ? "Earned ✓" : b.need > 1 ? `${b.hint} (${b.have} of ${b.need})` : b.hint })))));
 }
 
 export function standings({ v }) {

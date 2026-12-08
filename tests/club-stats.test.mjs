@@ -71,3 +71,23 @@ test("badges that needn't wait count as soon as they happen", () => {
   // Changing your rating later doesn't cost you "first to rate".
   assert.equal(of([open({ a: { ...rating(4, 9), firstAt: 1 }, c: rating(5, 2) })])["Early bird"].have, 1);
 });
+
+test("the eight newer badges", () => {
+  const films = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}`, { runtime: i === 0 ? 170 : 100, year: 1950 + i * 10, genres: [`g${i % 8}`] }]));
+  const week = (i, extra = {}) => ({ id: `w${i}`, filmId: `f${i}`, pickerId: "b", done: { scores: 1, reveal: 1 }, ratings: { a: rating(4.5, 1), b: rating(4, 2) }, votes: {}, replies: {}, ...extra });
+  const rounds = Array.from({ length: 10 }, (_, i) => week(i));
+  rounds[1] = week(1, { pickerId: "a", pickedBy: "ticket" });
+  const seasons = [{ number: 1, result: { raffleWinner: "a", crowned: ["a"] } }, { number: 2, result: null }];
+  const of = (st, uid = "a") => Object.fromEntries(badges(st, uid, SETTINGS, films).map((b) => [b.label, b]));
+
+  const got = of({ ...state, rounds, seasons });
+  for (const label of ["Marathoner", "Time traveler", "Genre explorer", "Century club", "Crowd pleaser", "Golden touch", "Lucky ducky", "Royalty"]) {
+    assert.equal(got[label].got, true, label);
+  }
+  assert.deepEqual([got["Century club"].tier, got["Century club"].need], ["bronze", 25]);
+
+  const none = of({ ...state, rounds, seasons }, "c");
+  assert.equal(Object.values(none).filter((b) => b.got).length, 0);
+  // A pick the app made for you doesn't count as pleasing anyone.
+  assert.equal(of({ ...state, rounds: [week(1, { pickerId: "a", pickedBy: "app" })], seasons: [] })["Crowd pleaser"].got, false);
+});

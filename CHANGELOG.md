@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Eight new badges, a medal look, and a "Badge unlocked" celebration.
 - Raffle progress is a tear-off card, and the Golden Ticket has a new look.
 - Badges that don't depend on the week's result (first rating, streaks, early bird, chatterbox) appear right away.
 - "Open Plex" opens the movie in your own library in the phone app.

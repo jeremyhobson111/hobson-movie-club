@@ -1,6 +1,6 @@
 // The fun numbers: season and year "Wrapped", taste twins and badges. Pure, and everything is worked out
 // from what is already public (revealed weeks, or scores that are out), so nothing here can leak a secret.
-import { onTime, guessHit, voteResult } from "./scoring.js";
+import { onTime, guessHit, voteResult, groupScore } from "./scoring.js";
 
 const revealed = (state) => state.rounds.filter((r) => r.done.reveal && r.filmId);
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
@@ -92,7 +92,7 @@ export function tasteTwins(state, uid) {
 }
 
 // A badge counts as soon as it's certain. Only your own are ever shown to you, so nothing leaks.
-export function badges(state, uid, s) {
+export function badges(state, uid, s, films = {}) {
   // Finished weeks, plus one still open that you've already rated (until then it can't break your run).
   const counted = state.rounds.filter((r) => r.filmId && (r.done.scores || onTime(r).includes(uid)));
   const firstRated = (r, id) => r.ratings[id].firstAt ?? r.ratings[id].at; // changing a rating keeps your place
@@ -108,15 +108,40 @@ export function badges(state, uid, s) {
   }
   const wins = revealed(state).filter((r) => voteResult(r).winners.includes(uid)).length;
   const replies = state.rounds.flatMap((r) => Object.values(r.replies).flat()).filter((x) => x.by === uid).length;
-  const badge = (icon, label, hint, have, need) => ({ icon, label, hint, got: have >= need, have: Math.min(have, need), need });
+  // None of these depend on the stars you give, so no badge is a reason to rate differently.
+  const mine = counted.filter((r) => onTime(r).includes(uid)).map((r) => films[r.filmId] ?? {});
+  const long = mine.filter((f) => f.runtime > 150).length;
+  const decades = new Set(mine.filter((f) => f.year).map((f) => Math.floor(f.year / 10))).size;
+  const genres = new Set(mine.flatMap((f) => f.genres ?? [])).size;
+  const picks = state.rounds.filter((r) => r.filmId && r.pickerId === uid);
+  const pleased = picks.filter((r) => r.pickedBy !== "app" && r.done.scores && groupScore(r).average >= 4).length;
+  const golden = picks.filter((r) => r.pickedBy === "ticket").length;
+  const results = (state.seasons ?? []).map((x) => x.result).filter(Boolean);
+  const raffles = results.filter((x) => x.raffleWinner === uid).length;
+  const crowns = results.filter((x) => x.crowned.includes(uid)).length;
+
+  const badge = (icon, label, hint, have, need, tier) => ({ icon, label, hint, tier, got: have >= need, have: Math.min(have, need), need });
+  // Century club climbs: bronze at 10, silver at 25, gold at 50. `need` is always the next step.
+  const steps = [[10, "bronze"], [25, "silver"], [50, "gold"]];
+  const reached = steps.filter(([n]) => rated >= n);
+  const next = (steps[reached.length] ?? steps.at(-1))[0];
+  const century = { icon: "🎞️", label: "Century club", hint: `Rate ${next} movies`, tier: reached.at(-1)?.[1] ?? "bronze", got: reached.length > 0, have: Math.min(rated, next), need: next };
   return [
-    badge("🎬", "Opening night", "Rate your first movie", rated, 1),
-    badge("🔥", "On a roll", "Rate 5 movies in a row", longest, 5),
-    badge("💯", "Never miss", "Rate 13 movies in a row", longest, 13),
-    badge("🐦", "Early bird", "Be first to rate, 3 times", first, 3),
-    badge("🎯", "Mind reader", "Closest guess 3 times", guessed, 3),
-    badge("🏆", "Crowd favorite", "Win favorite review", wins, 1),
-    badge("✍️", "Critic", "Win favorite review 5 times", wins, 5),
-    badge("💬", "Chatterbox", "Reply to reviews 10 times", replies, 10),
+    badge("🎬", "Opening night", "Rate your first movie", rated, 1, "bronze"),
+    badge("🔥", "On a roll", "Rate 5 movies in a row", longest, 5, "silver"),
+    badge("💯", "Never miss", "Rate 13 movies in a row", longest, 13, "gold"),
+    century,
+    badge("⏱️", "Marathoner", "Rate a movie over 2½ hours", long, 1, "bronze"),
+    badge("🕰️", "Time traveler", "Rate movies from 4 decades", decades, 4, "silver"),
+    badge("🧭", "Genre explorer", "Rate 8 different genres", genres, 8, "silver"),
+    badge("🐦", "Early bird", "Be first to rate, 3 times", first, 3, "silver"),
+    badge("🎯", "Mind reader", "Closest guess 3 times", guessed, 3, "silver"),
+    badge("👏", "Crowd pleaser", "Your pick averages 4 stars", pleased, 1, "silver"),
+    badge("✨", "Golden touch", "Pick with a Golden Ticket", golden, 1, "bronze"),
+    badge("🏆", "Crowd favorite", "Win favorite review", wins, 1, "silver"),
+    badge("✍️", "Critic", "Win favorite review 5 times", wins, 5, "gold"),
+    badge("💬", "Chatterbox", "Reply to reviews 10 times", replies, 10, "bronze"),
+    badge("🦆", "Lucky ducky", "Win the raffle", raffles, 1, "gold"),
+    badge("👑", "Royalty", "Win the season crown", crowns, 1, "gold"),
   ];
 }

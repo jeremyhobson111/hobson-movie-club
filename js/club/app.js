@@ -14,6 +14,7 @@ import { rate } from "./ui/rate.js";
 import { standings, stats, profile, season, seasonMoment } from "./ui/me.js";
 import { help, alerts, messages, admin } from "./ui/help.js";
 import { wrapped } from "./ui/wrapped.js";
+import { badgeReveal } from "./ui/fx.js";
 import { notificationsCard } from "../notifications.js";
 import { practiceBar, showOnDevice, deviceAlerts } from "./ui/practice-bar.js";
 import { icon, p, h2, section, toast, dialog, local, go } from "./ui/parts.js";
@@ -52,6 +53,7 @@ const app = {
     for (const note of sent) showOnDevice(note);
   },
   render: () => render(),
+  celebrate: () => celebrate(),
   deviceAlerts: () => deviceAlerts(app),
 };
 
@@ -73,6 +75,8 @@ function render() {
 
   main.replaceChildren(...draw(app, arg).flat().filter(Boolean));
   drawChrome(tab, name);
+  // After whatever opened this screen has had a chance to show its own pop-up.
+  setTimeout(celebrate, 400);
   if (!moved) { window.scrollTo(0, y); return; }
   window.scrollTo(0, 0);
   main.querySelector("h2")?.focus({ preventScroll: true });
@@ -81,6 +85,19 @@ function render() {
   if (name === "messages") markRead("readMessages", {}, name, tab);
   if (name === "admin" && arg && app.v.admin) markRead("readMessages", { thread: arg }, name, tab);
   if (moment && !document.querySelector("dialog[open]")) moment(app, arg);
+}
+
+// Celebrates badges this device hasn't shown yet. Waits its turn if another pop-up is open.
+async function celebrate() {
+  const { v } = app;
+  if (!v || document.querySelector("dialog[open]")) return;
+  const key = `badges-seen-${v.me.id}`;
+  const seen = new Set(local.get(key) ?? []);
+  const id = (b) => `${b.label}:${b.tier}`;
+  const fresh = v.badges.filter((b) => b.got && b.tier && !seen.has(id(b)));
+  if (!fresh.length) return;
+  local.set(key, [...seen, ...fresh.map(id)]);
+  await badgeReveal(fresh);
 }
 
 async function markRead(action, args, name, tab) {
@@ -117,6 +134,7 @@ async function welcome() {
     if (!next) break;
   }
   local.set("welcomed", true);
+  celebrate();
 }
 
 // This computer, or another device on the same home Wi-Fi.

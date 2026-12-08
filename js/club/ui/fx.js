@@ -1,7 +1,7 @@
 // The fun moments. Each can be skipped with one tap, and people whose phone asks for less motion
 // get the same information without the movement.
 import { h } from "../../dom.js";
-import { goldenTicket } from "./parts.js";
+import { goldenTicket, medal } from "./parts.js";
 import { button, poster, metaLine } from "./parts.js";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,6 +43,20 @@ function spotlight({ label, done = "Continue", fill }) {
     document.body.append(box);
     box.showModal();
     fill(inner, box);
+  });
+}
+
+// Newly earned badges, all in one moment however many there are.
+export function badgeReveal(list) {
+  const one = list.length === 1;
+  return spotlight({
+    label: one ? `Badge unlocked: ${list[0].label}` : `${list.length} badges unlocked`, done: "Nice!",
+    fill(inner, box) {
+      inner.append(h("p", { className: "eyebrow", textContent: one ? "Badge unlocked" : `${list.length} badges unlocked` }),
+        h("div", { className: `unlocked ${one ? "one" : ""}` }, list.map((b) => h("div", {}, medal(b, "big"), h("b", { textContent: b.label }),
+          one ? h("p", { className: "muted", textContent: b.hint }) : null))));
+      confetti(box);
+    },
   });
 }
 
