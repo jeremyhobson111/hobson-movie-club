@@ -25,6 +25,7 @@ Merging a PR to `main` runs `.github/workflows/pages.yml`, which publishes `inde
 
 ## Operations
 Backups, monitoring, known issues, recurring tasks.
+- Updating `club` (since v10, 2026-12-07): deploy a one-line `index.ts` that imports `https://raw.githubusercontent.com/<owner>/<repo>/<commit on main>/supabase/functions/club/index.ts` (verify_jwt off). The code is bundled at deploy time, so nothing is retyped; it needs the repo to be public. Then POST `{"op":"tick"}` to the function and expect `{"ok":true}`.
 - The live club runs in the Edge Function `club` (DEC-017). It imports the rule files in `js/club/`, so when deploying it, upload the files with their repo paths (`supabase/functions/club/index.ts` as the entry point, plus `supabase/functions/_shared/seerr.ts` and `js/club/*.js`), verify_jwt off. A `pg_cron` job (`club-tick`) calls it every 5 minutes. `club_history` keeps 60 days of previous club states for undoing mistakes. The movie list comes from the `club-films` function (DEC-018), run hourly at :17 by the `club-films` cron job.
 - A daily GitHub job (`keep-supabase-awake.yml`) pings the database so the free-plan project is not paused for inactivity (DEC-005). If it fails, GitHub emails the owner; check the Supabase dashboard.
 
