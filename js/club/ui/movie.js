@@ -1,7 +1,7 @@
 // One movie's page: what it is, then the score, mystery reviews and voting, and finally who wrote what.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, metaLine, plexLine, catChip, starText, when, left, withCrown, nameOf, avatar, plural, local, outside } from "./parts.js";
-import { filmFacts, PLEX_APP } from "./week.js";
+import { p, h2, h3, section, button, go, back, poster, metaLine, plexLine, catChip, starText, when, left, withCrown, nameOf, avatar, plural, local, plexButton } from "./parts.js";
+import { filmFacts } from "./week.js";
 import { scoreReveal, winnerReveal } from "./fx.js";
 
 export function movie(app, id) {
@@ -11,7 +11,7 @@ export function movie(app, id) {
   const body = [
     back("Movies", "movies"),
     h("div", { className: "hero" }, poster(r.film, "big"), h2(r.film.title), p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category))),
-    r.stage === "watching" ? section(plexLine(r), h("div", { className: "stack" }, r.plex?.status === "available" ? outside("Open Plex", PLEX_APP) : null)) : null,
+    r.stage === "watching" ? section(plexLine(r), h("div", { className: "stack" }, r.plex?.status === "available" ? plexButton() : null)) : null,
     myRating(v, r),
   ];
   if (r.stage === "voting" || r.stage === "done") {

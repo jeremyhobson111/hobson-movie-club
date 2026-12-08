@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- "Open Plex" now tries the Plex app on Android, iPhone and iPad, and falls back to Plex on the web.
 - New tutorial page (`tutorial.html`) with step-by-step pictures and a narrated video, opened from the top of the club's Help screen (DEC-024).
 - Practice version of the weekly club (`club.html`, not published): A/B picking, ratings, mystery-review voting, points, raffle, stats, standings, profile, help and messages.
 - Survey page: invite-only email login (link or 6-digit code) and the 19-question family survey, saved per person.
