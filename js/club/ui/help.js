@@ -33,7 +33,9 @@ export function help({ v }) {
       topic("How do I pick the movie on my turn?", p("You choose between A and B five times, seeing only the type of movie. Then you see one movie for each type you kept, and you pick one. You can swap one of the five movies."), p("Your choices are saved as you go, so you can stop and come back.")),
       topic("Why can’t I see who wrote a review?", p("Names stay hidden while people vote, so the best review wins. You can still reply and react. Replies from the review’s writer are signed “The reviewer” until Friday’s reveal.")),
       topic("How do I get notifications on my phone?", p("Open Profile and scroll down to “Notifications on this device”."), p("On an iPhone, first tap Share, then “Add to Home Screen”. Open the club from your home screen before turning them on."))),
-    section(h3("Still stuck?"), p("Send a message and you’ll get a reply right here."), h("div", { className: "stack" }, go("Message the admin", v.admin ? "admin" : "messages"))),
+    v.admin
+      ? section(h3("Messages"), p("Questions from the family land here."), h("div", { className: "stack" }, go("Read members’ messages", "admin/messages")))
+      : section(h3("Still stuck?"), p("Send a message and you’ll get a reply right here."), h("div", { className: "stack" }, go("Message the admin", "messages"))),
   ];
 }
 

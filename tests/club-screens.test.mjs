@@ -6,6 +6,7 @@ import { makePractice } from "../js/club/practice.js";
 import { home } from "../js/club/ui/week.js";
 import { movie } from "../js/club/ui/movie.js";
 import { admin } from "../js/club/ui/admin.js";
+import { help } from "../js/club/ui/help.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
 globalThis.document = { createElement: el, createElementNS: el, createTextNode: el };
@@ -55,4 +56,10 @@ test("the admin home and its message and thread pages draw", () => {
   assert.ok(find(admin(app), "Notifications"));
   assert.ok(find(admin(app, "messages"), "Messages"));
   assert.ok(find(admin(app, v.admin.threads[0].id), v.members[v.admin.threads[0].id].name));
+});
+
+test("help offers members a message to the admin, and the admin their inbox", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  assert.ok(find(help({ v }), "Read members’ messages"));
+  assert.ok(find(help({ v: { ...v, admin: null } }), "Message the admin"));
 });
