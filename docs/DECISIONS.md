@@ -187,3 +187,11 @@
 - **Decision:** A static `tutorial.html` (linked from the top of the club's Help screen) explains the club step by step with phone screenshots, and plays a tall (9:16) narrated video. All pictures come from practice mode (made-up members), and the "add to home screen" and notification-permission screens are drawings, because those belong to the phone, not the site. The video and pictures live in `img/tutorial/` (published with the site; the video is about 20-30 MB). Narration: Microsoft's free neural voice ("Ava", via edge-tts). Music: "Carefree" by Kevin MacLeod, CC BY 4.0, credited on the page and at the end of the video.
 - **Alternatives considered:** YouTube (unlisted) hosting (smaller repo, but an outside player and account); a wide 16:9 video (better on a TV, smaller on a phone held upright).
 - **Consequences:** When screens change a lot, the pictures and video go stale. The recording tools live in `scripts/tutorial/` (owner's OK, 2026-12-07) with their own dev-only dependencies: `playwright-core` (npm, drives Chrome) and `edge-tts`, `numpy`, `pillow` (Python). None of them ship with the site. How to remake the video: `scripts/tutorial/README.md`.
+
+## DEC-025: Club shelf is filled by a script on the Plex server
+- **Date:** 2026-12-07
+- **Status:** accepted (owner's request); not deployed or installed yet.
+- **Context:** The owner wants picked movies, with subtitles, in their own Plex library, kept for good. Server is Unraid; Radarr manages every movie.
+- **Decision:** A bash script on the server pulls the picked movies from a new read-only function `club-picks` (own secret key), finds files through Radarr and hardlinks them into the club folder every 15 minutes.
+- **Alternatives considered:** A Plex collection (rejected: harder to find on a TV); the club pushing to the server (rejected: needs a new way in from the internet); Radarr/Plex keys in Supabase (not needed).
+- **Consequences:** One more function and one script to install. Server keys stay on the server. Setup in `docs/areas/club-shelf.md`.
