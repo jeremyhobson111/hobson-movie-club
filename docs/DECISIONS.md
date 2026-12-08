@@ -203,3 +203,11 @@
 - **Decision:** Deploy a one-line `index.ts` that imports the function from raw.githubusercontent.com at an exact commit on `main`. The code is bundled at deploy time.
 - **Alternatives considered:** Retyping every file (error-prone); installing the Supabase CLI (a new tool and a sign-in; still an option).
 - **Consequences:** Deploys need the repo to stay public. The steps are in `docs/HANDOFF.md`.
+
+## DEC-027: Trailers play inside the site
+- **Date:** 2026-12-08
+- **Status:** accepted.
+- **Context:** The owner wants people to stay in the club site, not be sent to YouTube, when watching a trailer.
+- **Decision:** Embed YouTube's privacy-enhanced player (youtube-nocookie.com), loaded only when someone taps Trailer. The screen doesn't redraw in the background while a trailer plays. Rating letters are images cut from the rating lettering and used as stencils (`img/rating/`).
+- **Alternatives considered:** Linking out to YouTube (what we had); autoplaying after the ticket prints (phones often block sound, and it would be loud).
+- **Consequences:** YouTube is contacted only after a tap. The rating images are public with the repo.

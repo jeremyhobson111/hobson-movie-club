@@ -1,6 +1,7 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton, outside, split } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside, split } from "./parts.js";
+import { movieBanner } from "./banner.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
 const TODO = {
@@ -32,16 +33,12 @@ function movieHero(app, v, r) {
       h("h3", { className: "film-title", textContent: "Coming soon" }),
       p(`${nameOf(v, r.pickerId)} ${r.pickerId === v.me.id ? "have" : "has"} until ${when(v, r.times.autoPick)} to choose.`, "muted"));
   }
-  const by = r.pickedBy === "app" ? `The app picked for ${nameOf(v, r.pickerId).replace("You", "you")}` : `Picked by ${nameOf(v, r.pickerId).replace("You", "you")}${r.pickedBy === "ticket" ? " with a Golden Ticket 🎫" : ""}`;
-  return h("section", { className: "hero" },
+  return h("section", { className: "cb-wrap" },
     h("small", { className: "eyebrow", textContent: "This week’s movie" }),
-    h("a", { className: "poster-link", href: `#/movie/${r.id}`, ariaLabel: `About ${r.film.title}` }, poster(r.film, "big")),
-    h("h3", { className: "film-title", textContent: r.film.title }),
-    p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category)), p(by, "muted"), plexLine(r),
+    movieBanner(app, r),
     h("div", { className: "stack" },
-      r.plex?.status === "available" ? plexButton(app.info.plex?.(r.film), r.film.title) : null,
       r.stage === "watching" && !r.mine && v.todos[0]?.kind !== "rate" ? go("I’ve watched it: rate it", `rate/${r.id}`) : null,
-      go("About this movie", `movie/${r.id}`, "btn ghost"),
+      go("Cast and story", `movie/${r.id}`, "btn ghost"),
       r.mine && r.stage === "watching" ? go("Change my rating", `rate/${r.id}`, "btn ghost") : null));
 }
 

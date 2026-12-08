@@ -2,7 +2,7 @@
 // get the same information without the movement.
 import { h } from "../../dom.js";
 import { goldenTicket, medal } from "./parts.js";
-import { button, poster, metaLine } from "./parts.js";
+import { button, poster, metaRow, scores, plexPill, trailerButton, trailerPlayer } from "./parts.js";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const wait = (ms) => new Promise((done) => setTimeout(done, calm() ? 0 : ms));
@@ -69,33 +69,33 @@ export function curtainStage(...kids) {
   return stage;
 }
 
-// The movie as a cinema ticket: poster and title, then a stub with whatever scores and trailer we have.
-export function movieTicket(film, trailerUrl = null) {
-  const score = (value, good, bad, label) => (value == null ? null : h("div", {},
-    h("img", { src: `img/${value >= 60 ? good : bad}.png`, alt: "" }), h("b", { textContent: `${value}%` }), h("small", { textContent: label })));
+// The movie as a cinema ticket: poster, title and scores, then a stub with Plex and the trailer when we have them.
+// The trailer plays on the ticket, in place of the poster.
+export function movieTicket(film, { trailerUrl = null, round = null, plexUrl = null } = {}) {
+  const picture = poster(film, "big");
+  const ticket = h("div", { className: "tk" }, h("div", { className: "tk-body" }, picture, h("h2", { textContent: film.title }), metaRow(film, ""), scores(film)));
+  const screen = h("div", { className: "tk-screen" });
   const stub = [
-    score(film.critic, "rt-fresh", "rt-rotten", "critics"),
-    score(film.audience, "rt-popcorn", "rt-popcorn-spilled", "audience"),
-    trailerUrl ? h("a", { href: trailerUrl, target: "_blank", rel: "noopener" }, h("b", { textContent: "▶" }), h("small", { textContent: "trailer" })) : null,
+    round?.plex ? plexPill(round, plexUrl) : null,
+    trailerUrl ? trailerButton((on) => {
+      ticket.classList.toggle("playing", on);
+      if (on) { screen.replaceChildren(trailerPlayer(trailerUrl)); picture.replaceWith(screen); } else screen.replaceWith(picture);
+    }) : null,
   ].filter(Boolean);
-  return h("div", { className: "tk" },
-    h("div", { className: "tk-body" }, poster(film, "big"), h("h2", { textContent: film.title }), h("p", { textContent: metaLine(film) })),
-    stub.length ? h("div", { className: "tk-stub" }, ...stub) : null,
-    h("span", { className: "tk-stamp", textContent: "Admit all", ariaHidden: "true" }));
+  if (stub.length) ticket.append(h("div", { className: "tk-stub" }, stub));
+  return ticket;
 }
 
-export function nowShowing(film, line, trailerUrl = null) {
+export function nowShowing(film, line, opts = {}) {
   return spotlight({
     label: `Now showing: ${film.title}`, done: "Let’s watch!",
     async fill(inner, box) {
-      const ticket = movieTicket(film, trailerUrl);
+      const ticket = movieTicket(film, opts);
       inner.append(
         h("div", { className: "marquee" }, h("span", { textContent: "Now showing" })),
         h("div", { className: "tk-slot", ariaHidden: "true" }), h("div", { className: "tk-feed" }, ticket),
         h("p", { className: "tk-line", textContent: line }));
       await wait(1700); // the ticket finishes feeding out of the slot
-      ticket.classList.add("stamped");
-      await wait(250);
       confetti(box);
     },
   });

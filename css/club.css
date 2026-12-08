@@ -144,10 +144,11 @@ button.row-link { background: none; border-radius: 0; text-align: left; text-tra
 .curtain-stage .offer { animation: rise .6s calc(1.2s + var(--i) * .12s) ease-out both; }
 .offer-top { display: flex; gap: 14px; align-items: flex-start; }
 .offer-top h3 { font-size: 1.35rem; margin: 2px 0; }
-.scores { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0; }
-.score { display: inline-flex; align-items: center; gap: 6px; font-family: system-ui, sans-serif; }
-.score img { width: 22px; height: 22px; object-fit: contain; }
-.score small { color: var(--muted); font-size: .85rem; }
+/* Scores: one small line (critics, audience, and the family's once it's out). */
+.scores { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
+.score { display: inline-flex; align-items: center; gap: 4px; font: 700 .95rem/1.2 system-ui, sans-serif; }
+.score img { width: 18px; height: 18px; object-fit: contain; }
+.score small { color: var(--muted); font-weight: 400; font-size: .78rem; }
 
 /* ---------- rating ---------- */
 .rate-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -393,15 +394,68 @@ img.avatar { object-fit: cover; padding: 0; }
 .club .tk-body h2 { margin: 12px 0 4px; color: #2b210a; font: italic 700 1.5rem/1.2 Georgia, serif; }
 .club .tk-body h2::after { display: none; }
 .club .tk-body p { margin: 0; font-size: .85rem; }
-.tk-stub { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 12px 8px; border-top: 2px dashed #7a560f; border-radius: 0 0 12px 12px;
+.tk-stub { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 10px; border-top: 2px dashed #7a560f; border-radius: 0 0 12px 12px;
   mask: radial-gradient(circle at 0 0, transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 11px, #000 12px) right / 51% 100% no-repeat; }
-.tk-stub > * { display: flex; flex-direction: column; align-items: center; gap: 2px; color: inherit; text-decoration: none; }
-.club .tk-stub small { line-height: 1.2; }
-.tk-stub img { width: 22px; height: 22px; object-fit: contain; }
-.tk-stub a { justify-content: space-between; min-height: 48px; }
-.tk-stub a b { font-size: 1.35rem; line-height: 22px; }
-.tk-stamp { position: absolute; top: 34px; right: -8px; padding: 4px 10px; border: 3px solid #a32d2d; border-radius: 6px; color: #a32d2d; background: rgba(243, 231, 198, .9);
-  font: 800 .85rem/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; rotate: 12deg; opacity: 0; }
-.tk.stamped .tk-stamp { opacity: 1; animation: stamp .3s ease-in both; }
+.tk-body .scores { justify-content: center; margin: 6px 0 0; }
+.tk-body .score small { color: #6b5a3a; }
+.club .tk-stub button.cb-plex.off { border-color: #7a560f; color: #6b5a3a; }
+.club .tk-stub .cb-play { position: static; background: #1b1300; backdrop-filter: none; }
+/* While the trailer plays, the ticket widens and the poster becomes the player. */
+.tk { transition: width .35s ease; }
+.tk.playing { width: min(100vw - 80px, 396px); }
+.tk-screen { align-self: stretch; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
 .tk-line { animation: rise .6s 1.7s ease-out both; }
 @keyframes tk-feed { from { transform: translateY(-102%); } }
+
+/* ---------- the movie as a cinema banner (This Week's card, and the top of a movie's page) ---------- */
+.cb-wrap { padding: 12px 0 18px; }
+.cb { overflow: hidden; margin-top: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.cb-by { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 2px solid var(--gold); background: #1c2d61; text-align: left; }
+.cb-by .avatar { width: 36px; height: 36px; box-shadow: 0 0 0 2px var(--gold); }
+.cb-by > span:nth-child(2) { display: flex; flex-direction: column; line-height: 1.2; }
+.cb-by small { color: var(--muted); font: 600 .72rem/1.3 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.cb-by b { color: var(--gold); font: 700 1.15rem/1.2 Georgia, serif; }
+.cb-by .chip { margin: 0 0 0 auto; background: #0a1020; text-align: center; }
+.cb-art { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 50% 30%, #2a3b70, #0b1226 80%) center / cover; }
+.cb-art iframe, .tk-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* The trailer button: small, in the picture's corner (the poster covers the bottom left). */
+.club button.cb-play { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 8px; border: 0; border-radius: 99px;
+  background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); color: #fff; text-transform: none; letter-spacing: 0; font: 600 .85rem/1 system-ui, sans-serif; }
+.play-mark { display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #000; font-size: .62rem; }
+.cb.playing .cb-play { top: 10px; bottom: auto; }
+.cb-head { position: relative; display: flex; align-items: flex-end; gap: 12px; margin-top: -40px; padding: 0 12px; text-align: left; }
+.cb-head .poster { width: 96px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.cb-head > div { min-width: 0; padding-top: 48px; }
+.cb.playing .cb-head { margin-top: 12px; }
+.cb.playing .cb-head > div { padding-top: 0; }
+.club .cb-head :is(h2, h3) { margin: 0; font: italic 400 1.45rem/1.15 Georgia, serif; text-align: left; }
+.club .cb-head h2::after { display: none; }
+.club .cb-head p { margin: 4px 0; }
+.club .cb-plex { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin: 4px 0 0; padding: 6px 14px; border: 0; border-radius: 99px;
+  background: #e5a00d; color: #1b1300; text-decoration: none; text-transform: none; letter-spacing: 0; font: 700 .95rem/1.2 system-ui, sans-serif; }
+.club button.cb-plex.off { border: 1px dashed var(--muted); background: transparent; color: var(--muted); }
+.club .cb-tag { margin: 0; padding: 10px 14px 14px; color: var(--muted); font-style: italic; text-align: center; }
+/* On the movie's own page there's no box: the picture runs edge to edge and fades into the page. */
+.cb.full { display: flex; flex-direction: column; margin: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+.cb.full .cb-art { margin: 0 -16px; }
+.cb.full:not(.playing) .cb-art::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.cb.full .cb-play { top: 10px; bottom: auto; z-index: 1; }
+.cb.full .cb-head { z-index: 1; margin-top: -56px; padding: 0; }
+.cb.full .cb-head > div { padding-top: 68px; }
+.cb.full.playing .cb-head { margin-top: 14px; }
+.cb.full.playing .cb-head > div { padding-top: 0; }
+.cb.full .cb-head .poster { width: 116px; }
+.club .cb.full .cb-head h2 { font-size: 1.8rem; }
+.club .cb.full .cb-tag { margin: 20px 0 12px; padding: 0; }
+.cb.full .cb-by { order: 1; margin-top: 12px; padding: 10px 0; background: none; border-top: 1px solid var(--line); border-bottom: 0; }
+/* Rating lettering: the picture is a stencil, so it shows in whatever colour the text is. */
+.meta { display: flex; flex-wrap: wrap; align-items: center; white-space: pre; }
+.tk-body .meta { justify-content: center; }
+.rating { display: inline-block; height: .78em; aspect-ratio: var(--ar, 2); background: currentColor;
+  -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.r-g { --ar: 119 / 98; } .r-pg { --ar: 214 / 94; } .r-pg-13 { --ar: 244 / 62; height: .62em; } .r-r { --ar: 143 / 102; } .r-nc-17 { --ar: 258 / 63; height: .62em; } .r-nr { --ar: 195 / 73; }
+.cb-head .meta .rating { color: var(--text); }
+.cast { list-style: none; display: flex; gap: 12px; margin: 0 0 8px; padding: 0 0 8px; overflow-x: auto; }
+.cast li { flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font: .8rem/1.25 system-ui, sans-serif; }
+.cast .avatar { width: 60px; height: 60px; }
+@media (min-width: 900px) { .cb.full .cb-art { margin: 0; overflow: hidden; border-radius: 12px; } }

@@ -92,13 +92,55 @@ export function poster(film, className = "") {
   return img;
 }
 
-// Rotten Tomatoes: 60% and up is fresh / a full popcorn bucket.
-export function scores(film) {
+// The rating as its own lettering. The picture is a stencil, so it takes the colour of the text around it.
+const MARKS = { G: "g", PG: "pg", "PG-13": "pg-13", R: "r", "NC-17": "nc-17", NR: "nr" };
+export function metaRow(film, className = "muted") {
+  const file = MARKS[film.certification];
+  const mark = file ? h("span", { className: `rating r-${file}`, role: "img", ariaLabel: `Rated ${film.certification}`,
+    style: `-webkit-mask-image:url("img/rating/${file}.png");mask-image:url("img/rating/${file}.png")` }) : film.certification;
+  const start = [film.year, hours(film.runtime)].filter(Boolean).join("  ·  ");
+  return h("p", { className: `meta ${className}` }, start, start && mark ? "  ·  " : "", mark ?? "");
+}
+
+// One small line of scores. Rotten Tomatoes: 60% and up is fresh / a full popcorn bucket. The family's once it's out.
+export function scores(film, family = null) {
   const one = (value, good, bad, label) => (value == null ? null : h("span", { className: "score" },
-    h("img", { src: `img/${value >= 60 ? good : bad}.png`, alt: "", width: 22, height: 22 }),
+    h("img", { src: `img/${value >= 60 ? good : bad}.png`, alt: "", width: 18, height: 18 }),
     h("b", { textContent: `${value}%` }), h("small", { textContent: label })));
-  return h("div", { className: "scores" },
-    one(film.critic, "rt-fresh", "rt-rotten", "critics"), one(film.audience, "rt-popcorn", "rt-popcorn-spilled", "audience"));
+  const all = [one(film.critic, "rt-fresh", "rt-rotten", "critics"), one(film.audience, "rt-popcorn", "rt-popcorn-spilled", "audience"),
+    family?.count ? h("span", { className: "score" }, h("b", { textContent: `★ ${family.average.toFixed(1)}` }), h("small", { textContent: "family" })) : null];
+  return all.some(Boolean) ? h("p", { className: "scores" }, all) : null;
+}
+
+// The trailer, played inside the site. The "nocookie" player doesn't track people until they press play.
+export function trailerPlayer(url) {
+  const id = new URL(url).searchParams.get("v");
+  return h("iframe", { className: "trailer", src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0`,
+    title: "Trailer", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin" });
+}
+// A small "▶ Trailer" button. onPlay(on) is told when it's switched on or off; it reads "Close" while playing.
+export function trailerButton(onPlay) {
+  const word = h("span", { textContent: "Trailer" });
+  const mark = h("span", { className: "play-mark", ariaHidden: "true", textContent: "▶" });
+  const b = h("button", { type: "button", className: "cb-play" }, mark, word);
+  let on = false;
+  b.onclick = () => { on = !on; mark.textContent = on ? "✕" : "▶"; word.textContent = on ? "Close" : "Trailer"; onPlay(on); };
+  return b;
+}
+
+// Plex as one small button: "Watch on Plex" when it's there, a greyed one that explains when it isn't (yet).
+export function plexPill(round, url) {
+  if (round.plex?.status === "available") return Object.assign(plexButton(url, round.film.title), { className: "cb-plex", textContent: "Watch on Plex ›" });
+  const why = (PLEX[round.plex?.status] ?? PLEX.requested)[1];
+  return h("button", { type: "button", className: "cb-plex off", ariaDisabled: "true", textContent: "Not on Plex yet", onclick: () => toast("Not on Plex yet", why) });
+}
+
+// Who picked the movie, and what type of movie they chose, together.
+export function pickedBy(v, r) {
+  const mine = r.pickerId === v.me.id;
+  const words = r.pickedBy === "app" ? "The app picked for" : r.pickedBy === "ticket" ? "🎫 Golden Ticket pick by" : "Picked by";
+  return h("div", { className: "cb-by" }, avatar(v, r.pickerId),
+    h("span", {}, h("small", { textContent: words }), h("b", { textContent: mine ? "You" : v.members[r.pickerId]?.name ?? "Someone" })), catChip(r.category));
 }
 
 export const catChip = (c) => (c ? h("span", { className: "chip", textContent: `${c.icon} ${c.label}` }) : null);

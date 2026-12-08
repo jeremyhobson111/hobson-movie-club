@@ -1,7 +1,7 @@
 // One movie's page: what it is, then the score, mystery reviews and voting, and finally who wrote what.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, metaLine, plexLine, catChip, starText, when, left, withCrown, nameOf, avatar, plural, local, plexButton, split } from "./parts.js";
-import { filmFacts } from "./week.js";
+import { p, h2, h3, section, button, go, back, poster, starText, when, left, withCrown, nameOf, avatar, plural, local, split } from "./parts.js";
+import { movieBanner, castRow } from "./banner.js";
 import { scoreReveal, winnerReveal } from "./fx.js";
 
 export function movie(app, id) {
@@ -10,8 +10,7 @@ export function movie(app, id) {
   if (!r?.film) return [back("Movies", "movies"), h2("Not found"), section(p("We couldn’t find that movie."), go("See all movies", "movies"))];
   const body = [
     back("Movies", "movies"),
-    h("div", { className: "hero" }, poster(r.film, "big"), h2(r.film.title), p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category))),
-    r.stage === "watching" ? section(plexLine(r), h("div", { className: "stack" }, r.plex?.status === "available" ? plexButton(app.info.plex?.(r.film), r.film.title) : null)) : null,
+    movieBanner(app, r, { full: true }),
     myRating(v, r),
   ];
   if (r.stage === "voting" || r.stage === "done") {
@@ -19,11 +18,17 @@ export function movie(app, id) {
     if (!r.mine && !local.get(`spoilers-${v.me.id}-${r.id}`)) body.push(spoilerGuard(app, r));
     else body.push(scoreCard(v, r), ...(r.stage === "voting" ? votingPart(app, r) : revealedPart(app, r)));
   }
-  body.push(section(h3("About the movie"), filmFacts(r.film, app.info(r.film))));
+  body.push(aboutFilm(r.film, app.info(r.film)));
   if (r.passedOver?.length) body.push(passedOver(v, r));
   // The movie itself on the left; ratings, reviews and facts on the right.
-  const [crumb, hero, plex, ...rest] = body;
-  return [crumb, split([hero, plex], rest)];
+  const [crumb, hero, ...rest] = body;
+  return [crumb, split([hero], rest)];
+}
+
+function aboutFilm(film, info) {
+  const story = film.story ?? info?.overview;
+  return section(story ? [h3("The story"), p(story)] : null, castRow(film, info) ? [h3("Cast"), castRow(film, info)] : null,
+    film.directors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Directed by " }), film.directors.join(", ")) : null);
 }
 
 function myRating(v, r) {

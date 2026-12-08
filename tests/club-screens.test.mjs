@@ -25,8 +25,8 @@ test("home and movie pages draw when the movie being watched is on Plex", () => 
   v.rounds = [r];
   v.todos = [];
   const app = { v, info: Object.assign(() => null, { plex: () => null }) };
-  assert.ok(find(home(app), "Open Plex"));
-  assert.ok(find(movie(app, r.id), "Open Plex"));
+  assert.ok(find(home(app), "Watch on Plex ›"));
+  assert.ok(find(movie(app, r.id), "Watch on Plex ›"));
 });
 
 test("movie page draws once the trailer and cast have loaded", () => {
@@ -34,7 +34,9 @@ test("movie page draws once the trailer and cast have loaded", () => {
   const r = v.rounds.find((x) => x.film);
   const loaded = { overview: "About it", cast: [{ name: "Someone" }], trailerUrl: "https://example.com/t" };
   const app = { v, info: Object.assign(() => loaded, { plex: () => "https://example.com/p" }) };
-  assert.ok(find(movie(app, r.id), "▶ Watch the trailer"));
+  const page = movie(app, r.id);
+  assert.ok(find(page, "Trailer"));
+  assert.ok(find(page, "Someone"));
 });
 
 // A name used but never imported only fails when that line runs, so check every screen file for it.
@@ -75,13 +77,15 @@ test("This Week reminds you to set three favorites, only until you have", () => 
   assert.equal(v.me.favorites.length, 3);
 });
 
-test("the Now Showing ticket shows only the scores and trailer it has", () => {
+test("the Now Showing ticket shows only the scores, Plex and trailer it has", () => {
   const film = { title: "A Film", year: 2000, critic: 91, audience: null };
   const bare = movieTicket({ title: "A Film" });
   assert.equal(find(bare, "critics"), false);
-  assert.equal(find(bare, "trailer"), false);
-  const some = movieTicket(film, "https://example.com/t");
+  assert.equal(find(bare, "Trailer"), false);
+  assert.equal(find(bare, "Not on Plex yet"), false);
+  const some = movieTicket(film, { trailerUrl: "https://www.youtube.com/watch?v=x", round: { film, plex: { status: "requested" } } });
   assert.equal(find(some, "91%"), true);
   assert.equal(find(some, "audience"), false);
-  assert.equal(find(some, "trailer"), true);
+  assert.equal(find(some, "Trailer"), true);
+  assert.equal(find(some, "Not on Plex yet"), true);
 });

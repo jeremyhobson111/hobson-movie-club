@@ -29,6 +29,8 @@ const SCREENS = {
 };
 
 const main = document.getElementById("app");
+// Background redraws wait while someone is typing, has a pop-up open, or is watching a trailer.
+const busy = () => main.contains(document.activeElement?.closest("input, textarea, select")) || document.querySelector("dialog[open]") || main.querySelector(".playing");
 const nav = document.getElementById("tabs");
 const top = document.getElementById("top");
 
@@ -159,15 +161,14 @@ async function startLive() {
   if (!live.client) return notYet(live);
   app.client = live.client;
   // Cast and trailers (live movies already come with their posters), looked up when a movie is shown.
-  app.info = makeInfo({ session: live.client.session(), onReady: () => { if (!document.querySelector("dialog[open]") && !main.contains(document.activeElement?.closest("input, textarea, select"))) render(); } });
+  app.info = makeInfo({ session: live.client.session(), onReady: () => { if (!busy()) render(); } });
   // The real "turn on notifications" card (the practice one only pretends), filled in when it's ready.
   app.deviceAlerts = () => { const box = h("div"); notificationsCard().then((card) => card && box.append(card)).catch(() => {}); return box; };
   registerServiceWorker();
   window.addEventListener("hashchange", render);
   // Pick up what others did: when the app comes back on screen, and every two minutes while it's open.
   const catchUp = async () => {
-    const typing = main.contains(document.activeElement?.closest("input, textarea, select")) || document.querySelector("dialog[open]");
-    if (document.visibilityState === "visible" && !typing && await app.client.refresh().catch(() => false)) render();
+    if (document.visibilityState === "visible" && !busy() && await app.client.refresh().catch(() => false)) render();
   };
   document.addEventListener("visibilitychange", catchUp);
   setInterval(catchUp, 120e3);
@@ -221,7 +222,7 @@ async function start() {
   try { storage = window.localStorage; } catch { /* practice just won't be remembered */ }
   app.client = { ...makePractice({ storage }), sampleGifs: PRACTICE_GIFS };
   // Only if you're signed in: real posters, cast and trailers for the practice movies.
-  app.info = makeInfo({ session, onReady: () => { if (!document.querySelector("dialog[open]") && !main.contains(document.activeElement?.closest("input, textarea, select"))) render(); } });
+  app.info = makeInfo({ session, onReady: () => { if (!busy()) render(); } });
   registerServiceWorker();
   window.addEventListener("hashchange", render);
   render();
