@@ -2,7 +2,7 @@
 // textContent / DOM nodes (never innerHTML) so typed answers can't inject markup.
 import { INTRO, CLOSING, QUESTIONS } from "./questions.js";
 import { normalizeAnswers, currentAnswers, toggleChoice, setOther, validate, cleanAnswers } from "./logic.js";
-import { h } from "./dom.js";
+import { h, spinner } from "./dom.js";
 import * as api from "./supabase.js";
 import { registerServiceWorker } from "./push.js";
 import { notificationsCard } from "./notifications.js";
@@ -104,7 +104,7 @@ function questionNode(q, answers, onChange) {
 
 async function showSurvey() {
   signoutBtn.hidden = false;
-  show(h("p", { textContent: "Loading your answers…" }));
+  show(spinner());
   let row = null;
   try {
     const r = await api.fetchMyResponse(session);

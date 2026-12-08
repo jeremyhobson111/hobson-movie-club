@@ -1,6 +1,6 @@
 // Admin page: Club tab. Movie list progress, starting the club, and links to the club and
 // to practice mode. Everything goes through the `club` function, which checks the caller is an admin.
-import { h } from "./dom.js";
+import { h, spinner } from "./dom.js";
 import { memberRows } from "./members.js";
 
 const card = (...kids) => h("section", { className: "card" }, ...kids);
@@ -64,7 +64,7 @@ const practiceCard = () => card(title("Practice mode"),
   h("a", { className: "btn ghost", href: "club.html?practice", textContent: "Open practice" }));
 
 export function clubView(store, data) {
-  const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
+  const box = h("div", {}, spinner());
   const draw = () => store.clubStatus().then((status) => {
     box.replaceChildren(
       status.started ? runningCard(status, store) : startCard(store, data, status, draw),

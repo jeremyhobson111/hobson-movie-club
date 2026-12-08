@@ -1,6 +1,6 @@
 // Admin page: People tab. One card per person with everything about them: Plex accounts, club membership,
 // notifications and survey. Plex accounts are suggested from Seerr (matched by email), and can still be typed in.
-import { h } from "./dom.js";
+import { h, spinner } from "./dom.js";
 import { memberRows, suggestLinks, accountChoices, cleanPlexName, cleanPlexId, plexErrorMessage } from "./members.js";
 
 const card = (...kids) => h("section", { className: "card" }, ...kids);
@@ -106,7 +106,7 @@ function personCard(row, store, data, extra, redraw) {
 }
 
 export function peopleView(store, data) {
-  const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
+  const box = h("div", {}, spinner());
   const extra = { subs: undefined, club: null, seerr: [], events: [], seerrError: null, suggestions: new Map() };
 
   const redraw = () => {

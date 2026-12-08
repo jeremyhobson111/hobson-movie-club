@@ -1,6 +1,6 @@
 // Admin screens inside the club: a home with what needs attention and a tile for each area. The tools
 // themselves are the ones from the old admin page, loaded only when an admin opens them.
-import { h } from "../../dom.js";
+import { h, spinner } from "../../dom.js";
 import { p, h2, h3, section, button, back, dialog, avatar, nameOf, happened, plural } from "./parts.js";
 import { thread } from "./help.js";
 
@@ -71,7 +71,7 @@ function checks(app) {
 let built = null;
 function tools(app, area) {
   if (built?.area === area) return built.box;
-  const box = h("div", { className: "admin-page" }, p("Loading…", "muted"));
+  const box = h("div", { className: "admin-page" }, spinner());
   built = { area, box };
   load(app, area).then((nodes) => box.replaceChildren(...nodes))
     .catch(() => { box.replaceChildren(p("Couldn’t load this. Go back and try again.", "error")); });

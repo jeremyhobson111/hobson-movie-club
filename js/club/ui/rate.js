@@ -1,5 +1,5 @@
 // Rating a movie: stars, then a guess at the group score, then an optional review with words and/or a GIF.
-import { h } from "../../dom.js";
+import { h, spinner } from "../../dom.js";
 import { p, h2, h3, section, button, go, back, poster, when, plural, local, sayStars, starKind } from "./parts.js";
 import { ticketStub } from "./fx.js";
 import { gifImage } from "./movie.js";
@@ -150,7 +150,7 @@ function gifSearch(choose) {
     const q = input.value;
     if (fresh) { page = 1; asked = q; }
     const mine = ++busy;
-    status.textContent = "Looking…";
+    status.replaceChildren(spinner());
     more.hidden = true;
     try {
       const { gifs, more: hasMore } = await findGifs(asked, page);

@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Changed
+- While something loads you now see a spinning film reel in the middle, instead of the word "Loading…".
+
 ### Fixed
 - The Trailer button on This Week now responds to taps (the title area was covering it).
 - A movie without a tagline no longer shows the word "null" under it.
