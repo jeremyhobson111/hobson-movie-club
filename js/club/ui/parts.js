@@ -34,8 +34,8 @@ export function button(label, onclick, className = "") {
 // A link that looks like a button. `route` is a screen in the app, such as "movie/2026-11-30".
 export const go = (label, route, className = "btn") => h("a", { className, href: `#/${route}`, textContent: label });
 export const outside = (label, href, className = "btn ghost") => h("a", { className, href, target: "_blank", rel: "noopener", textContent: label });
-export function plexButton(movieUrl) {
-  const to = plexTargets(movieUrl);
+export function plexButton(movieUrl, title) {
+  const to = plexTargets(movieUrl, title);
   const kind = deviceKind(navigator.userAgent, navigator.maxTouchPoints);
   if (kind === "other") return outside("Open Plex", to.web);
   if (kind === "android") return h("a", { className: "btn ghost", href: to.android, textContent: "Open Plex" });

@@ -37,6 +37,10 @@ check("available movie returns status and Plex link", r.status === 200 && body.s
 check("it calls Seerr with the API key and no double slash", calls[0].url === "https://seerr.example.com/api/v1/movie/14160" && calls[0].opts.headers["X-Api-Key"] === "api-key");
 check("a check only reads (no POST)", !calls[0].opts.method || calls[0].opts.method === "GET");
 
+fake = { status: 200, body: { mediaInfo: { status: 5, mediaUrl: "https://app.plex.tv/desktop#!/server/x/details?key=2" } } };
+body = await (await get("?id=14160")).json();
+check("Seerr's mediaUrl is passed on as the Plex link", body.plexUrl?.endsWith("key=2"));
+
 for (const [n, name] of [[2, "requested"], [3, "processing"], [4, "partial"]]) {
   fake = { status: 200, body: { mediaInfo: { status: n } } };
   body = await (await get("?id=1")).json();

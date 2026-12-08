@@ -34,7 +34,9 @@ export async function movieStatus(s: Seerr, tmdbId: number): Promise<Status> {
   if (res.status === 404) throw new SeerrError("Seerr doesn't know this movie.", 404);
   if (!res.ok) throw new SeerrError(`Seerr error (${res.status}).`, 502);
   const info = (await res.json())?.mediaInfo;
-  const plexUrl = typeof info?.plexUrl === "string" && /^https?:\/\//.test(info.plexUrl) ? info.plexUrl : null;
+  // Seerr calls the movie's Plex address mediaUrl; the older Overseerr called it plexUrl.
+  const url = info?.mediaUrl ?? info?.plexUrl;
+  const plexUrl = typeof url === "string" && /^https?:\/\//.test(url) ? url : null;
   return { status: STATUS[info?.status] ?? "not_requested", plexUrl };
 }
 
