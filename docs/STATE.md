@@ -3,6 +3,7 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members). Watch the first week, fix what the family finds, and small design improvements.
 
 ## Done (2026-12-07 and 08, all published)
+- "Now showing" is a cinema ticket (design C). Not yet seen with a real poster on a phone.
 - Release 0.1.0 cut 2026-12-08.
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).

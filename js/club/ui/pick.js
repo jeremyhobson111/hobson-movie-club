@@ -104,7 +104,7 @@ function offersScreen(app, r) {
     });
     if (!yes || !(await app.act("pick", { index }, { quiet: true }))) return;
     location.hash = "#/home";
-    await nowShowing(o.film, `You picked this week’s movie. Rate it by ${when(v, r.times.scores)}.`);
+    await nowShowing(o.film, `You picked this week’s movie. Rate it by ${when(v, r.times.scores)}.`, app.info(o.film)?.trailerUrl);
   };
   const swap = async (o, index) => {
     const yes = await dialog({
@@ -151,7 +151,7 @@ export function ticket(app) {
     });
     if (!yes || !(await app.act("useTicket", { filmId: film.id }, { quiet: true }))) return;
     location.hash = "#/home";
-    await nowShowing(film, "Your Golden Ticket pick is in!");
+    await nowShowing(film, "Your Golden Ticket pick is in!", app.info(film)?.trailerUrl);
   };
   return [
     back("My turn", "pick"), h2("Golden Ticket"),

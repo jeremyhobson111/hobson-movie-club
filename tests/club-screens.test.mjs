@@ -7,6 +7,7 @@ import { home } from "../js/club/ui/week.js";
 import { movie } from "../js/club/ui/movie.js";
 import { admin } from "../js/club/ui/admin.js";
 import { help } from "../js/club/ui/help.js";
+import { movieTicket } from "../js/club/ui/fx.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
 globalThis.document = { createElement: el, createElementNS: el, createTextNode: el };
@@ -72,4 +73,15 @@ test("This Week reminds you to set three favorites, only until you have", () => 
   assert.equal(shows(v.me.favorites.slice(0, 2)), true);
   assert.equal(shows(v.me.favorites.slice(0, 3)), false);
   assert.equal(v.me.favorites.length, 3);
+});
+
+test("the Now Showing ticket shows only the scores and trailer it has", () => {
+  const film = { title: "A Film", year: 2000, critic: 91, audience: null };
+  const bare = movieTicket({ title: "A Film" });
+  assert.equal(find(bare, "critics"), false);
+  assert.equal(find(bare, "trailer"), false);
+  const some = movieTicket(film, "https://example.com/t");
+  assert.equal(find(some, "91%"), true);
+  assert.equal(find(some, "audience"), false);
+  assert.equal(find(some, "trailer"), true);
 });
