@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton, outside } from "./parts.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
 const TODO = {

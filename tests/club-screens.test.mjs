@@ -1,6 +1,7 @@
 // Draws screens with a pretend page, to catch crashes that only show up in one situation.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { makePractice } from "../js/club/practice.js";
 import { home } from "../js/club/ui/week.js";
 import { movie } from "../js/club/ui/movie.js";
@@ -23,4 +24,26 @@ test("home and movie pages draw when the movie being watched is on Plex", () => 
   const app = { v, info: Object.assign(() => null, { plex: () => null }) };
   assert.ok(find(home(app), "Open Plex"));
   assert.ok(find(movie(app, r.id), "Open Plex"));
+});
+
+test("movie page draws once the trailer and cast have loaded", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.film);
+  const loaded = { overview: "About it", cast: [{ name: "Someone" }], trailerUrl: "https://example.com/t" };
+  const app = { v, info: Object.assign(() => loaded, { plex: () => "https://example.com/p" }) };
+  assert.ok(find(movie(app, r.id), "▶ Watch the trailer"));
+});
+
+// A name used but never imported only fails when that line runs, so check every screen file for it.
+test("screen files import every shared helper they use", () => {
+  const parts = readFileSync("js/club/ui/parts.js", "utf8");
+  const shared = [...parts.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
+  for (const file of readdirSync("js/club/ui").filter((f) => f !== "parts.js").map((f) => `js/club/ui/${f}`).concat("js/club/app.js")) {
+    const code = readFileSync(file, "utf8").replace(/\/\/.*$/gm, "");
+    for (const name of shared) {
+      const called = new RegExp(String.raw`(?<![.\w])${name}\(`).test(code);
+      const known = new RegExp(String.raw`import[^;]*\b${name}\b|(?:const|let|function) ${name}\b`).test(code);
+      assert.ok(!called || known, `${file} uses ${name} without importing it`);
+    }
+  }
 });
