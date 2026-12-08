@@ -104,7 +104,7 @@ function offersScreen(app, r) {
     });
     if (!yes || !(await app.act("pick", { index }, { quiet: true }))) return;
     location.hash = "#/home";
-    await nowShowing(o.film, `You picked this week’s movie. Rate it by ${when(v, r.times.scores)}.`, app.info(o.film)?.trailerUrl);
+    await nowShowing(o.film, `You picked this week’s movie. Rate it by ${when(v, r.times.scores)}.`, ticketFor(app, o.film));
   };
   const swap = async (o, index) => {
     const yes = await dialog({
@@ -133,6 +133,9 @@ function offersScreen(app, r) {
   ];
 }
 
+// What the "Now showing" ticket needs: the trailer, and this week's round for its Plex button.
+const ticketFor = (app, film) => ({ trailerUrl: app.info(film)?.trailerUrl, round: app.v.rounds[0], plexUrl: app.info.plex?.(film) });
+
 function ticketCard(app) {
   return section(goldenTicket(),
     p("You have a Golden Ticket! Skip all this and pick any movie the club hasn’t had yet. Or save it for your next turn."),
@@ -151,7 +154,7 @@ export function ticket(app) {
     });
     if (!yes || !(await app.act("useTicket", { filmId: film.id }, { quiet: true }))) return;
     location.hash = "#/home";
-    await nowShowing(film, "Your Golden Ticket pick is in!", app.info(film)?.trailerUrl);
+    await nowShowing(film, "Your Golden Ticket pick is in!", ticketFor(app, film));
   };
   return [
     back("My turn", "pick"), h2("Golden Ticket"),
