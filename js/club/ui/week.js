@@ -1,8 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside } from "./parts.js";
-
-export const PLEX_APP = "https://app.plex.tv/";
+import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton } from "./parts.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
 const TODO = {
@@ -41,7 +39,7 @@ function movieHero(v, r) {
     h("h3", { className: "film-title", textContent: r.film.title }),
     p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category)), p(by, "muted"), plexLine(r),
     h("div", { className: "stack" },
-      r.plex?.status === "available" ? outside("Open Plex", PLEX_APP) : null,
+      r.plex?.status === "available" ? plexButton() : null,
       r.stage === "watching" && !r.mine && v.todos[0]?.kind !== "rate" ? go("I’ve watched it: rate it", `rate/${r.id}`) : null,
       go("About this movie", `movie/${r.id}`, "btn ghost"),
       r.mine && r.stage === "watching" ? go("Change my rating", `rate/${r.id}`, "btn ghost") : null));
