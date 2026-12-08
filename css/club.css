@@ -419,7 +419,7 @@ img.avatar { object-fit: cover; padding: 0; }
 .cb-art { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 50% 30%, #2a3b70, #0b1226 80%) center / cover; }
 .cb-art iframe, .tk-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
 /* The trailer button: small, in the picture's corner (the poster covers the bottom left). */
-.club button.cb-play { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 8px; border: 0; border-radius: 99px;
+.club button.cb-play { position: absolute; z-index: 2; /* above the title area, which overlaps the picture */ right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 8px; border: 0; border-radius: 99px;
   background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); color: #fff; text-transform: none; letter-spacing: 0; font: 600 .85rem/1 system-ui, sans-serif; }
 .play-mark { display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #000; font-size: .62rem; }
 .cb.playing .cb-play { top: 10px; bottom: auto; }
