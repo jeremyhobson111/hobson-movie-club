@@ -25,7 +25,7 @@ function nextStep(v) {
     rest.map((t) => h("p", { className: "also" }, "Also: ", go(say(t)[0], t.route, ""))));
 }
 
-function movieHero(v, r) {
+function movieHero(app, v, r) {
   if (r.stage === "picking") {
     return h("section", { className: "hero" }, h("small", { className: "eyebrow", textContent: "This week’s movie" }),
       h("div", { className: "mystery", ariaHidden: "true" }, h("span", { textContent: "?" })),
@@ -70,7 +70,8 @@ export function lastWeekCard(v, r) {
     r.score?.count ? h("span", { className: "mini-score", textContent: r.score.average.toFixed(1) }) : null));
 }
 
-export function home({ v }) {
+export function home(app) {
+  const { v } = app;
   const [current, previous] = v.rounds;
   const rated = new Set(current.ratedIds);
   const active = Object.values(v.members).filter((m) => m.active);
@@ -81,7 +82,7 @@ export function home({ v }) {
     h2("This Week"),
     fresh ? h("a", { className: "wrap-banner", href: `#/wrapped/${fresh.key}` }, h("b", { textContent: `✨ ${fresh.title} Wrapped is here` }), h("span", { textContent: "Tap to play" })) : null,
     nextStep(v),
-    movieHero(v, current),
+    movieHero(app, v, current),
     previous ? lastWeekCard(v, previous) : null,
     current.film ? section(h3(`Who’s rated it: ${rated.size} of ${active.length}`),
       h("ul", { className: "people" }, active.map((m) => h("li", { className: rated.has(m.id) ? "yes" : "", ariaLabel: `${nameOf(v, m.id)}: ${rated.has(m.id) ? "rated" : "not yet"}` },
