@@ -1,6 +1,6 @@
-// Help, notifications, messages, and the admin's inbox.
+// Help, notifications and messages.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, when, happened, avatar, nameOf, dialog, plural } from "./parts.js";
+import { p, h2, h3, section, button, go, back, when, happened, avatar, nameOf, plural } from "./parts.js";
 
 // ---------- help ----------
 export function help({ v }) {
@@ -33,7 +33,9 @@ export function help({ v }) {
       topic("How do I pick the movie on my turn?", p("You choose between A and B five times, seeing only the type of movie. Then you see one movie for each type you kept, and you pick one. You can swap one of the five movies."), p("Your choices are saved as you go, so you can stop and come back.")),
       topic("Why can’t I see who wrote a review?", p("Names stay hidden while people vote, so the best review wins. You can still reply and react. Replies from the review’s writer are signed “The reviewer” until Friday’s reveal.")),
       topic("How do I get notifications on my phone?", p("Open Profile and scroll down to “Notifications on this device”."), p("On an iPhone, first tap Share, then “Add to Home Screen”. Open the club from your home screen before turning them on."))),
-    section(h3("Still stuck?"), p("Send a message and you’ll get a reply right here."), h("div", { className: "stack" }, go("Message the admin", v.admin ? "admin" : "messages"))),
+    v.admin
+      ? section(h3("Messages"), p("Questions from the family land here."), h("div", { className: "stack" }, go("Read members’ messages", "admin/messages")))
+      : section(h3("Still stuck?"), p("Send a message and you’ll get a reply right here."), h("div", { className: "stack" }, go("Message the admin", "messages"))),
   ];
 }
 
@@ -50,7 +52,7 @@ export function alerts({ v }) {
 // ---------- messages ----------
 const drafts = {};
 
-function thread(app, messages, mineIsAdmin, to) {
+export function thread(app, messages, mineIsAdmin, to) {
   const { v } = app;
   const key = `${v.me.id}-${to ?? "me"}`;
   const box = h("textarea", { rows: 2, maxLength: 2000, placeholder: "Type your message…", ariaLabel: "Your message", value: drafts[key] ?? "" });
@@ -70,31 +72,4 @@ function thread(app, messages, mineIsAdmin, to) {
 
 export function messages(app) {
   return [back("Profile", "profile"), h2("Message the admin"), thread(app, app.v.messages, false)];
-}
-
-export function admin(app, id) {
-  const { v } = app;
-  if (!v.admin) return [back("Profile", "profile"), h2("Admin"), section(p("This page is only for the admin."))];
-  if (id) {
-    if (!v.members[id]) return [back("Admin", "admin"), h2("Not found")];
-    return [back("Admin", "admin"), h2(v.members[id].name), thread(app, v.admin.threads.find((t) => t.id === id)?.messages ?? [], true, id)];
-  }
-  const arrived = async (x) => {
-    const yes = await dialog({
-      title: `Is ${x.title} on Plex?`, body: [p("This stops the hourly checks and alerts.")],
-      buttons: [["Yes, it’s there", true], ["Not yet", null, "ghost"]],
-    });
-    if (yes) await app.act("markOnPlex", { roundId: x.roundId });
-  };
-  return [
-    back("Profile", "profile"), h2("Admin"),
-    section(h3("Messages"), v.admin.threads.length ? v.admin.threads.map((t) => h("a", { className: "row-link", href: `#/admin/${t.id}` }, avatar(v, t.id),
-      h("span", { className: "grow" }, h("b", { textContent: nameOf(v, t.id) }), h("span", { className: "muted clip", textContent: t.messages.at(-1).text })),
-      t.unread ? h("span", { className: "badge", textContent: t.unread }) : null)) : p("No messages yet.", "muted")),
-    section(h3("Movies on Plex"), p("If a movie is missing, it’s requested and checked every hour. You’re told after 3 hours, then once a day, until ratings close.", "hint"),
-      v.admin.plex.length ? v.admin.plex.map((x) => h("div", { className: "person-row" },
-        h("span", { className: "grow" }, h("b", { textContent: x.title }), h("span", { className: x.status === "available" ? "muted" : "gold", textContent: x.status === "available" ? "On Plex ✓" : x.status === "failed" ? "The request failed" : "Requested, but not there yet" }),
-          x.checkedAt ? h("small", { className: "muted", textContent: `Last checked ${happened(v, x.checkedAt)}` }) : null),
-        x.status === "available" ? null : button("It’s there now", () => arrived(x), "ghost small"))) : p("Nothing to check right now.", "muted")),
-  ];
 }

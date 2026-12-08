@@ -1,45 +1,56 @@
-/* Admin page only. Builds on style.css. */
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
-.tabs button { flex: 1 1 auto; min-height: 48px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; font-weight: 600; }
-.tabs button[aria-pressed=true] { background: var(--accent); color: #0a1020; font-weight: 700; }
-.q-title { margin: 0 0 4px; font-weight: 600; }
-.q-meta { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
-.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.2rem; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: .95rem; }
-.bar-row .label { grid-column: 1 / -1; }
-.bar { height: 10px; background: #0a1020; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
-.bar-row .n { text-align: right; color: var(--accent); font-weight: 700; }
-.who { color: var(--muted); font-size: .85rem; }
-.quote { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--line); }
-.person dt { margin-top: 10px; color: var(--muted); font-size: .85rem; }
-.person dd { margin: 2px 0 0; }
+/* Admin tools only (the old admin page and the club's Admin screens): everything sits under .admin-page. */
+.admin-page .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.admin-page .tabs button { flex: 1 1 auto; min-height: 48px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; font-weight: 600; }
+.admin-page .tabs button[aria-pressed=true] { background: var(--accent); color: #0a1020; font-weight: 700; }
+.admin-page .q-title { margin: 0 0 4px; font-weight: 600; }
+.admin-page .q-meta { margin: 0 0 12px; color: var(--muted); font-size: .85rem; }
+.admin-page .bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.2rem; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: .95rem; }
+.admin-page .bar-row .label { grid-column: 1 / -1; }
+.admin-page .bar { height: 10px; background: #0a1020; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.admin-page .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+.admin-page .bar-row .n { text-align: right; color: var(--accent); font-weight: 700; }
+.admin-page .who { color: var(--muted); font-size: .85rem; }
+.admin-page .quote { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.admin-page .person dt { margin-top: 10px; color: var(--muted); font-size: .85rem; }
+.admin-page .person dd { margin: 2px 0 0; }
 
 /* people */
-.member-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.member-head h3 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; color: var(--muted); font: 500 .85rem/1.4 system-ui, sans-serif; }
-.tag.on { color: var(--accent); border-color: var(--accent2); }
-.shared { color: var(--accent); font-size: .85rem; }
-.suggest { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--accent2); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
-summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font: 600 .95rem system-ui, sans-serif; }
-.plex-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+.admin-page .member-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.admin-page .member-head h3 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.admin-page .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-page .tag { border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; color: var(--muted); font: 500 .85rem/1.4 system-ui, sans-serif; }
+.admin-page .tag.on { color: var(--accent); border-color: var(--accent2); }
+.admin-page .shared { color: var(--accent); font-size: .85rem; }
+.admin-page .suggest { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--accent2); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.admin-page summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font: 600 .95rem system-ui, sans-serif; }
+.admin-page .plex-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
 
 /* notifications */
-.card label { cursor: default; }
-select, .card input[type=text] { width: 100%; }
-select { background: #0a1020; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; margin: 4px 0; }
+.admin-page .card label { cursor: default; }
+.admin-page select, .admin-page .card input[type=text] { width: 100%; }
+.admin-page select { background: #0a1020; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; margin: 4px 0; }
 
 /* buttons and inputs match the club app (sentence case, large) */
-.club button { text-transform: none; letter-spacing: 0; }
-.club input[type=email] { min-height: 52px; font-size: 1.05rem; border-radius: 12px; }
-.club .stack > button.ghost { margin: 0; }
+.admin-page button { text-transform: none; letter-spacing: 0; }
+.admin-page input[type=email] { min-height: 52px; font-size: 1.05rem; border-radius: 12px; }
+.admin-page .stack > button.ghost { margin: 0; }
 
 /* club tab */
-.cat-list { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 4px 16px; }
-.cat-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
-.cat-list .n { color: var(--accent); font-variant-numeric: tabular-nums; }
-.cat-list .short .n { color: var(--muted); }
-.check-row { display: flex; gap: 12px; align-items: center; min-height: 44px; }
-.check-row input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); margin: 0; }
-a.btn { margin-top: 10px; }
+.admin-page .cat-list { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 4px 16px; }
+.admin-page .cat-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+.admin-page .cat-list .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+.admin-page .cat-list .short .n { color: var(--muted); }
+.admin-page .check-row { display: flex; gap: 12px; align-items: center; min-height: 44px; }
+.admin-page .check-row input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); margin: 0; }
+.admin-page a.btn { margin-top: 10px; }
+
+/* inside the club */
+.admin-page a[href="club.html"] { display: none; }
+.admin-hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.admin-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); text-decoration: none; }
+.admin-tile:hover, .admin-tile:focus-visible { border-color: var(--gold); }
+.admin-tile .tile-icon { font-size: 1.7rem; line-height: 1.2; }
+.admin-tile b { font-size: 1.05rem; }
+.admin-tile small { color: var(--muted); font: .85rem/1.35 system-ui, sans-serif; }
+.admin-tile .badge { position: absolute; top: 10px; right: 10px; }
+@media (min-width: 900px) { .admin-hub { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
