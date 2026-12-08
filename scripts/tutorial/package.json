@@ -1,0 +1,9 @@
+{
+  "name": "hobson-tutorial-video",
+  "private": true,
+  "description": "Records the club tutorial video from practice mode (DEC-024). Not part of the website.",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

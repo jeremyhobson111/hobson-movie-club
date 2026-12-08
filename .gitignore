@@ -25,3 +25,6 @@ bin/
 obj/
 .next/
 coverage/
+
+# Tutorial video maker output
+scripts/tutorial/out/

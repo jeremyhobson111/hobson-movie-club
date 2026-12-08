@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ill.css">
+<style>
+body{font-family:Roboto,"Segoe UI",Arial,sans-serif}
+.status{background:#202124}
+.top{position:absolute;top:34px;left:0;right:0;height:56px;background:#202124;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5;color:#e8eaed}
+.url{flex:1;background:#3c4043;border-radius:22px;height:38px;display:flex;align-items:center;padding:0 14px;font-size:15px}
+.dots{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.page{top:90px;bottom:0;background-position:0 -96px}
+.menu{position:absolute;top:40px;right:8px;width:250px;background:#2d2e31;color:#e8eaed;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:8;transform-origin:top right;transform:scale(.2);opacity:0;transition:all .3s cubic-bezier(.2,.8,.2,1);padding:6px 0}
+.menu.on{transform:none;opacity:1}
+.menu div{padding:13px 18px;font-size:16px;display:flex;gap:16px}
+.menu div.hl{background:#4a3f17;box-shadow:inset 0 0 0 3px #f5c84c}
+.dlg{position:absolute;left:24px;right:24px;top:250px;background:#2d2e31;color:#e8eaed;border-radius:24px;padding:22px;z-index:9;transform:scale(.8);opacity:0;transition:all .3s}
+.dlg.on{transform:none;opacity:1}
+.dlg h3{font-size:22px;font-weight:400;margin-bottom:18px}
+.dlg .it{display:flex;gap:14px;align-items:center;margin-bottom:22px}.dlg img{width:48px;height:48px;border-radius:50%}
+.dlg .it span{border-bottom:2px solid #8ab4f8;flex:1;padding:6px 0}
+.btns{display:flex;justify-content:flex-end;gap:26px;color:#8ab4f8;font-weight:500;font-size:16px}
+.btns span{padding:6px 10px;border-radius:8px}.btns .hl{box-shadow:0 0 0 3px #f5c84c;background:#4a3f17}
+.home{background:radial-gradient(circle at 70% 20%,#26a69a,#00695c 45%,#062b26)}
+.app b{border-radius:50%}
+</style></head><body>
+<div class="screen">
+  <div class="status"><span>9:41</span><span>▾ ▴ 🔋</span></div>
+  <div class="top"><span>⌂</span><div class="url">🔒 hobsonmovieclub.com</div><span class="dots" id="dots">⋮</span></div>
+  <div class="page"></div>
+  <div class="dim" id="dim"></div>
+  <div class="menu" id="menu"><div>➕ New tab</div><div>🕘 History</div><div>⬇️ Downloads</div><div>⭐ Bookmarks</div><div>↗️ Share…</div><div id="ahs">📲 Add to home screen</div><div>⚙️ Settings</div></div>
+  <div class="dlg" id="dlg"><h3>Add to home screen</h3><div class="it"><img src="icon-192.png"><span>Hobson Movie Club</span></div><div class="btns"><span>Cancel</span><span id="add">Add</span></div></div>
+  <div class="home" id="home"><div class="grid">
+    <div class="app"><b>📞</b>Phone</div><div class="app"><b>💬</b>Messages</div><div class="app"><b>📷</b>Camera</div><div class="app"><b>🖼️</b>Gallery</div>
+    <div class="app"><b>⏰</b>Clock</div><div class="app"><b>📅</b>Calendar</div><div class="app"><b>🧮</b>Calculator</div><div class="app"><b>⚙️</b>Settings</div>
+    <div class="app club" id="club"><b></b>Movie Club</div></div></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+window.step = (n) => {
+  if (n === 1) $("menu").classList.add("on");
+  if (n === 2) $("ahs").classList.add("hl");
+  if (n === 3) { $("menu").classList.remove("on"); $("dim").classList.add("on"); $("dlg").classList.add("on"); }
+  if (n === 4) $("add").classList.add("hl");
+  if (n === 5) { $("home").classList.add("on"); setTimeout(() => $("club").classList.add("on"), 500); }
+};
+window.where = (id) => { const r = $(id).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+</script></body></html>

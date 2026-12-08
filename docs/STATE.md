@@ -24,7 +24,7 @@
 ## In progress
 - Nothing half-done. Everything is merged to `main` and deployed (`club` v7, `club-films` v3).
 - Not tried: real push on a phone, the admin invite box against the real Supabase.
-- The tutorial's recording scripts are in `scripts/tutorial/` on the owner's computer only (not committed: they need Playwright and edge-tts, owner's call).
+- The tutorial video can be remade with `scripts/tutorial/` (see its README) when screens change.
 
 ## Next steps
 1. Watch week 1: first picker's turn, auto-pick Tue 8pm, ratings, Sunday 9pm scores.
