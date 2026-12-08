@@ -15,7 +15,6 @@
 
 ## Ideas (not committed)
 - Club shelf: picked movies and subtitles in their own Plex library (built, not installed; docs/areas/club-shelf.md)
-- "Open Plex" straight to the movie on phones (built, waiting to publish, see STATE)
 - Survey results page to help decide the club's rules and structure
 
 ## Open questions
