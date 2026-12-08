@@ -1,6 +1,6 @@
 // One movie's page: what it is, then the score, mystery reviews and voting, and finally who wrote what.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, starText, when, left, withCrown, nameOf, avatar, plural, local, split } from "./parts.js";
+import { p, h2, h3, section, button, go, back, poster, starText, when, left, withCrown, nameOf, avatar, plural, local, split, storyLine } from "./parts.js";
 import { movieBanner, castRow } from "./banner.js";
 import { scoreReveal, winnerReveal } from "./fx.js";
 
@@ -26,7 +26,8 @@ export function movie(app, id) {
 }
 
 function aboutFilm(film, info) {
-  const story = film.story ?? info?.overview;
+  // The movie's own page has room for the whole story, once the details have loaded.
+  const story = info?.overview || storyLine(film, info);
   return section(story ? [h3("The story"), p(story)] : null, castRow(film, info) ? [h3("Cast"), castRow(film, info)] : null,
     film.directors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Directed by " }), film.directors.join(", ")) : null);
 }

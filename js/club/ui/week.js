@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside, split } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside, split, storyLine } from "./parts.js";
 import { movieBanner } from "./banner.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
@@ -142,7 +142,7 @@ export function wall({ v }) {
 // The "about" part of a movie, used on its page and when choosing.
 export function filmFacts(film, info) {
   return [
-    film.story || info?.overview ? p(film.story ?? info.overview) : null,
+    storyLine(film, info) ? p(storyLine(film, info)) : null,
     scores(film),
     film.directors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Directed by " }), film.directors.join(", ")) : null,
     film.actors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Starring " }), (info?.cast?.map((c) => c.name) ?? film.actors).slice(0, 5).join(", ")) : null,
