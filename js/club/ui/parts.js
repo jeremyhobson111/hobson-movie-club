@@ -41,6 +41,13 @@ export function plexButton(movieUrl, title) {
   if (kind === "android") return h("a", { className: "btn ghost", href: to.android, textContent: "Open Plex" });
   return h("a", { className: "btn ghost", href: to.web, textContent: "Open Plex", onclick: (e) => { e.preventDefault(); openIosApp(window, to); } });
 }
+// The Golden Ticket, the same everywhere. With no `name` the big words are "Golden Ticket" itself.
+export function goldenTicket({ name = null, className = "" } = {}) {
+  return h("div", { className: `golden ${name === null ? "titled" : ""} ${className}` }, h("div", { className: "golden-frame" },
+    h("small", { textContent: name === null ? "Hobson Movie Club" : "Golden Ticket" }),
+    h("b", { textContent: name ?? "Golden Ticket" }),
+    h("span", { textContent: "★ Good for any movie you like ★" })));
+}
 export const back = (label, route) => go(`‹ ${label}`, route, "back");
 
 export const when = (v, ms) => sayWhen(ms, v.timeZone);
