@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- A proper wide-screen layout on computers: tabs across the top and side-by-side columns. Phones are unchanged.
 - Eight new badges, a medal look, and a "Badge unlocked" celebration.
 - Raffle progress is a tear-off card, and the Golden Ticket has a new look.
 - Badges that don't depend on the week's result (first rating, streaks, early bird, chatterbox) appear right away.

@@ -1,6 +1,6 @@
 // One movie's page: what it is, then the score, mystery reviews and voting, and finally who wrote what.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, metaLine, plexLine, catChip, starText, when, left, withCrown, nameOf, avatar, plural, local, plexButton } from "./parts.js";
+import { p, h2, h3, section, button, go, back, poster, metaLine, plexLine, catChip, starText, when, left, withCrown, nameOf, avatar, plural, local, plexButton, split } from "./parts.js";
 import { filmFacts } from "./week.js";
 import { scoreReveal, winnerReveal } from "./fx.js";
 
@@ -21,7 +21,9 @@ export function movie(app, id) {
   }
   body.push(section(h3("About the movie"), filmFacts(r.film, app.info(r.film))));
   if (r.passedOver?.length) body.push(passedOver(v, r));
-  return body;
+  // The movie itself on the left; ratings, reviews and facts on the right.
+  const [crumb, hero, plex, ...rest] = body;
+  return [crumb, split([hero, plex], rest)];
 }
 
 function myRating(v, r) {

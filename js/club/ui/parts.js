@@ -52,6 +52,10 @@ export function goldenTicket({ name = null, className = "" } = {}) {
 export function medal(b, className = "") {
   return h("span", { className: `medal ${b.got ? b.tier ?? "gold" : "locked"} ${b.step ? "step" : ""} ${className}`, ariaHidden: "true" }, h("span", { textContent: b.icon }));
 }
+// Two columns on a wide screen. On a phone the wrappers disappear and everything stacks in this order.
+export function split(left, right) {
+  return h("div", { className: "split" }, h("div", {}, ...left.flat().filter(Boolean)), h("div", {}, ...right.flat().filter(Boolean)));
+}
 export const back = (label, route) => go(`‹ ${label}`, route, "back");
 
 export const when = (v, ms) => sayWhen(ms, v.timeZone);

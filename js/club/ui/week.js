@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton, outside } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, metaLine, plexLine, catChip, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, plexButton, outside, split } from "./parts.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
 const TODO = {
@@ -82,17 +82,18 @@ export function home(app) {
     h2("This Week"),
     fresh ? h("a", { className: "wrap-banner", href: `#/wrapped/${fresh.key}` }, h("b", { textContent: `✨ ${fresh.title} Wrapped is here` }), h("span", { textContent: "Tap to play" })) : null,
     nextStep(v),
-    movieHero(app, v, current),
-    previous ? lastWeekCard(v, previous) : null,
-    current.film ? section(h3(`Who’s rated it: ${rated.size} of ${active.length}`),
-      h("ul", { className: "people" }, active.map((m) => h("li", { className: rated.has(m.id) ? "yes" : "", ariaLabel: `${nameOf(v, m.id)}: ${rated.has(m.id) ? "rated" : "not yet"}` },
-        avatar(v, m.id), h("span", { textContent: nameOf(v, m.id) })))),
-      p("Ratings stay secret until Sunday night.", "hint")) : null,
-    weekPath(v, current),
-    section(h3("Who picks next"),
-      v.upcoming.length ? h("ol", { className: "plain" }, v.upcoming.slice(0, 3).map((u) => h("li", { className: "person-row" }, avatar(v, u.id), h("span", { className: "grow", textContent: withCrown(v, u.id) }), h("span", { className: "muted", textContent: dateOf(v, u.at) }))))
-        : p("This is the last pick of the season. The next order is drawn when the new season starts."),
-      myTurn ? p(`Your turn starts ${dateOf(v, myTurn.at)}.`, "muted") : null),
+    split([movieHero(app, v, current)], [
+      previous ? lastWeekCard(v, previous) : null,
+      current.film ? section(h3(`Who’s rated it: ${rated.size} of ${active.length}`),
+        h("ul", { className: "people" }, active.map((m) => h("li", { className: rated.has(m.id) ? "yes" : "", ariaLabel: `${nameOf(v, m.id)}: ${rated.has(m.id) ? "rated" : "not yet"}` },
+          avatar(v, m.id), h("span", { textContent: nameOf(v, m.id) })))),
+        p("Ratings stay secret until Sunday night.", "hint")) : null,
+      weekPath(v, current),
+      section(h3("Who picks next"),
+        v.upcoming.length ? h("ol", { className: "plain" }, v.upcoming.slice(0, 3).map((u) => h("li", { className: "person-row" }, avatar(v, u.id), h("span", { className: "grow", textContent: withCrown(v, u.id) }), h("span", { className: "muted", textContent: dateOf(v, u.at) }))))
+          : p("This is the last pick of the season. The next order is drawn when the new season starts."),
+        myTurn ? p(`Your turn starts ${dateOf(v, myTurn.at)}.`, "muted") : null),
+    ]),
   ];
 }
 
