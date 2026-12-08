@@ -1,6 +1,6 @@
 // Lab page: try TMDB search, a movie card, and a review section. Test only; reviews live in this
 // browser (localStorage), not the database, until the club's rules are decided.
-import { h } from "./dom.js";
+import { h, spinner } from "./dom.js";
 import * as api from "./supabase.js";
 import { mockCall } from "./lab-mock.js";
 
@@ -86,7 +86,7 @@ function showSearch(prefill = "") {
     const q = input.value.trim();
     const mine = ++latest;
     if (q.length < 2) { results.replaceChildren(); return; }
-    results.replaceChildren(h("p", { className: "muted", textContent: "Searching…" }));
+    results.replaceChildren(spinner());
     try {
       const { results: list } = await tmdb({ action: "search", q });
       if (mine !== latest) return; // a newer search already replaced this one
@@ -123,7 +123,7 @@ function resultTile(m, q) {
 
 // ---------- movie card ----------
 async function showMovie(id, backQuery) {
-  app.replaceChildren(h("p", { className: "muted", textContent: "Loading movie…" }));
+  app.replaceChildren(spinner());
   try {
     const { movie } = await tmdb({ action: "movie", id: String(id) });
     renderMovie(movie, backQuery);
@@ -158,7 +158,7 @@ function renderMovie(m, backQuery) {
   const where = [["Stream", m.where.stream], ["Rent", m.where.rent], ["Buy", m.where.buy]].filter(([, l]) => l.length);
 
   // Filled in after the card is shown; a failure here must never break the card itself.
-  const plexBox = h("div", {}, h("h3", { textContent: "On our Plex?" }), h("p", { className: "muted", textContent: "Checking…" }));
+  const plexBox = h("div", {}, h("h3", { textContent: "On our Plex?" }), spinner());
   const plexLine = (node) => plexBox.lastChild.replaceWith(node);
   plexStatus(m.id).then(async ({ status, plexUrl }) => {
     const line = h("p", {}, PLEX_TEXT[status] ?? "Unknown.", plexUrl ? [" ", ext(plexUrl, "Open in Plex")] : null);

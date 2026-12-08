@@ -1,6 +1,6 @@
 // The admin tools themselves: where their data comes from, survey results and Plex activity.
 // Used by the old admin page (admin.js) and by the Admin screens inside the club (club/ui/admin.js).
-import { h } from "./dom.js";
+import { h, spinner } from "./dom.js";
 import * as api from "./supabase.js";
 import { QUESTIONS } from "./questions.js";
 import { liveRows, summarize, describe } from "./results.js";
@@ -191,7 +191,7 @@ function linkPicker(store, data, event, redraw) {
 }
 
 export function activityView(store, data) {
-  const box = h("div", {}, h("p", { className: "muted", textContent: "Loading…" }));
+  const box = h("div", {}, spinner());
   const draw = (events) => {
     const rows = activityRows(events, memberRows(data.members, data.survey, data.plex));
     box.replaceChildren(
