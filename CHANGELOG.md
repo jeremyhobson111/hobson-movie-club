@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Badges that don't depend on the week's result (first rating, streaks, early bird, chatterbox) appear right away.
 - "Open Plex" opens the movie in your own library in the phone app.
 - Sign-in screen: home screen app users are told to type the code instead of tapping the link.
 - Fixed: "About this movie" stopped working once the trailer had loaded.
