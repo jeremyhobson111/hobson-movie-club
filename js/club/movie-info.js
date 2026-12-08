@@ -27,7 +27,24 @@ export function makeInfo({ session, onReady, call = callFunction }) {
     onReady();
   }
 
-  return function info(film) {
+  // The movie's own Plex address (from Seerr), for "Open Plex". Same one-at-a-time queue as above.
+  const links = new Map();
+  function plex(film) {
+    if (!session || !film.tmdbId) return null;
+    if (!links.has(film.id)) {
+      links.set(film.id, null);
+      queue = queue.then(async () => {
+        const r = await call(session, "seerr", { params: { id: String(film.tmdbId) } });
+        session = r.session;
+        if (!r.data.plexUrl) return;
+        links.set(film.id, r.data.plexUrl);
+        onReady();
+      }).catch(() => {});
+    }
+    return links.get(film.id);
+  }
+
+  function info(film) {
     if (!session) return null;
     if (!known.has(film.id)) {
       known.set(film.id, null); // asked once: a failure isn't retried until the page is reloaded
@@ -35,5 +52,7 @@ export function makeInfo({ session, onReady, call = callFunction }) {
       queue = queue.then(() => lookUp(film)).catch(() => {});
     }
     return known.get(film.id);
-  };
+  }
+  info.plex = plex;
+  return info;
 }

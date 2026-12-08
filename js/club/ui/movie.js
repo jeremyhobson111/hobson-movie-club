@@ -11,7 +11,7 @@ export function movie(app, id) {
   const body = [
     back("Movies", "movies"),
     h("div", { className: "hero" }, poster(r.film, "big"), h2(r.film.title), p(metaLine(r.film), "muted"), h("p", {}, catChip(r.category))),
-    r.stage === "watching" ? section(plexLine(r), h("div", { className: "stack" }, r.plex?.status === "available" ? plexButton() : null)) : null,
+    r.stage === "watching" ? section(plexLine(r), h("div", { className: "stack" }, r.plex?.status === "available" ? plexButton(app.info.plex?.(r.film)) : null)) : null,
     myRating(v, r),
   ];
   if (r.stage === "voting" || r.stage === "done") {

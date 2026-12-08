@@ -1,6 +1,6 @@
 // Small building blocks shared by the club screens.
 import { h } from "../../dom.js";
-import { deviceKind, openIosApp, PLEX_WEB, PLEX_ANDROID } from "../plex-link.js";
+import { deviceKind, openIosApp, plexTargets } from "../plex-link.js";
 import { sayWhen, sayLeft } from "../time.js";
 
 // Line icons, drawn here so the app needs no icon library.
@@ -34,11 +34,12 @@ export function button(label, onclick, className = "") {
 // A link that looks like a button. `route` is a screen in the app, such as "movie/2026-11-30".
 export const go = (label, route, className = "btn") => h("a", { className, href: `#/${route}`, textContent: label });
 export const outside = (label, href, className = "btn ghost") => h("a", { className, href, target: "_blank", rel: "noopener", textContent: label });
-export function plexButton() {
+export function plexButton(movieUrl) {
+  const to = plexTargets(movieUrl);
   const kind = deviceKind(navigator.userAgent, navigator.maxTouchPoints);
-  if (kind === "other") return outside("Open Plex", PLEX_WEB);
-  if (kind === "android") return h("a", { className: "btn ghost", href: PLEX_ANDROID, textContent: "Open Plex" });
-  return h("a", { className: "btn ghost", href: PLEX_WEB, textContent: "Open Plex", onclick: (e) => { e.preventDefault(); openIosApp(window); } });
+  if (kind === "other") return outside("Open Plex", to.web);
+  if (kind === "android") return h("a", { className: "btn ghost", href: to.android, textContent: "Open Plex" });
+  return h("a", { className: "btn ghost", href: to.web, textContent: "Open Plex", onclick: (e) => { e.preventDefault(); openIosApp(window, to); } });
 }
 export const back = (label, route) => go(`‹ ${label}`, route, "back");
 
