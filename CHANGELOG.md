@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Fixed
+- The Trailer button on This Week now responds to taps (the title area was covering it).
+
 ### Changed
 - "Now showing" now prints a cinema ticket with scores, a Watch on Plex button and a trailer that plays on the ticket.
 - This Week's movie is a cinema banner card: scene picture, small trailer button, scores on one line, Watch on Plex, and who picked it with the category.
