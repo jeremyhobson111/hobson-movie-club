@@ -26,5 +26,5 @@ By the Plex **ID** typed into the member's card (`plex_accounts.plex_user_id`). 
 
 ## "Open Plex" button (2026-12-07)
 - `js/club/plex-link.js`. The movie's address comes from the `seerr` function (Seerr calls it `mediaUrl`).
-- Phone app route for a movie in a server's library: `plex://libraries/<server id>/movie/<any name>/<rating number>`. Not documented by Plex: read from the Android app and tried on a phone. `plex://preplay` and `plex://server://` are ignored by the current app. iPhone untested.
+- Phone app route for a movie in a server's library: `plex://libraries/<server id>/movie/<any name>/<rating number>`. Not documented by Plex: read from the Android app and tried on a phone. `plex://preplay` and `plex://server://` are ignored by the current Android app. Works on iPhone too (owner confirmed 2026-12-08).
 - Android uses an `intent://` link with the movie's web page as fallback.

@@ -3,7 +3,8 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members). Watch the first week, fix what the family finds, and small design improvements.
 
 ## Done (2026-12-07 and 08, all published)
-- Open Plex opens the movie in the phone app, from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
+- Release 0.1.0 cut 2026-12-08.
+- Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).
 - 16 badges with medals and an unlock pop-up; instant where possible. Tear-off raffle card; new Golden Ticket.
 - Wide-screen layout (900px and up). Admin hub inside the club. Reminder for anyone with under 3 favorites.
@@ -16,7 +17,6 @@
 - Updating the `club` function: see docs/HANDOFF.md (DEC-026).
 
 ## Not yet tried
-- Open Plex on an iPhone (owner is asking an iOS user).
 - Inviting, linking Plex and sending a test notification from the new Admin screens (they load real data).
 - Raffle-winner animation and the pick screen with the new Golden Ticket; pick screen on a wide window.
 - A real push notification on a phone.
@@ -32,7 +32,6 @@
 - Should Family Favorites skip the 70% score floor? (They don't now, so some favorites may never be offered.)
 
 ## Deferred housekeeping
-- A release/version tag has not been cut; the work so far would make a good first one (ask).
 - Don't send invites from the Supabase dashboard (they leave accounts unconfirmed); use the Admin screen.
 - Money/entry fee, highlight reel, Razzie night, year-end awards, skip a turn / remove a member: later ideas.
 - Owner's Chrome is the supported browser; Brave on Android needs push enabled, iPhone needs Add to Home Screen.
