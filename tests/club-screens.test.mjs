@@ -63,3 +63,13 @@ test("help offers members a message to the admin, and the admin their inbox", ()
   assert.ok(find(help({ v }), "Read members’ messages"));
   assert.ok(find(help({ v: { ...v, admin: null } }), "Message the admin"));
 });
+
+test("This Week reminds you to set three favorites, only until you have", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const app = { v, info: Object.assign(() => null, { plex: () => null }) };
+  const shows = (favorites) => find(home({ ...app, v: { ...v, me: { ...v.me, favorites } } }), "Add your top 3 favorite movies");
+  assert.equal(shows([]), true);
+  assert.equal(shows(v.me.favorites.slice(0, 2)), true);
+  assert.equal(shows(v.me.favorites.slice(0, 3)), false);
+  assert.equal(v.me.favorites.length, 3);
+});

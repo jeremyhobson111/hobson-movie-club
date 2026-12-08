@@ -70,6 +70,15 @@ export function lastWeekCard(v, r) {
     r.score?.count ? h("span", { className: "mini-score", textContent: r.score.average.toFixed(1) }) : null));
 }
 
+// Shown until someone has all three: favorites are what others get offered as a Family Favorite.
+function favoritesReminder(v) {
+  const have = v.me.favorites.length;
+  if (have >= 3) return null;
+  return h("a", { className: "nudge", href: "#/profile" }, h("b", { textContent: "Add your top 3 favorite movies" }),
+    h("span", { textContent: `You have ${have} of 3. The family may be offered them to watch.` }),
+    h("span", { className: "gold", textContent: "Add them in Profile ›" }));
+}
+
 export function home(app) {
   const { v } = app;
   const [current, previous] = v.rounds;
@@ -80,6 +89,7 @@ export function home(app) {
   const fresh = v.wraps.find((w) => v.now - w.readyAt < 14 * 24 * 3600e3);
   return [
     h2("This Week"),
+    favoritesReminder(v),
     fresh ? h("a", { className: "wrap-banner", href: `#/wrapped/${fresh.key}` }, h("b", { textContent: `✨ ${fresh.title} Wrapped is here` }), h("span", { textContent: "Tap to play" })) : null,
     nextStep(v),
     split([movieHero(app, v, current)], [
