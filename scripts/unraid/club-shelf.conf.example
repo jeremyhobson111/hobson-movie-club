@@ -1,0 +1,13 @@
+# Copy to /boot/config/club-shelf.conf on the Unraid server and fill in. Never commit the filled-in file.
+CLUB_PICKS_URL="https://bfpjetztwfcwzcjfxakx.supabase.co/functions/v1/club-picks"
+CLUB_PICKS_KEY=""          # the same value as the CLUB_PICKS_KEY secret in Supabase
+
+RADARR_URL="http://localhost:7878"
+RADARR_API_KEY=""          # Radarr > Settings > General > API Key
+
+# The same movie folder as Radarr sees it (inside its container) and as Unraid sees it.
+RADARR_ROOT="/movies"
+HOST_ROOT="/mnt/user/media/movies"
+
+# The club's folder. Not inside the main movie folder; same share if you can, so files can be linked.
+SHELF_DIR="/mnt/user/media/hobson_movie_club"

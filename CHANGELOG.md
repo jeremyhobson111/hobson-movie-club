@@ -3,6 +3,7 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+- Club shelf (not installed yet): a server script puts picked movies and subtitles in their own Plex library (DEC-025).
 - "Open Plex" now tries the Plex app on Android, iPhone and iPad (falling back to the web) and aims straight at that week's movie.
 - New tutorial page (`tutorial.html`) with step-by-step pictures and a narrated video, opened from the top of the club's Help screen (DEC-024).
 - Practice version of the weekly club (`club.html`, not published): A/B picking, ratings, mystery-review voting, points, raffle, stats, standings, profile, help and messages.

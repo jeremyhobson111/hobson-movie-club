@@ -22,6 +22,7 @@ Family members only (small group, not public). Each person logs in with email so
 
 ## Areas
 - club: docs/areas/club.md (weekly movies, voting, points, practice mode)
+- club shelf: docs/areas/club-shelf.md (picked movies copied to their own Plex library)
 - survey: docs/areas/survey.md (the 19 survey questions)
 
 ## Environments
