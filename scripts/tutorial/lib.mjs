@@ -8,6 +8,8 @@ const posters = fs.readFileSync(path.join(here, "posters.txt"), "utf8").trim().s
   const [title, year, file] = l.trim().split("|");
   return { title, year, file };
 });
+// Story, cast, scene picture and trailer address for the same movies (from our movie lookup).
+const details = JSON.parse(fs.readFileSync(path.join(here, "movies.json"), "utf8"));
 const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9]+/g, " ").trim();
 
 export const BASE = "http://localhost:8000";
@@ -43,7 +45,7 @@ export async function launch({ headless = true } = {}) {
       }
       if (action === "movie") {
         const p = posters[Number(url.searchParams.get("id")) - 1];
-        return route.fulfill({ json: { movie: { title: p.title, poster: `https://image.tmdb.org/t/p/w342/${p.file}.jpg`, trailerUrl: null } } });
+        return route.fulfill({ json: { movie: { title: p.title, poster: `https://image.tmdb.org/t/p/w342/${p.file}.jpg`, ...details[p.title] } } });
       }
     }
     return route.fulfill({ status: 404, json: {} });

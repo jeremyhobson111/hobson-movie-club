@@ -140,12 +140,19 @@ filt = (
     f"[mu][sc]sidechaincompress=threshold=0.06:ratio=2.5:attack=60:release=700:makeup=1[duck];"
     f"[vo]volume=1.6[vo2];[duck][vo2]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aud]"
 )
-sh(["ffmpeg", "-y", "-v", "error", "-stats",
+# Messenger only takes files up to 25 MB, so aim for 24 MB: pick the picture quality from the length (two passes).
+AUDIO_K = 96
+video_k = int(24_000_000 * 8 / total / 1000 - AUDIO_K - 8)
+inputs = ["ffmpeg", "-y", "-v", "error",
     "-loop", "1", "-framerate", "30", "-t", f"{total:.2f}", "-i", "bg.png",
     "-f", "concat", "-safe", "0", "-i", "frames.txt",
     "-loop", "1", "-framerate", "30", "-t", f"{total:.2f}", "-i", "corners.png",
     "-f", "f32le", "-ar", str(RATE_HZ), "-ac", "1", "-i", "voice.f32",
     "-stream_loop", "-1", "-i", music,
-    "-filter_complex", filt, "-map", "[v]", "-map", "[aud]", "-t", f"{total:.2f}",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", final], cwd=run)
-print("wrote", final, round(os.path.getsize(final) / 1e6, 1), "MB", round(total, 1), "s")
+    "-filter_complex", filt.replace("format=yuv420p[v]", "scale=720:1280:flags=lanczos,format=yuv420p[v]"),
+    "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "slow", "-b:v", f"{video_k}k", "-maxrate", f"{video_k * 3}k", "-bufsize", f"{video_k * 6}k", "-r", "30"]
+sh(inputs + ["-pass", "1", "-passlogfile", "x264", "-map", "[v]", "-map", "[aud]", "-c:a", "aac", "-f", "null", os.devnull], cwd=run)
+sh(inputs + ["-pass", "2", "-passlogfile", "x264", "-map", "[v]", "-map", "[aud]", "-c:a", "aac", "-b:a", f"{AUDIO_K}k", "-movflags", "+faststart", final], cwd=run)
+size = os.path.getsize(final)
+print("wrote", final, round(size / 1e6, 1), "MB", round(total, 1), "s")
+assert size < 25_000_000, "too big for Messenger"

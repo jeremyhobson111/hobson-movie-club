@@ -27,7 +27,7 @@ export const chapters = [
           await c.at(7.6);
           await c.tap(c.el("Email me a sign-in link"));
         } },
-      { say: "Then check your email. Tap the link in the message, or type the code from the email right here, and you're in. You'll stay signed in on that phone.",
+      { say: "Then check your email. Tap the link in the message, or type the code from the email right here, and you're in. If you use the home screen icon, type the code. You'll stay signed in on that phone.",
         act: async (c) => {
           await c.at(1.8);
           await c.tap('input[inputmode="numeric"]');
@@ -98,7 +98,7 @@ export const chapters = [
         } },
       { say: "Here are the five kinds you kept. When you're happy, tap, Open the curtain.",
         act: async (c) => { await c.still("pick-ready"); await c.at(3.5); await c.tap(c.el("Open the curtain")); } },
-      { say: "Ta-da! One movie for each type you chose, with its story and its scores from critics and audiences.",
+      { say: "And here they are! One movie for each type you chose, with its story and its scores from critics and audiences.",
         act: async (c) => { await c.at(4.2); await c.still("pick-offers"); await c.scrollBy(380); } },
       { say: "Don't love one? You can swap it for a different movie, once. When you find the one, tap, Pick this one, and then, Yes.",
         act: async (c) => {
@@ -106,17 +106,24 @@ export const chapters = [
           await c.at(4.6); await c.tap(c.el("Pick this one"));
           await c.at(6.6); await c.still("pick-confirm"); await c.tap(c.dlg("Yes, pick this movie"));
         } },
-      { say: "That's it! Everyone in the club is told right away. And if you haven't picked by Tuesday night, the app picks for you, so there's no pressure.",
+      { say: "That's it! Here's your ticket, and everyone in the club is told right away. And if you haven't picked by Tuesday night, the app picks for you, so there's no pressure.",
         act: async (c) => { await c.at(2.5); await c.still("now-showing"); await c.at(8.5); await c.tap(c.dlg("Let’s watch!")); } },
     ],
   },
   {
     title: "5 · Watch the movie",
     beats: [
-      { say: "Now everyone watches the movie, whenever it suits them. The easiest way is on Plex. Tap, Open Plex, or search for the movie in the Plex app on your TV, phone, or computer.",
-        act: async (c) => { await c.scroll(c.el("Open Plex")); await c.at(4.5); await c.spot(c.el("Open Plex"), 3500); await c.still("watch"); } },
-      { say: "If a movie isn't on Plex yet, don't worry. It has already been requested, and it usually shows up within a few hours.",
-        act: async (c) => { await c.at(1); await c.spot(c.el("It’s on Plex"), 3000); } },
+      { say: "Now everyone watches the movie, whenever it suits them. The easiest way is on Plex. Tap, Watch on Plex, or search for the movie in the Plex app on your TV, phone, or computer.",
+        act: async (c) => { await c.scroll(".cb"); await c.at(4.5); await c.spot(".cb-plex", 3500); await c.still("watch"); } },
+      { say: "If it says, Not on Plex yet, don't worry. It has already been requested, and it usually shows up within a few hours.",
+        act: async (c) => { await c.at(0.5); await c.spot(".cb-plex", 3000); } },
+      { say: "Curious first? Tap Trailer to watch it right here in the club.",
+        act: async (c) => { await c.at(1); await c.spot(".cb-play", 2800); } },
+      { say: "Or tap the poster for the story and the cast.",
+        act: async (c) => {
+          await c.at(0.4); await c.tap(".cb-head a"); await c.wait(1300); await c.still("movie-page");
+          await c.scroll(c.el("The story")); await c.wait(1500); await c.hash("home");
+        } },
     ],
   },
   {
@@ -183,7 +190,7 @@ export const chapters = [
         act: async (c) => {
           await c.offcam(async () => { await c.skipUntil(/Friday 6 PM/); await c.hash("home"); await c.scroll(0); });
           await c.at(0.4); await c.openLatestMovie();
-          await c.at(3.2); await c.still("reveal-winner");
+          await c.at(5); await c.still("reveal-winner");
           await c.at(6.4); await c.tap(c.dlg("See who wrote what"));
           await c.wait(1000); await c.scroll(c.el("Who wrote what")); await c.still("reveal");
         } },
@@ -244,9 +251,9 @@ export const chapters = [
     title: "13 · Getting help",
     beats: [
       { say: "And if you ever get stuck, tap Help at the top of any screen. Tap a question to see its answer, or open the tutorial for a refresher.",
-        act: async (c) => { await c.tap(c.el("Help")); await c.wait(800); await c.still("help"); await c.at(5); await c.scroll(c.el("How does a week work?")); await c.openTopic("How does a week work?"); } },
+        act: async (c) => { await c.tap(c.el("Help")); await c.wait(800); await c.memberHelp(); await c.still("help"); await c.at(5); await c.scroll(c.el("How does a week work?")); await c.openTopic("How does a week work?"); } },
       { say: "Still stuck? Tap, Message the admin, and you'll get a reply right here in the app.",
-        act: async (c) => { await c.scroll(c.el("Still stuck?")); await c.at(1); await c.spot(c.el("Message the admin"), 3500); } },
+        act: async (c) => { await c.memberHelp(); await c.scroll(c.el("Still stuck?")); await c.at(1); await c.spot(c.el("Message the admin"), 3500); } },
     ],
   },
   {
