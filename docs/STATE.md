@@ -3,9 +3,10 @@
 **Current focus:** The real club is running (started 2026-12-06, 16 members). Watch the first week, fix what the family finds, and small design improvements.
 
 ## Done (2026-12-07 and 08, all published)
-- "Now showing" is a cinema ticket (design C); This Week and movie pages use the cinema banner (design A), with in-site trailers (DEC-027). Not yet tried on a real phone. Picker screen (design B) not started.
+- "Now showing" is a cinema ticket (design C); This Week and movie pages use the cinema banner (design A), with in-site trailers (DEC-027). Not yet tried on a real phone. Picker screen (design B) built 2026-12-08.
 - Release 0.1.0 cut 2026-12-08.
 - Fixed the Trailer button on This Week and a stray "null" under movies. Tutorial video and page remade (new music, under 25 MB, DEC-028).
+- From the site walk: whole story on movie pages, two Admin wordings, raters listed first, late-review nudge, "Picked by you" alert (needs a `club` function update), reel centered on screen.
 - A spinning film reel replaced the "Loading…" text (`spinner()` in `js/dom.js`, `img/reel.svg`).
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).

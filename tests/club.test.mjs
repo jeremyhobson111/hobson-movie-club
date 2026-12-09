@@ -121,6 +121,9 @@ test("only the picker can pick, and only after choosing all five", () => {
   assert.ok(c.r.filmId);
   assert.throws(() => act(c.state, c.ctx, c.picker, "pick", { index: 1 }), /already been picked/);
   for (const id of c.ids) assert.ok(kinds(c, id).includes("picked"));
+  const said = (id) => c.state.inbox[id].find((n) => n.kind === "picked").body;
+  assert.match(said(c.picker), /^Picked by you\./);
+  assert.doesNotMatch(said(other), /by you/);
 });
 
 test("revealing twice never redraws, and there is one swap", () => {

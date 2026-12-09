@@ -1,6 +1,6 @@
 // This Week (the home screen) and Movies (everything the club has had).
 import { h } from "../../dom.js";
-import { p, h2, h3, section, go, back, poster, scores, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, outside, split, storyLine } from "./parts.js";
+import { p, h2, h3, section, go, back, poster, when, left, dateOf, nameOf, withCrown, avatar, plural, sayStars, split } from "./parts.js";
 import { movieBanner } from "./banner.js";
 
 // What to do next, in plain words: one main action, with anything else listed under it.
@@ -13,10 +13,13 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 function nextStep(v) {
   if (!v.todos.length) {
-    const current = v.rounds[0];
+    const [current, previous] = v.rounds;
+    // Missed last week's? It can still be reviewed (no points), so say so instead of just "all caught up".
+    const late = previous?.film && !previous.mine && previous.lateNow && previous.canRate ? previous : null;
     const line = current.stage === "picking" ? `We’re waiting for ${nameOf(v, current.pickerId)} to pick the movie. You’ll get a message when it’s in.`
       : current.stage === "watching" ? `The group score comes out ${when(v, current.times.scores)}.` : `A new movie week starts ${when(v, v.upcoming[0]?.at ?? current.times.open)}.`;
-    return h("section", { className: "next-step done" }, h("small", { textContent: "Your next step" }), h("h3", { textContent: "You’re all caught up ✓" }), p(line));
+    return h("section", { className: "next-step done" }, h("small", { textContent: "Your next step" }), h("h3", { textContent: "You’re all caught up ✓" }), p(line),
+      late ? h("p", { className: "also" }, "Also: ", go(`Add a late review of ${late.film.title}`, `rate/${late.id}`, "")) : null);
   }
   const [first, ...rest] = v.todos;
   const say = (t) => TODO[t.kind](v, t, v.rounds.find((r) => r.id === t.roundId));
@@ -80,7 +83,8 @@ export function home(app) {
   const { v } = app;
   const [current, previous] = v.rounds;
   const rated = new Set(current.ratedIds);
-  const active = Object.values(v.members).filter((m) => m.active);
+  // People who have rated come first, so it's easy to see who's still to go.
+  const active = Object.values(v.members).filter((m) => m.active).sort((a, b) => rated.has(b.id) - rated.has(a.id));
   const myTurn = v.upcoming.find((u) => u.id === v.me.id);
   // A new Wrapped gets a spot at the top for two weeks.
   const fresh = v.wraps.find((w) => v.now - w.readyAt < 14 * 24 * 3600e3);
@@ -136,16 +140,5 @@ export function wall({ v }) {
     p(`${plural(shown.length, "movie")} so far.`, "center muted"),
     h("div", { className: "wall" }, shown.map((r) => h("a", { href: `#/movie/${r.id}`, ariaLabel: r.film.title },
       poster(r.film, "medium"), h("span", { className: "muted", textContent: r.score?.count ? `★ ${r.score.average.toFixed(1)}` : "This week" })))),
-  ];
-}
-
-// The "about" part of a movie, used on its page and when choosing.
-export function filmFacts(film, info) {
-  return [
-    storyLine(film, info) ? p(storyLine(film, info)) : null,
-    scores(film),
-    film.directors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Directed by " }), film.directors.join(", ")) : null,
-    film.actors?.length ? h("p", {}, h("span", { className: "muted", textContent: "Starring " }), (info?.cast?.map((c) => c.name) ?? film.actors).slice(0, 5).join(", ")) : null,
-    info?.trailerUrl ? outside("▶ Watch the trailer", info.trailerUrl) : null,
   ];
 }
