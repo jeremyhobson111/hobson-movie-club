@@ -198,7 +198,7 @@
 
 ## DEC-026: The club server is deployed by importing a pinned commit
 - **Date:** 2026-12-07
-- **Status:** accepted; in use (`club` v10, v11).
+- **Status:** accepted; in use (`club` v10, v11, v12).
 - **Context:** The function imports many files, and sending them through the Supabase connector meant retyping about 90 KB, where one slip could break the live club. There is no Supabase command-line tool on the owner's computer.
 - **Decision:** Deploy a one-line `index.ts` that imports the function from raw.githubusercontent.com at an exact commit on `main`. The code is bundled at deploy time.
 - **Alternatives considered:** Retyping every file (error-prone); installing the Supabase CLI (a new tool and a sign-in; still an option).
