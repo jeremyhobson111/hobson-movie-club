@@ -1,11 +1,11 @@
 // Picking the movie: five A-or-B choices, the curtain, then one of five movies. Or a Golden Ticket.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, back, poster, metaLine, catChip, dialog, when, go, local, goldenTicket } from "./parts.js";
-import { filmFacts } from "./week.js";
+import { p, h2, section, button, back, poster, metaLine, metaRow, scores, storyLine, trailerPlayer, catChip, dialog, when, go, local, goldenTicket } from "./parts.js";
 import { curtainStage, nowShowing, wait } from "./fx.js";
 
-// Where this person is in their turn. Choices are saved by the rules; this only remembers which pair is on screen.
-let showing = { round: null, pair: 0 };
+// Where this person is in their turn. Choices are saved by the rules; this only remembers which pair is on screen,
+// and which of the five movies is open.
+let showing = { round: null, pair: 0, open: 0 };
 
 export function pick(app) {
   const { v } = app;
@@ -14,7 +14,7 @@ export function pick(app) {
     return [back("This Week", "home"), h2("Picking"),
       section(p(r.film && r.pickerId === v.me.id ? `This week’s movie is set: ${r.film.title}.` : "It isn’t your turn to pick right now. You’ll get a message when it is."), go("See this week", "home"))];
   }
-  if (showing.round !== r.id) showing = { round: r.id, pair: r.draw.choices.length };
+  if (showing.round !== r.id) showing = { round: r.id, pair: r.draw.choices.length, open: 0 };
   if (r.draw.offers) return offersScreen(app, r);
   if (local.get(`pick-started-${v.me.id}-${r.id}`) || r.draw.choices.length) {
     return showing.pair < r.draw.pairs.length ? pairScreen(app, r) : readyScreen(app, r);
@@ -115,12 +115,13 @@ function offersScreen(app, r) {
     if (yes) await app.act("swap", { index });
   };
 
-  const cards = draw.offers.map((o, i) => h("article", { className: "offer", style: `--i:${i}` },
-    h("div", { className: "offer-top" }, poster(o.film, "medium"),
-      h("div", { className: "grow" }, h("p", {}, catChip(o.category)), h("h3", { textContent: o.film.title }), p(metaLine(o.film), "muted"))),
-    filmFacts(o.film, app.info(o.film)),
-    h("div", { className: "stack" }, button("Pick this one", () => choose(o, i)),
-      draw.swapped ? null : button("Swap for a different movie", () => swap(o, i), "ghost"))));
+  // One movie open at a time, the rest as short rows: tap a row to open it (design B).
+  const cards = draw.offers.map((o, i) => (i === showing.open ? openOffer(app, o, i, draw, choose, swap)
+    : h("button", { type: "button", className: "pk-row", style: `--i:${i}`, ariaLabel: `Open ${o.film.title}`, onclick: () => { showing.open = i; app.render(); } },
+      poster(o.film, "tiny"),
+      h("span", { className: "grow" }, h("b", { textContent: o.film.title }),
+        h("span", { className: "muted", textContent: [`${o.category.icon} ${o.category.label}`, o.film.critic == null ? null : `${o.film.critic}%`].filter(Boolean).join("  ·  ") })),
+      h("span", { className: "pk-more", ariaHidden: "true", textContent: "⌄" }))));
 
   const seenKey = `curtain-${v.me.id}-${r.id}`;
   const first = !local.get(seenKey);
@@ -129,8 +130,36 @@ function offersScreen(app, r) {
     back("This Week", "home"), h2("Your five movies"),
     p(draw.swapped ? "Pick one for everyone to watch. You’ve used your swap." : "Pick one for everyone to watch. You can swap one of them.", "center"),
     first ? curtainStage(...cards) : h("div", { className: "offers" }, cards),
+    p("Tap a movie to see more about it.", "hint center"),
     v.me.tickets ? ticketCard(app) : null,
   ];
+}
+
+// The open movie: poster and scores, two lines of story, then Trailer and Pick side by side.
+function openOffer(app, o, i, draw, choose, swap) {
+  const info = app.info(o.film);
+  const card = h("article", { className: "offer pk-open", style: `--i:${i}` });
+  const screen = h("div", { className: "pk-screen" });
+  const starring = (info?.cast?.map((c) => c.name) ?? o.film.actors ?? []).slice(0, 3);
+  let trailer = null;
+  if (info?.trailerUrl) {
+    // While it plays the card is marked "playing", so background redraws wait (see app.js).
+    trailer = button("▶ Trailer", () => {
+      const on = !card.classList.contains("playing");
+      card.classList.toggle("playing", on);
+      trailer.textContent = on ? "✕ Close" : "▶ Trailer";
+      screen.replaceChildren(...(on ? [trailerPlayer(info.trailerUrl)] : []));
+    }, "ghost");
+  }
+  const story = storyLine(o.film, info);
+  card.append(screen,
+    h("div", { className: "offer-top" }, poster(o.film, "medium"),
+      h("div", { className: "grow" }, h("p", {}, catChip(o.category)), h("h3", { textContent: o.film.title }), metaRow(o.film), scores(o.film))));
+  if (story) card.append(h("p", { className: "pk-story", textContent: story }));
+  if (starring.length) card.append(h("p", { className: "muted pk-cast", textContent: `Starring ${starring.join(", ")}` }));
+  card.append(h("div", { className: "pk-buttons" }, trailer, button("Pick this one", () => choose(o, i))));
+  if (!draw.swapped) card.append(button("Swap this one", () => swap(o, i), "link pk-swap"));
+  return card;
 }
 
 // What the "Now showing" ticket needs: the trailer, and this week's round for its Plex button.

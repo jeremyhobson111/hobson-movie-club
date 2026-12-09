@@ -9,6 +9,7 @@ import { admin } from "../js/club/ui/admin.js";
 import { help } from "../js/club/ui/help.js";
 import { movieTicket } from "../js/club/ui/fx.js";
 import { storyLine } from "../js/club/ui/parts.js";
+import { pick } from "../js/club/ui/pick.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
 globalThis.document = { createElement: el, createElementNS: el, createTextNode: el };
@@ -93,6 +94,42 @@ test("This Week reminds you to set three favorites, only until you have", () => 
   assert.equal(shows(v.me.favorites.slice(0, 2)), true);
   assert.equal(shows(v.me.favorites.slice(0, 3)), false);
   assert.equal(v.me.favorites.length, 3);
+});
+
+test("This Week lists people who have rated first", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.film);
+  const people = Object.values(v.members).filter((m) => m.active);
+  v.rounds = [{ ...r, stage: "watching", ratedIds: [people.at(-1).id] }];
+  const grid = [home({ v, info: Object.assign(() => null, { plex: () => null }) })].flat(9);
+  const list = (function dig(nodes) { for (const n of nodes) { if (n?.className === "people") return n; const f = n?.kids && dig(n.kids); if (f) return f; } })(grid);
+  assert.equal(list.kids[0].className, "yes");
+  assert.equal(list.kids.filter((k) => k.className === "yes").length, 1);
+});
+
+test("all caught up still offers a late review of last week's movie", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const [r] = v.rounds.filter((x) => x.film);
+  const last = { ...r, id: "last", stage: "done", winners: [], mine: null, lateNow: true, canRate: true };
+  const app = { v: { ...v, todos: [], rounds: [{ ...r, stage: "watching" }, last] }, info: Object.assign(() => null, { plex: () => null }) };
+  assert.ok(find(home(app), `Add a late review of ${r.film.title}`));
+  app.v.rounds[1] = { ...last, mine: { stars: 4 } };
+  assert.equal(find(home(app), `Add a late review of ${r.film.title}`), false);
+});
+
+test("choosing from five shows one movie open and the rest as rows to tap", () => {
+  globalThis.localStorage = { getItem: () => "true", setItem() {}, removeItem() {} }; // the curtain has been seen
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const films = v.rounds.filter((x) => x.film).map((x) => x.film);
+  const category = { icon: "🎬", label: "Comedy" };
+  v.rounds = [{ id: "now", draw: { pairs: [], choices: [], swapped: false, offers: films.slice(0, 5).map((film) => ({ film, category })) }, times: {} }];
+  const app = { v, info: Object.assign(() => ({ trailerUrl: "https://www.youtube.com/watch?v=x" }), { plex: () => null }), render() {} };
+  const page = pick(app);
+  const all = (nodes, out = []) => { for (const n of [nodes].flat(9)) if (n) { out.push(n); if (n.kids) all(n.kids, out); } return out; };
+  assert.equal(all(page).filter((n) => n.className === "offer pk-open").length, 1);
+  assert.equal(all(page).filter((n) => n.className === "pk-row").length, films.slice(0, 5).length - 1);
+  for (const label of ["Pick this one", "Swap this one", "▶ Trailer"]) assert.ok(find(page, label), label);
+  delete globalThis.localStorage;
 });
 
 test("the Now Showing ticket shows only the scores, Plex and trailer it has", () => {

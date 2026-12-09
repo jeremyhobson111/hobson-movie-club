@@ -88,13 +88,14 @@ function openRound(state, ctx, monday) {
 // `key` makes each one once-only. `route` is the screen it opens.
 export const ESSENTIAL = new Set(["turn", "turn_nudge", "picked", "last_call", "reveal", "raffle", "message", "plex_admin"]);
 
+// `body` may be a function of the person it's for, so each can be told it their own way ("Picked by you").
 export function notify(state, ctx, ids, kind, key, title, body, route) {
   for (const id of ids) {
     if (!state.members[id]?.active) continue;
     const once = `${id}|${kind}|${key}`;
     if (state.sent[once]) continue;
     state.sent[once] = 1;
-    (state.inbox[id] ??= []).push({ id: once, kind, title, body, route, at: ctx.now, read: false });
+    (state.inbox[id] ??= []).push({ id: once, kind, title, body: typeof body === "function" ? body(id) : body, route, at: ctx.now, read: false });
   }
 }
 export const wantsPush = (member, kind) => member.alerts === "all" || ESSENTIAL.has(kind);
@@ -193,7 +194,7 @@ export const keptChoices = (draw) => draw.choices.map((side, i) => draw.pairs[i]
 function setFilm(state, ctx, r, filmId, choice, pickedBy) {
   Object.assign(r, { filmId, choice, pickedBy, pickedAt: ctx.now, plex: { status: "checking", checkedAt: null, alertedAt: null } });
   const who = pickedBy === "app" ? "The app picked for" : pickedBy === "ticket" ? "Golden Ticket pick by" : "Picked by";
-  notify(state, ctx, activeIds(state), "picked", r.id, `This week: ${title(ctx, r)}`, `${who} ${state.members[r.pickerId].name}. Rate it by ${sayWhen(r.times.scores, ctx.s.timeZone)}.`, "home");
+  notify(state, ctx, activeIds(state), "picked", r.id, `This week: ${title(ctx, r)}`, (id) => `${who} ${id === r.pickerId ? "you" : state.members[r.pickerId].name}. Rate it by ${sayWhen(r.times.scores, ctx.s.timeZone)}.`, "home");
 }
 
 function myTurn(state, uid) {

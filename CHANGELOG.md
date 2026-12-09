@@ -10,7 +10,11 @@ All notable changes. Format based on Keep a Changelog; versions follow semver.
 - A movie without a tagline no longer shows the word "null" under it.
 
 ### Changed
-- While something loads you now see a spinning film reel in the middle, instead of the word "Loading…".
+- Choosing from your five movies is a new design: one movie open with its story, Trailer and Pick side by side, the others as short rows to tap.
+- This Week lists people who have rated first.
+- When you're all caught up but missed last week's movie, This Week offers a late review of it.
+- The person who picked the movie is told "Picked by you" (once the club server is updated).
+- While something loads you now see a spinning film reel in the middle of the screen, instead of the word "Loading…".
 - "Now showing" now prints a cinema ticket with scores, a Watch on Plex button and a trailer that plays on the ticket.
 - This Week's movie is a cinema banner card: scene picture, small trailer button, scores on one line, Watch on Plex, and who picked it with the category.
 - A movie's page opens with the same banner edge to edge, then the story and a row of cast photos.

@@ -53,7 +53,9 @@ button.muted { background: transparent; box-shadow: none; text-transform: none; 
 /* Waiting: a film reel spinning in the middle (see spinner() in js/dom.js). */
 .spinner { display: grid; place-content: center; min-height: 112px; grid-column: 1 / -1; }
 .spinner::before { content: ""; width: 64px; height: 64px; background: url("../img/reel.svg") center / contain no-repeat; }
-main > .spinner { min-height: 60vh; }
+/* A whole page loading: the reel sits in the middle of the screen, whatever the header's height. */
+main > .spinner { position: fixed; inset: 0; min-height: 0; pointer-events: none; }
+main:has(> .spinner) { min-height: 100vh; } /* keeps the footer below the screen meanwhile */
 .error { color: var(--err); }
 .hint { color: var(--muted); font-size: .9rem; }
 .sign { font-style: italic; color: var(--muted); }
