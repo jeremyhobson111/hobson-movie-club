@@ -8,7 +8,7 @@ import { movie } from "../js/club/ui/movie.js";
 import { admin } from "../js/club/ui/admin.js";
 import { help } from "../js/club/ui/help.js";
 import { movieTicket } from "../js/club/ui/fx.js";
-import { storyLine } from "../js/club/ui/parts.js";
+import { storyLine, imdbUrl } from "../js/club/ui/parts.js";
 import { pick } from "../js/club/ui/pick.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
@@ -130,6 +130,18 @@ test("choosing from five shows one movie open and the rest as rows to tap", () =
   assert.equal(all(page).filter((n) => n.className === "pk-row").length, films.slice(0, 5).length - 1);
   for (const label of ["Pick this one", "Swap this one", "▶ Trailer"]) assert.ok(find(page, label), label);
   delete globalThis.localStorage;
+});
+
+test("the movie page links the movie and each actor to IMDb", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.film);
+  const loaded = { imdbId: "tt0109830", cast: [{ name: "Tom Hanks", imdbId: "nm0000158" }, { name: "Robin Wright" }] };
+  const page = movie({ v, info: Object.assign(() => loaded, { plex: () => null }) }, r.id);
+  const hrefs = (function all(nodes, out = []) { for (const n of [nodes].flat(9)) if (n) { if (n.href) out.push(n.href); if (n.kids) all(n.kids, out); } return out; })(page);
+  assert.ok(hrefs.includes("https://www.imdb.com/title/tt0109830/"));
+  assert.ok(hrefs.includes("https://www.imdb.com/name/nm0000158/"));
+  assert.ok(hrefs.includes(imdbUrl(null, "Robin Wright")));
+  assert.equal(imdbUrl(null, "Robin Wright"), "https://www.imdb.com/find/?q=Robin%20Wright&s=nm");
 });
 
 test("the Now Showing ticket shows only the scores, Plex and trailer it has", () => {
