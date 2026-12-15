@@ -138,7 +138,9 @@ export function trailerButton(onPlay) {
 // IMDb: a movie's page by its id; an actor's page by id, or a name search until we know it.
 export const imdbUrl = (id, name = "") => (id ? `https://www.imdb.com/${id.startsWith("nm") ? "name" : "title"}/${id}/`
   : `https://www.imdb.com/find/?q=${encodeURIComponent(name)}&s=nm`);
-export const imdbPill = (id) => (id ? h("a", { className: "imdb-pill", href: imdbUrl(id), target: "_blank", rel: "noopener", ariaLabel: "This movie on IMDb", textContent: "IMDb ›" }) : null);
+// IMDb's own logo (img/imdb.svg, from Wikimedia Commons) as the button.
+export const imdbPill = (id) => (id ? h("a", { className: "imdb-pill", href: imdbUrl(id), target: "_blank", rel: "noopener", ariaLabel: "This movie on IMDb" },
+  h("img", { src: "img/imdb.svg", alt: "", width: 64, height: 32 })) : null);
 
 // Plex as one small button: "Watch on Plex" when it's there, a greyed one that explains when it isn't (yet).
 export function plexPill(round, url) {
