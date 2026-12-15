@@ -91,6 +91,7 @@ function shapeMovie(d: any) {
       name: c.name,
       character: c.character,
       photo: img(c.profile_path, "w185"),
+      imdbId: c.imdbId ?? null,
     })),
     trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null,
     where: { link: providers.link ?? null, stream: names(providers.flatrate), rent: names(providers.rent), buy: names(providers.buy) },
@@ -131,6 +132,10 @@ Deno.serve(async (req) => {
       const id = url.searchParams.get("id") ?? "";
       if (!/^\d{1,9}$/.test(id)) return reply({ error: "Bad movie id." }, 400);
       const data = await tmdb(`/movie/${id}`, { append_to_response: "credits,videos,release_dates,watch/providers,external_ids" }, token);
+      // The cast list has no IMDb ids, so ask for each shown actor's. A failed one just has none.
+      await Promise.all((data.credits?.cast ?? []).slice(0, 8).map(async (c: any) => {
+        c.imdbId = (await tmdb(`/person/${c.id}/external_ids`, {}, token).catch(() => ({}))).imdb_id || null;
+      }));
       return reply({ movie: shapeMovie(data) });
     }
     return reply({ error: "Unknown action." }, 400);

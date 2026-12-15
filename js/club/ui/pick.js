@@ -1,6 +1,6 @@
 // Picking the movie: five A-or-B choices, the curtain, then one of five movies. Or a Golden Ticket.
 import { h } from "../../dom.js";
-import { p, h2, section, button, back, poster, metaLine, metaRow, scores, storyLine, trailerPlayer, catChip, dialog, when, go, local, goldenTicket } from "./parts.js";
+import { p, h2, section, button, back, poster, metaLine, metaRow, scores, storyLine, trailerPlayer, imdbPill, catChip, dialog, when, go, local, goldenTicket } from "./parts.js";
 import { curtainStage, nowShowing, wait } from "./fx.js";
 
 // Where this person is in their turn. Choices are saved by the rules; this only remembers which pair is on screen,
@@ -154,7 +154,7 @@ function openOffer(app, o, i, draw, choose, swap) {
   const story = storyLine(o.film, info);
   card.append(screen,
     h("div", { className: "offer-top" }, poster(o.film, "medium"),
-      h("div", { className: "grow" }, h("p", {}, catChip(o.category)), h("h3", { textContent: o.film.title }), metaRow(o.film), scores(o.film))));
+      h("div", { className: "grow" }, h("p", {}, catChip(o.category)), h("h3", { textContent: o.film.title }), metaRow(o.film), scores(o.film), imdbPill(info?.imdbId))));
   if (story) card.append(h("p", { className: "pk-story", textContent: story }));
   if (starring.length) card.append(h("p", { className: "muted pk-cast", textContent: `Starring ${starring.join(", ")}` }));
   card.append(h("div", { className: "pk-buttons" }, trailer, button("Pick this one", () => choose(o, i))));
