@@ -4,7 +4,7 @@ All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
 ### Added
-- IMDb links: tap an actor on a movie's page to open them on IMDb, and a yellow IMDb button on movie pages and when picking from your five.
+- IMDb links: tap an actor on a movie's page to open them on IMDb, and an IMDb logo button on movie pages and when picking from your five.
 ### Fixed
 - A movie's page shows its whole story, and short stories no longer stop mid-word.
 - Two out-of-date lines on the Admin screens (where members turn on notifications, and the movie list count).

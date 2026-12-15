@@ -474,8 +474,8 @@ img.avatar { object-fit: cover; padding: 0; }
 .cast li { flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font: .8rem/1.25 system-ui, sans-serif; }
 .cast .avatar { width: 60px; height: 60px; }
 .cast a { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
-/* IMDb's own yellow, so it reads as "IMDb" at a glance. */
-.cb-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.club a.imdb-pill { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 0; padding: 6px 12px; border-radius: 8px;
-  background: #f5c518; color: #000; text-decoration: none; font: 800 .9rem/1 system-ui, sans-serif; }
+.cb-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+/* The IMDb logo is the button; the link around it keeps a finger-sized tap area. */
+.club a.imdb-pill { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 0; }
+.imdb-pill img { display: block; height: 32px; width: auto; }
 @media (min-width: 900px) { .cb.full .cb-art { margin: 0; overflow: hidden; border-radius: 12px; } }
