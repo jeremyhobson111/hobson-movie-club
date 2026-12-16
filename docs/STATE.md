@@ -7,6 +7,7 @@
 - Release 0.1.0 cut 2026-12-08.
 - Fixed the Trailer button on This Week and a stray "null" under movies. Tutorial video and page remade (new music, under 25 MB, DEC-028).
 - From the site walk: whole story on movie pages, two Admin wordings, raters listed first, late-review nudge, "Picked by you" alert (club v12), reel centered on screen.
+- IMDb links (2026-12-15): logo button on movie pages and the picker; actor tiles open their IMDb page (`tmdb` v13 sends actor ids).
 - A spinning film reel replaced the "Loading…" text (`spinner()` in `js/dom.js`, `img/reel.svg`).
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
 - Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).
@@ -17,7 +18,7 @@
 - Earlier work: see CHANGELOG.md and docs/DECISIONS.md.
 
 ## In progress
-- Nothing half-done. `main` is published. `club` function v12, `seerr` v7, `club-picks` v1, `club-films` v3.
+- Nothing half-done. `main` is published. `club` function v12, `tmdb` v13, `seerr` v7, `club-picks` v1, `club-films` v3.
 - Updating the `club` function: see docs/HANDOFF.md (DEC-026).
 
 ## Not yet tried
