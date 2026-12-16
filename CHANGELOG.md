@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Added (2026-12-15)
+- Web addresses in reviews and replies are tappable links (http and https only).
+
 ### Fixed (2026-12-15)
 - Rows you scroll sideways, like the cast, no longer jump back to the start when the page refreshes itself.
 

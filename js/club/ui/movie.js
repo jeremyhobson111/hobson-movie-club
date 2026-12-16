@@ -1,6 +1,6 @@
 // One movie's page: what it is, then the score, mystery reviews and voting, and finally who wrote what.
 import { h } from "../../dom.js";
-import { p, h2, h3, section, button, go, back, poster, starText, when, left, withCrown, nameOf, avatar, plural, local, split, storyLine } from "./parts.js";
+import { p, linkedText, h2, h3, section, button, go, back, poster, starText, when, left, withCrown, nameOf, avatar, plural, local, split, storyLine } from "./parts.js";
 import { movieBanner, castRow } from "./banner.js";
 import { scoreReveal, winnerReveal } from "./fx.js";
 
@@ -39,7 +39,7 @@ function myRating(v, r) {
     return section(p(line), h("div", { className: "stack" }, go(r.lateNow ? "Add my review" : "Rate this movie", `rate/${r.id}`, r.lateNow ? "btn ghost" : "btn")));
   }
   return section(h3("Your rating"), starText(r.mine.stars),
-    r.mine.text ? p(r.mine.text) : null, r.mine.gif ? gifImage(r.mine.gif) : null,
+    r.mine.text ? linkedText(r.mine.text) : null, r.mine.gif ? gifImage(r.mine.gif) : null,
     r.mine.guess ? p(`Your guess for the group score: ${r.mine.guess.toFixed(1)}`, "muted") : null,
     r.canRate ? go("Change my rating", `rate/${r.id}`, "btn ghost") : null);
 }
@@ -92,7 +92,7 @@ function votingPart(app, r) {
       const mineVote = r.myVote === e.entry;
       return h("article", { className: `post mystery-post ${mineVote ? "voted" : ""}` },
         h("div", { className: "post-head" }, h("span", { className: "avatar mask", ariaHidden: "true", textContent: "🎭" }), h("b", { textContent: e.mine ? "Your review (only you can see this is yours)" : "Mystery reviewer" })),
-        e.text ? p(e.text) : null, e.gif ? gifImage(e.gif) : null,
+        e.text ? linkedText(e.text) : null, e.gif ? gifImage(e.gif) : null,
         mineVote ? h("span", { className: "stamp", textContent: "My vote" })
           : r.canVote && !e.mine ? button(r.myVote ? "Change my vote to this" : "Vote for this one", async () => {
             const first = !r.myVote;
@@ -138,7 +138,7 @@ function talk(app, r, x, authorName) {
     }))),
     x.replies.length ? h("div", { className: "replies" }, x.replies.map((y) => {
       const [face, name] = who(y);
-      return h("div", { className: "reply" }, face, h("div", {}, h("b", { textContent: name }), p(y.text)));
+      return h("div", { className: "reply" }, face, h("div", {}, h("b", { textContent: name }), linkedText(y.text)));
     })) : null,
     h("div", { className: "reply-box" }, reply, button("Reply", send, "ghost")),
   ];
@@ -150,7 +150,7 @@ function post(app, r, x) {
     x.won ? h("div", { className: "ribbon", textContent: "🏆 Favorite review" }) : null,
     h("div", { className: "post-head" }, avatar(v, x.author), h("span", { className: "grow" }, h("b", { textContent: withCrown(v, x.author) }),
       x.late ? h("small", { className: "muted", textContent: " watched it late" }) : null), starText(x.stars)),
-    x.text ? p(x.text) : null, x.gif ? gifImage(x.gif) : null,
+    x.text ? linkedText(x.text) : null, x.gif ? gifImage(x.gif) : null,
     r.voting && !x.late ? p(plural(x.votes, "vote"), "hint") : null,
     talk(app, r, x, nameOf(v, x.author)));
 }
