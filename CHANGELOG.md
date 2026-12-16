@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Fixed (2026-12-15)
+- Rows you scroll sideways, like the cast, no longer jump back to the start when the page refreshes itself.
+
 ### Added
 - IMDb links: tap an actor on a movie's page to open them on IMDb, and an IMDb logo button on movie pages and when picking from your five.
 ### Fixed

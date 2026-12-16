@@ -1,7 +1,7 @@
 // The club app: tabs, moving between screens, and saving what people do.
 // Practice mode (the default for now) runs the rules in this browser; club.html?live talks to the server
 // (live.js). Both give the screens the same view(), act() and searchFilms().
-import { h } from "../dom.js";
+import { h, sidewaysScroll, restoreSideways } from "../dom.js";
 import * as api from "../supabase.js";
 import { registerServiceWorker } from "../push.js";
 import { makePractice, PRACTICE_GIFS } from "./practice.js";
@@ -75,9 +75,11 @@ function render() {
   const moved = here !== last;
   last = here;
   const y = window.scrollY;
+  const sideways = moved ? [] : sidewaysScroll(main);
 
   main.dataset.screen = name; // lets the wide-screen layout treat screens differently
   main.replaceChildren(...draw(app, arg).flat().filter(Boolean));
+  restoreSideways(main, sideways);
   drawChrome(tab, name);
   // After whatever opened this screen has had a chance to show its own pop-up.
   setTimeout(celebrate, 400);
