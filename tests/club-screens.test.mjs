@@ -8,7 +8,7 @@ import { movie } from "../js/club/ui/movie.js";
 import { admin } from "../js/club/ui/admin.js";
 import { help } from "../js/club/ui/help.js";
 import { movieTicket } from "../js/club/ui/fx.js";
-import { storyLine, imdbUrl } from "../js/club/ui/parts.js";
+import { storyLine, imdbUrl, linkParts } from "../js/club/ui/parts.js";
 import { pick } from "../js/club/ui/pick.js";
 
 const el = () => ({ kids: [], style: {}, dataset: {}, classList: { add() {}, toggle() {} }, setAttribute() {}, addEventListener() {}, append(...k) { this.kids.push(...k); }, appendChild(k) { this.kids.push(k); } });
@@ -155,4 +155,21 @@ test("the Now Showing ticket shows only the scores, Plex and trailer it has", ()
   assert.equal(find(some, "audience"), false);
   assert.equal(find(some, "Trailer"), true);
   assert.equal(find(some, "Not on Plex yet"), true);
+});
+
+test("web addresses in reviews become links, and only real web addresses", () => {
+  assert.deepEqual(linkParts("Loved it. Trailer: https://youtu.be/abc?t=5. Wow"), ["Loved it. Trailer: ", { url: "https://youtu.be/abc?t=5" }, ". Wow"]);
+  assert.deepEqual(linkParts("(see http://x.com/a)"), ["(see ", { url: "http://x.com/a" }, ")"]);
+  assert.deepEqual(linkParts("javascript:alert(1) and www.x.com"), ["javascript:alert(1) and www.x.com"]);
+  assert.deepEqual(linkParts("https://a.com https://b.com"), [{ url: "https://a.com" }, " ", { url: "https://b.com" }]);
+  assert.deepEqual(linkParts(""), []);
+});
+
+test("a review with a web address shows it as a link on the movie page", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.film);
+  Object.assign(r, { stage: "watching", mine: { stars: 4, text: "Watch https://example.com/clip now" } });
+  const app = { v, info: Object.assign(() => null, { plex: () => null }) };
+  const link = (node) => [node].flat(9).find((n) => n?.href === "https://example.com/clip" || (n?.kids && link(n.kids)));
+  assert.ok(link(movie(app, r.id)));
 });

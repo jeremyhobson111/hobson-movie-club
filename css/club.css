@@ -199,6 +199,7 @@ input[type=range] { width: 100%; height: 48px; accent-color: var(--gold); }
 .posts { display: grid; gap: 16px; }
 .post { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow-wrap: anywhere; }
 .post > p { white-space: pre-line; }
+.said-link { color: var(--gold); text-decoration: underline; }
 .post.won { border: 2px solid var(--gold); }
 .post.voted { border: 2px solid var(--gold); }
 .post-head { display: flex; align-items: center; gap: 10px; }

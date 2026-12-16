@@ -24,6 +24,23 @@ export function icon(name) {
 }
 
 export const p = (textContent, className = "") => h("p", { textContent, className });
+
+// Web addresses in reviews and replies become tappable links. Only http(s) addresses count, so a "javascript:"
+// trick can't sneak in, and punctuation right after an address ("see https://x.com.") stays out of the link.
+export function linkParts(text) {
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(/https?:\/\/[^\s<>"]+/gi)) {
+    const url = m[0].replace(/[.,!?;:'")\]]+$/, "");
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push({ url });
+    last = m.index + url.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+export const linkedText = (text, className = "") => h("p", { className },
+  linkParts(text).map((x) => (typeof x === "string" ? x : h("a", { className: "said-link", href: x.url, target: "_blank", rel: "noopener noreferrer", textContent: x.url }))));
 export const h2 = (textContent) => h("h2", { textContent, tabIndex: -1 });
 export const h3 = (textContent) => h("h3", { textContent });
 export const section = (...kids) => h("section", { className: "card" }, ...kids);
