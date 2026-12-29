@@ -8,6 +8,7 @@ All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ### Changed (2026-12-28)
 - This Week shows "Who's rated it" and the week's steps right under this week's movie, with "Last week" below them.
+- The poster and title on the Rate page line up with the left edge, with space above the divider line.
 
 ### Added (2026-12-15)
 - Web addresses in reviews and replies are tappable links (http and https only).

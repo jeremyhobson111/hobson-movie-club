@@ -166,7 +166,8 @@ button.row-link { background: none; border-radius: 0; text-align: left; text-tra
 .score small { color: var(--muted); font-weight: 400; font-size: .78rem; }
 
 /* ---------- rating ---------- */
-.rate-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
+/* Lined up with the left edge like the headings below it, with room before the divider line. */
+.rate-head { display: flex; align-items: center; gap: 16px; margin: 8px 0 20px; }
 .rate-head h2 { text-align: left; font-size: 1.5rem; margin: 12px 0; }
 .rate-head h2::after { margin-left: 0; }
 .star-row { display: flex; justify-content: center; }
