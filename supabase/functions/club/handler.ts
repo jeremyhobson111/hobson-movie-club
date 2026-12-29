@@ -42,6 +42,11 @@ export type Deps = {
 
 class Busy extends Error {}
 
+// How often a save is tried when others keep saving first, and the longest pause (ms) before each new try. The
+// pause is random and grows, so several people tapping at once spread out instead of colliding again.
+const SAVE_TRIES = 12;
+const pause = (attempt: number) => new Promise((done) => setTimeout(done, Math.random() * Math.min(100 * (attempt + 1), 600)));
+
 export function makeHandler(deps: Deps) {
   // The movie list rarely changes, so a warm server keeps it for 10 minutes instead of reloading it per call.
   let films: { at: number; byId: Record<string, any> } | null = null;
@@ -237,7 +242,7 @@ export function makeHandler(deps: Deps) {
       }
     }
 
-    // Load, change, save, push. Redone (up to 3 times) if someone else saved in between.
+    // Load, change, save, push. Redone on fresh data (up to SAVE_TRIES times) if someone else saved in between.
     async function change(fn: (state: any, ctx: any) => Promise<unknown> | unknown) {
       for (let attempt = 0; ; attempt++) {
         const found = await load();
@@ -253,7 +258,7 @@ export function makeHandler(deps: Deps) {
         try {
           await save(state, found.version);
         } catch (e) {
-          if (e instanceof Busy && attempt < 2) continue;
+          if (e instanceof Busy && attempt < SAVE_TRIES - 1) { await pause(attempt); continue; }
           throw e instanceof Busy ? new Error("The club is busy. Try again in a moment.") : e;
         }
         await push(before, state).catch(() => {}); // a push failure never undoes a saved change
