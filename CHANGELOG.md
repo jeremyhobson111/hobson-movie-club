@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Fixed (2026-12-29)
+- When several people tap at the same moment, the club keeps trying to save instead of saying "The club is busy".
+
 ### Changed (2026-12-28)
 - This Week shows "Who's rated it" and the week's steps right under this week's movie, with "Last week" below them.
 

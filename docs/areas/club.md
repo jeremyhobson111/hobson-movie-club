@@ -40,3 +40,5 @@ The club's list is only TMDB's best-known movies, so a newer favorite can be mis
 
 ## Deploying the `club` function
 See docs/HANDOFF.md (DEC-026). Needed whenever `js/club/` rules or the function change, because the server computes the view.
+
+Saving: everything is one record, so only one save can win at a time. A save that loses waits a short random moment and is redone on fresh data, up to `SAVE_TRIES` (12) times, in `change()` in `handler.ts`.

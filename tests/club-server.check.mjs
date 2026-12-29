@@ -55,6 +55,7 @@ async function fakeFetch(url, opts = {}) {
     if (method === "POST") { if (db.state) return json({}, 409); db.state = JSON.parse(opts.body); return new Response(null, { status: 201 }); }
     if (method === "PATCH") {
       const v = Number(q.get("version").replace("eq.", ""));
+      if (db.alwaysConflict) return json([]);
       if (db.conflictOnce) { db.conflictOnce = false; db.state = { ...db.state, version: db.state.version + 1 }; return json([]); }
       if (!db.state || db.state.version !== v) return json([]);
       db.state = { ...db.state, ...JSON.parse(opts.body) }; db.saves += 1;
@@ -160,6 +161,15 @@ const saves = db.saves;
 r = await call({ op: "act", name: "rate", args: { roundId: round.id, stars: 3.5, text: "Pretty fun" } }, other);
 check("if someone else saved in between, it retries and nothing is lost", r.status === 200 && db.saves === saves + 1 && state().ratings === undefined && state().rounds[0].ratings[other].stars === 3.5);
 
+// A real burst: everyone saves at the same moment, a few taps each. Only one save can win at a time, so the
+// rest must keep trying until they get through, and every single change must still be there at the end.
+const burstSaves = db.saves;
+const burstTexts = ids.flatMap((id) => [1, 2].map((k) => [id, `burst ${k} from ${id}`]));
+const burst = await Promise.all(burstTexts.map(([id, text]) => call({ op: "act", name: "sendMessage", args: { text } }, id)));
+const kept = Object.values(state().threads).flat().map((m) => m.text);
+check("ten taps at the same moment all get through", burst.every((x) => x.status === 200));
+check("and each is saved exactly once", db.saves === burstSaves + burstTexts.length && burstTexts.every(([, t]) => kept.filter((k) => k === t).length === 1));
+
 // ---------- the timer moves the week along ----------
 const versionBefore = db.state.version;
 await call({ op: "tick" });
@@ -208,6 +218,12 @@ check("a listed movie without dates is refreshed by a search and then shows", r.
 delete env.TMDB_READ_TOKEN; delete env.MDBLIST_API_KEY;
 r = await call({ op: "search", q: "back to" }, ids[1]);
 check("movie search finds by title", r.body.films.length > 0 && r.body.films.every((f) => /back to/i.test(f.title)));
+
+// ---------- a save that never gets through ----------
+db.alwaysConflict = true;
+r = await call({ op: "act", name: "saveProfile", args: { name: "Nope", favorites: [], alerts: "all" } }, ids[1]);
+db.alwaysConflict = false;
+check("if it can never save, it gives up with a clear message instead of hanging", r.status === 500 && /busy/.test(r.body.error) && state().members[ids[1]].name !== "Nope");
 
 // ---------- the admin page's Club tab ----------
 check("only admins can see the club's status", (await call({ op: "status" }, ids[1])).status === 403);
