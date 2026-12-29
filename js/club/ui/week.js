@@ -94,12 +94,13 @@ export function home(app) {
     fresh ? h("a", { className: "wrap-banner", href: `#/wrapped/${fresh.key}` }, h("b", { textContent: `✨ ${fresh.title} Wrapped is here` }), h("span", { textContent: "Tap to play" })) : null,
     nextStep(v),
     split([movieHero(app, v, current)], [
-      previous ? lastWeekCard(v, previous) : null,
       current.film ? section(h3(`Who’s rated it: ${rated.size} of ${active.length}`),
         h("ul", { className: "people" }, active.map((m) => h("li", { className: rated.has(m.id) ? "yes" : "", ariaLabel: `${nameOf(v, m.id)}: ${rated.has(m.id) ? "rated" : "not yet"}` },
           avatar(v, m.id), h("span", { textContent: nameOf(v, m.id) })))),
         p("Ratings stay secret until Sunday night.", "hint")) : null,
       weekPath(v, current),
+      // After everything about this week's movie, so "it" and "this movie" above can't be read as last week's.
+      previous ? lastWeekCard(v, previous) : null,
       section(h3("Who picks next"),
         v.upcoming.length ? h("ol", { className: "plain" }, v.upcoming.slice(0, 3).map((u) => h("li", { className: "person-row" }, avatar(v, u.id), h("span", { className: "grow", textContent: withCrown(v, u.id) }), h("span", { className: "muted", textContent: dateOf(v, u.at) }))))
           : p("This is the last pick of the season. The next order is drawn when the new season starts."),

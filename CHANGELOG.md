@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Changed (2026-12-28)
+- This Week shows "Who's rated it" and the week's steps right under this week's movie, with "Last week" below them.
+
 ### Added (2026-12-15)
 - Web addresses in reviews and replies are tappable links (http and https only).
 

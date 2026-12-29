@@ -107,6 +107,17 @@ test("This Week lists people who have rated first", () => {
   assert.equal(list.kids.filter((k) => k.className === "yes").length, 1);
 });
 
+test("This Week finishes with this week's movie before showing last week's", () => {
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const [r] = v.rounds.filter((x) => x.film);
+  const app = { v: { ...v, rounds: [{ ...r, stage: "watching" }, { ...r, id: "last", stage: "done", winners: [] }] }, info: Object.assign(() => null, { plex: () => null }) };
+  const titles = (function all(nodes, out = []) { for (const n of [nodes].flat(9)) if (n) { if (n.textContent) out.push(n.textContent); if (n.kids) all(n.kids, out); } return out; })(home(app));
+  const at = (start) => titles.findIndex((t) => String(t).startsWith(start));
+  assert.ok(at("Who’s rated it") >= 0);
+  assert.ok(at("Who’s rated it") < at("How this movie’s week goes"));
+  assert.ok(at("How this movie’s week goes") < at("Last week"));
+});
+
 test("all caught up still offers a late review of last week's movie", () => {
   const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
   const [r] = v.rounds.filter((x) => x.film);
