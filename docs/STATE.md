@@ -1,5 +1,5 @@
 # Current state
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-28
 **Current focus:** The real club is running (started 2026-12-06, 16 members). Watch the first week, fix what the family finds, and small design improvements.
 
 ## Done (2026-12-07 and 08, all published)
@@ -8,9 +8,10 @@
 - Fixed the Trailer button on This Week and a stray "null" under movies. Tutorial video and page remade (new music, under 25 MB, DEC-028).
 - From the site walk: whole story on movie pages, two Admin wordings, raters listed first, late-review nudge, "Picked by you" alert (club v12), reel centered on screen.
 - IMDb links (2026-12-15): logo button on movie pages and the picker; actor tiles open their IMDb page (`tmdb` v13 sends actor ids).
+- This Week keeps everything about this week's movie together, with "Last week" below it (2026-12-28).
 - A spinning film reel replaced the "Loading…" text (`spinner()` in `js/dom.js`, `img/reel.svg`).
 - Open Plex opens the movie in the phone app (works on Android and iPhone), from the owner's library (`js/club/plex-link.js`; see docs/areas/plex.md).
-- Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025).
+- Club shelf: a script on the owner's Unraid server puts picked movies in their own Plex library (DEC-025). Owner confirmed 2026-12-28 that the 15-minute schedule and the Seerr setting work.
 - 16 badges with medals and an unlock pop-up; instant where possible. Tear-off raffle card; new Golden Ticket.
 - Wide-screen layout (900px and up). Admin hub inside the club. Reminder for anyone with under 3 favorites.
 - Unmatched survey favorites matched by hand in the live club (owner approved).
@@ -25,7 +26,6 @@
 - Inviting, linking Plex and sending a test notification from the new Admin screens (they load real data).
 - Raffle-winner animation and the pick screen with the new Golden Ticket; pick screen on a wide window.
 - A real push notification on a phone.
-- Club shelf: confirm the 15-minute User Scripts schedule is set and that Seerr doesn't scan the club library.
 
 ## Next steps
 1. Watch week 1: ratings, Sunday 9pm scores, Friday reveal.
