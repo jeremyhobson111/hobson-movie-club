@@ -3,6 +3,9 @@
 All notable changes. Format based on Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
+### Fixed (2026-12-30)
+- Your own review on a movie's page keeps its line breaks, the same as it does in the public reviews.
+
 ### Fixed (2026-12-29)
 - When several people tap at the same moment, the club keeps trying to save instead of saying "The club is busy".
 

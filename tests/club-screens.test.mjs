@@ -184,3 +184,15 @@ test("a review with a web address shows it as a link on the movie page", () => {
   const link = (node) => [node].flat(9).find((n) => n?.href === "https://example.com/clip" || (n?.kids && link(n.kids)));
   assert.ok(link(movie(app, r.id)));
 });
+
+test("line breaks are kept in your own rating and in the public reviews", () => {
+  const css = readFileSync(new URL("../css/club.css", import.meta.url), "utf8");
+  assert.match(css, /^\.said \{[^}]*white-space: pre-line/m);
+  const text = "First line\n\nSecond line";
+  const v = makePractice({ rng: seeded(5), today: Date.parse("2026-12-02T20:00:00Z") }).view();
+  const r = v.rounds.find((x) => x.stage === "done" && x.posts?.length);
+  Object.assign(r, { mine: { stars: 4, text }, posts: [{ ...r.posts[0], text }] });
+  const app = { v, info: Object.assign(() => null, { plex: () => null }) };
+  const said = (nodes) => [nodes].flat(9).flatMap((n) => (n?.kids ? [...(n.className === "said" && n.kids.includes(text) ? [n] : []), ...said(n.kids)] : []));
+  assert.equal(said(movie(app, r.id)).length, 2);
+});
