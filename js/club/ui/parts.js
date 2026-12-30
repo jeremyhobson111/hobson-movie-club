@@ -39,7 +39,8 @@ export function linkParts(text) {
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
-export const linkedText = (text, className = "") => h("p", { className },
+// What someone typed: line breaks are kept (.said) and web addresses are tappable.
+export const linkedText = (text, className = "said") => h("p", { className },
   linkParts(text).map((x) => (typeof x === "string" ? x : h("a", { className: "said-link", href: x.url, target: "_blank", rel: "noopener noreferrer", textContent: x.url }))));
 export const h2 = (textContent) => h("h2", { textContent, tabIndex: -1 });
 export const h3 = (textContent) => h("h3", { textContent });
